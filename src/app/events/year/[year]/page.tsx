@@ -37,7 +37,7 @@ export default async function EventYearPage({ params }: YearPageProps) {
       <Container>
         <div className="flex flex-col gap-8 py-10">
           <YearNav academicYears={getEventAcademicYears()} currentAcademicYear={year} />
-          <EventList events={events} />
+          <EventList events={events} headingLevel={2} />
         </div>
       </Container>
     </>

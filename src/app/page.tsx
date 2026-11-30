@@ -53,7 +53,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-6">
-            <EventList events={recentEvents} />
+            <EventList events={recentEvents} headingLevel={3} />
           </div>
         </section>
       </Container>
