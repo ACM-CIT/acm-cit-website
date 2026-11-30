@@ -1,0 +1,16 @@
+---
+title: "HackBlitz '26"
+date: "2026-01-02"
+slug: hackblitz-2026
+description: "A chapter hackathon with an online preliminary round and an offline grand finale at the CIT campus."
+tags:
+  - hackathon
+---
+
+HackBlitz '26 was a hackathon organised by the CIT ACM Student Chapter. Participants could choose from the latest Smart India Hackathon problem statements.
+
+- Registration deadline: 31 December 2025
+- Preliminary round (online): 2 January 2026
+- Grand finale (offline, CIT campus): 9 January 2026
+
+The top 10 teams were to be shortlisted for the final round. Cash prizes were Rs. 10,000, Rs. 6,000 and Rs. 4,000 for the first three places.

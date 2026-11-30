@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /* Design tokens. ACM Blue comes from the target architecture (section 11).
-   acm-blue (#0085ca) is about 4.0:1 on white, so use it for accents and large text only.
+   acm-blue (#0085ca) is about 4.0:1 on white, so use it for borders, accents and large text only.
    acm-blue-strong meets WCAG AA for body-size text on white. */
 @theme {
   --color-acm-blue: #0085ca;
   --color-acm-blue-strong: #005f91;
   --color-ink: #0f172a;
   --color-ink-muted: #475569;
+  --color-line: #e2e8f0;
   --color-surface: #ffffff;
   --color-surface-muted: #f1f5f9;
 
@@ -23,4 +24,38 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acm-blue-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Typography for Markdown rendered by components/ui/Markdown. */
+.prose-content {
+  color: var(--color-ink);
+  line-height: 1.75;
+}
+.prose-content > * + * {
+  margin-top: 1rem;
+}
+.prose-content ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.prose-content a {
+  color: var(--color-acm-blue-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
