@@ -14,7 +14,7 @@ This document records the frozen architecture for the ACM CIT website. It is ada
 - **Content dependencies:** `yaml` parses frontmatter (`src/lib/frontmatter.ts`). `react-markdown` renders Markdown bodies at build time in a Server Component with raw HTML skipped (`src/components/ui/Markdown.tsx`), so no Markdown code ships to the browser and no `dangerouslySetInnerHTML` is used.
 - **Event archives** follow the legacy academic-year grouping. Each record has an explicit `academicYear` (for example `"2019-2020"`) separate from its chronological `date`, and `/events/year/[year]/` is generated per academic year. Narrow schema amendment to v2.2: `academicYear` is required, and `date` may be `YYYY-MM` when the source gives no day. Storage stays `src/content/events/{calendar year of date}/{slug}.md`.
 - **Legacy redirects** are deployment configuration in `public/.htaccess`, copied to `out/.htaccess` by the build and kept out of `src/`. The mapping is in `docs/legacy-url-map.md`. [VERIFICATION REQUIRED] on staging.
-- **Performance:** the HTML budget (under 40 KB) is enforced in CI. The route JavaScript budget (under 100 KB) is **not met** (about 138 KB gzip / 118 KB Brotli) and is reported as advisory only. It needs a formal resolution or an approved exception before production acceptance.
+- **Performance:** the HTML budget (under 40 KB) is enforced in CI. The route JavaScript budget (under 100,000 bytes under both gzip and Brotli) is **not met** (138,284 bytes gzip / 118,218 bytes Brotli) and is reported as advisory only. Production acceptance remains blocked pending the unapproved owner decision in [`docs/decisions/001-route-javascript-budget.md`](docs/decisions/001-route-javascript-budget.md).
 
 ### `next.config.ts` contract
 

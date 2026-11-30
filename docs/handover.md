@@ -52,7 +52,7 @@ Read `CONTRIBUTING.md`. In short:
 - `npm ci`
 - `typecheck`, `lint`, `format:check` and `test`
 - `build`
-- `validate:export`, which checks required routes, local links, the 40 KB HTML budget and every `.htaccess` redirect destination
+- `validate:export`, which checks required routes, local links, the 40 KB HTML budget and every `.htaccess` redirect destination. It also prints per-route JavaScript violations, shared-resource reuse and excluded `nomodule` fallbacks. The JavaScript warning is visible but advisory, so a green job does not mean that budget passed.
 
 ## Static export
 
@@ -78,7 +78,7 @@ Read `CONTRIBUTING.md`. In short:
 
 ## Known technical debt
 
-- **[RISK] JavaScript budget not met.** Route JavaScript is about 138 KB gzip and 118 KB Brotli, against a budget of under 100 KB. The `validate:export` check is **advisory**: it reports the violation but does not fail CI. The budget is not relaxed. Production acceptance needs either a formal resolution or an approved, documented exception.
+- **[RISK] JavaScript budget not met.** Route JavaScript is 138,284 bytes gzip and 118,218 bytes Brotli, against a budget of under 100,000 bytes under each compression method. The `validate:export` check is **advisory**: it reports the violation but does not fail CI. The budget is not relaxed. Production acceptance remains blocked; [`decisions/001-route-javascript-budget.md`](decisions/001-route-javascript-budget.md) records the evidence and leaves owner approval explicitly unapproved.
 - **ESLint peer mismatch.** `eslint-plugin-react`, `-import` and `-jsx-a11y` declare support only up to ESLint 9, while the project uses ESLint 10. The rules work today. Revisit when the plugins update.
 - **No images.** Pages are text-only until assets are approved.
 - **Legacy asset URLs** (images, PDFs) will return 404 after cutover.
