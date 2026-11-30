@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Feature-branch development workflow in CONTRIBUTING.
 - Site shell: header with no-JavaScript mobile menu, footer, skip link, focus styles, reduced-motion support, custom 404.
 - Static routes: `/`, `/events`, `/events/[slug]`, `/events/year/[year]`, `/people`, `/about`, `/contact`.
-- 24 historical event records, faculty sponsors, office bearers and about content migrated from the legacy site, with student personal data removed. Coverage in `docs/event-coverage.md`.
+- 25 historical event records, faculty sponsors, office bearers and about content migrated from the legacy site, with student personal data removed. Coverage in `docs/event-coverage.md`.
 - Vitest tests for event record validation, ordering, slug uniqueness, archive years and content privacy checks.
+- Static export validation for required routes, local links/assets and the 40 KB HTML budget; route JavaScript compression is measured and reported.
 - Dependencies: `yaml` (frontmatter) and `react-markdown` (build-time Markdown rendering).

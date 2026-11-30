@@ -3,7 +3,8 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // Module boundaries from ARCHITECTURE.md, enforced as import restrictions.
-// Each entry lists the module import paths that a source area must never use.
+// Cross-module imports use the @ alias. Banning parent-relative imports prevents
+// ../../ paths from bypassing the alias-based feature and layer restrictions.
 const boundary = (files, forbidden) => ({
   files,
   rules: {
@@ -14,6 +15,10 @@ const boundary = (files, forbidden) => ({
           {
             group: forbidden,
             message: "Import crosses a forbidden module boundary. See ARCHITECTURE.md.",
+          },
+          {
+            group: ["../**"],
+            message: "Parent-relative imports are prohibited. Use the @ alias across modules.",
           },
         ],
       },

@@ -75,7 +75,7 @@ docs/
 
 **Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry.
 
-**Continuous integration:** `.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` and `feature/**`. It has read-only repository permissions and runs `npm ci`, typecheck, lint, format check, Vitest and the static build, then checks that `out/index.html` exists. It has no deployment job and uses no secrets. Actions are pinned to full commit SHAs.
+**Continuous integration:** `.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` and `feature/**`. It has read-only repository permissions and runs `npm ci`, typecheck, lint, format check, Vitest and the static build, then runs `npm run validate:export` to check required routes, local links/assets and the 40 KB HTML budget. It has no deployment job and uses no secrets. Actions are pinned to full commit SHAs.
 
 ## 3. Module ownership
 
@@ -110,7 +110,7 @@ types         ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌     —
 content       ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌    ❌       —
 ```
 
-These rules are enforced by `no-restricted-imports` in `eslint.config.mjs` for `@/` alias imports. Relative imports that climb out of a module (`../../features/...`) are not allowed by convention; always use the `@/` alias across modules. No barrel files.
+These rules are enforced by `no-restricted-imports` in `eslint.config.mjs`. Alias restrictions block forbidden `@/` dependency directions, and parent-relative imports (`../`) are prohibited so a module cannot bypass those restrictions with a relative path. Sibling imports may use `./`; use the `@/` alias across module boundaries. No barrel files.
 
 ## 5. Routing
 

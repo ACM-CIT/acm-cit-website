@@ -52,5 +52,5 @@ jobs:
       - name: Build static export
         run: npm run build
 
-      - name: Verify static export
-        run: test -s out/index.html
+      - name: Validate static export
+        run: npm run validate:export

@@ -24,17 +24,18 @@ Open http://localhost:3000.
 
 ## Scripts
 
-| Command                | What it does                                   |
-| :--------------------- | :--------------------------------------------- |
-| `npm run dev`          | Development server with hot reload             |
-| `npm run build`        | Static export to `out/`                        |
-| `npm run lint`         | ESLint, including module-boundary import rules |
-| `npm run typecheck`    | Generates Next.js route types, then runs `tsc` |
-| `npm test`             | Vitest unit tests                              |
-| `npm run format`       | Formats files with Prettier                    |
-| `npm run format:check` | Checks formatting without writing              |
+| Command                   | What it does                                   |
+| :------------------------ | :--------------------------------------------- |
+| `npm run dev`             | Development server with hot reload             |
+| `npm run build`           | Static export to `out/`                        |
+| `npm run validate:export` | Checks routes, local links and the HTML budget |
+| `npm run lint`            | ESLint, including module-boundary import rules |
+| `npm run typecheck`       | Generates Next.js route types, then runs `tsc` |
+| `npm test`                | Vitest unit tests                              |
+| `npm run format`          | Formats files with Prettier                    |
+| `npm run format:check`    | Checks formatting without writing              |
 
-Run `typecheck`, `lint`, `format:check`, `test` and `build` before opening a pull request.
+Run `typecheck`, `lint`, `format:check`, `test`, `build` and `validate:export` before opening a pull request.
 
 ## Documentation
 
