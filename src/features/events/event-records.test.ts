@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertUniqueSlugs,
-  getArchiveYears,
+  getAcademicYears,
   parseEventRecord,
   sortEventsNewestFirst,
 } from "@/features/events/event-records";
@@ -14,6 +14,7 @@ function eventSource(fields: string, body = "Body text."): string {
 const VALID_FIELDS = [
   'title: "Code Clash"',
   'date: "2024-05-14"',
+  'academicYear: "2023-2024"',
   "slug: code-clash-2024",
   'description: "A coding contest."',
   "speakers:",
@@ -23,11 +24,12 @@ const VALID_FIELDS = [
   "  - contest",
 ].join("\n");
 
-function record(slug: string, date: string): EventRecord {
+function record(slug: string, date: string, academicYear = "2023-2024"): EventRecord {
   return {
     slug,
     date,
-    year: Number(date.slice(0, 4)),
+    datePrecision: "day",
+    academicYear,
     title: slug,
     description: "",
     speakers: [],
@@ -43,7 +45,8 @@ describe("parseEventRecord", () => {
       slug: "code-clash-2024",
       title: "Code Clash",
       date: "2024-05-14",
-      year: 2024,
+      datePrecision: "day",
+      academicYear: "2023-2024",
       description: "A coding contest.",
       speakers: [{ name: "Dr. Example", organization: "Example Institute" }],
       tags: ["contest"],
@@ -112,14 +115,78 @@ describe("assertUniqueSlugs", () => {
   });
 });
 
-describe("getArchiveYears", () => {
-  it("returns distinct years, newest first", () => {
+describe("getAcademicYears", () => {
+  it("returns distinct academic years, newest first", () => {
     expect(
-      getArchiveYears([
-        record("a", "2019-09-06"),
-        record("b", "2024-05-10"),
-        record("c", "2024-10-24"),
+      getAcademicYears([
+        record("a", "2019-09-06", "2019-2020"),
+        record("b", "2020-02-20", "2019-2020"),
+        record("c", "2024-10-24", "2024-2025"),
+        record("d", "2025-02-13", "2024-2025"),
       ]),
-    ).toEqual([2024, 2019]);
+    ).toEqual(["2024-2025", "2019-2020"]);
+  });
+});
+
+describe("academic-year membership", () => {
+  const path = "2020/hour-of-code-2020.md";
+  const fields = (academicYear: string, date = "2020-02-20") =>
+    [
+      'title: "Hour of Code"',
+      `date: "${date}"`,
+      `academicYear: "${academicYear}"`,
+      "slug: hour-of-code-2020",
+      'description: "A contest."',
+    ].join("\n");
+
+  it("keeps a spring event in the academic year that started the previous calendar year", () => {
+    const event = parseEventRecord(eventSource(fields("2019-2020")), path);
+    expect(event.academicYear).toBe("2019-2020");
+    expect(event.date).toBe("2020-02-20");
+  });
+
+  it("rejects non-consecutive academic years", () => {
+    expect(() => parseEventRecord(eventSource(fields("2019-2021")), path)).toThrow(
+      /consecutive years/,
+    );
+  });
+
+  it("rejects an academic year that does not contain the event date", () => {
+    expect(() => parseEventRecord(eventSource(fields("2021-2022")), path)).toThrow(
+      /outside academic year/,
+    );
+  });
+
+  it("requires academicYear", () => {
+    const withoutYear = fields("2019-2020").replace('academicYear: "2019-2020"\n', "");
+    expect(() => parseEventRecord(eventSource(withoutYear), path)).toThrow(/"academicYear"/);
+  });
+});
+
+describe("date precision", () => {
+  const fields = (date: string) =>
+    [
+      'title: "Prayatna"',
+      `date: "${date}"`,
+      'academicYear: "2024-2025"',
+      "slug: prayatna-2025",
+      'description: "A hackathon."',
+    ].join("\n");
+
+  it("accepts a month-only date without inventing a day", () => {
+    const event = parseEventRecord(eventSource(fields("2025-02")), "2025/prayatna-2025.md");
+    expect(event.date).toBe("2025-02");
+    expect(event.datePrecision).toBe("month");
+  });
+
+  it("marks full dates as day precision", () => {
+    const event = parseEventRecord(eventSource(fields("2025-02-13")), "2025/prayatna-2025.md");
+    expect(event.datePrecision).toBe("day");
+  });
+
+  it("rejects an invalid month", () => {
+    expect(() => parseEventRecord(eventSource(fields("2025-13")), "2025/prayatna-2025.md")).toThrow(
+      /YYYY-MM/,
+    );
   });
 });

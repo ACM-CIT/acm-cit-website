@@ -1,6 +1,7 @@
 ---
 title: "Seminar: Algorithms, What and Why"
 date: "2025-02-27"
+academicYear: "2024-2025"
 slug: algorithms-seminar-2025
 description: "A seminar on algorithms."
 speakers:

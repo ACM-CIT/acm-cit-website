@@ -1,6 +1,7 @@
 ---
 title: "HackBlitz '26"
 date: "2026-01-02"
+academicYear: "2025-2026"
 slug: hackblitz-2026
 description: "A chapter hackathon with an online preliminary round and an offline grand finale at the CIT campus."
 tags:

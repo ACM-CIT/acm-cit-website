@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   getAllEvents,
+  getEventAcademicYears,
   getEventBySlug,
-  getEventYears,
-  getEventsByYear,
+  getEventsByAcademicYear,
 } from "@/features/events/get-events";
 
 // Validates the real content in src/content/events. A malformed record fails here before the build.
@@ -24,11 +24,26 @@ describe("event content", () => {
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
-  it("generates one archive page per year that has events", () => {
-    const years = getEventYears();
-    expect(years).toEqual([...new Set(events.map((event) => event.year))].sort((a, b) => b - a));
-    const archived = years.flatMap((year) => getEventsByYear(year));
+  it("assigns every event to exactly one academic-year archive", () => {
+    const archived = getEventAcademicYears().flatMap((year) => getEventsByAcademicYear(year));
     expect(archived).toHaveLength(events.length);
+    expect(new Set(archived.map((event) => event.slug)).size).toBe(events.length);
+  });
+
+  it("preserves the legacy academic-year grouping of the seven annual listings", () => {
+    expect(getEventAcademicYears()).toEqual([
+      "2025-2026",
+      "2024-2025",
+      "2023-2024",
+      "2022-2023",
+      "2021-2022",
+      "2020-2021",
+      "2019-2020",
+    ]);
+    // Spring events stay in the academic year that started the previous calendar year.
+    expect(getEventBySlug("eminent-speaker-program-2020")?.academicYear).toBe("2019-2020");
+    expect(getEventBySlug("hackblitz-2026")?.academicYear).toBe("2025-2026");
+    expect(getEventBySlug("hour-of-coding-2023")?.academicYear).toBe("2022-2023");
   });
 
   it("finds events by slug", () => {

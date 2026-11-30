@@ -1,6 +1,7 @@
 ---
 title: "Code Challengers"
 date: "2025-09-18"
+academicYear: "2025-2026"
 slug: code-challengers-2025
 description: "An offline algorithmic programming contest for second-year students."
 tags:

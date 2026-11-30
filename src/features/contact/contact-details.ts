@@ -4,7 +4,11 @@ export interface ContactChannel {
   href: string;
 }
 
-/** Institutional channels from the previous chapter website. No personal student contacts. */
+/**
+ * Institutional faculty-sponsor addresses from the previous chapter website.
+ * No personal student contacts. The legacy landline is withheld until its ownership is
+ * verified from an authoritative institutional source (see docs/event-coverage.md).
+ */
 export const CONTACT_CHANNELS: readonly ContactChannel[] = [
   {
     label: "Faculty sponsor",
@@ -15,10 +19,5 @@ export const CONTACT_CHANNELS: readonly ContactChannel[] = [
     label: "Faculty sponsor",
     value: "geetha.n@cit.edu.in",
     href: "mailto:geetha.n@cit.edu.in",
-  },
-  {
-    label: "Telephone",
-    value: "+91 422 2574071",
-    href: "tel:+914222574071",
   },
 ];

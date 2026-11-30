@@ -1,6 +1,7 @@
 ---
 title: "Webinar: Big Data Analytics"
 date: "2021-12-16"
+academicYear: "2021-2022"
 slug: big-data-analytics-webinar-2021
 description: "An online ACM webinar on big data analytics."
 speakers:

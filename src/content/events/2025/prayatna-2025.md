@@ -1,6 +1,7 @@
 ---
 title: "Prayatna 2.0 National Hackathon"
 date: "2025-02-13"
+academicYear: "2024-2025"
 slug: prayatna-2025
 description: "A national-level, 36-hour online hackathon for second- and third-year engineering teams."
 tags:

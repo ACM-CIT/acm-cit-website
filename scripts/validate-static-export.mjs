@@ -115,6 +115,29 @@ if (
   );
 }
 
+// Legacy redirects: every RedirectMatch destination must exist in the export, and each
+// source must be an anchored, literal path (no catch-all patterns).
+const htaccessPath = path.join(OUT_DIRECTORY, ".htaccess");
+let redirectCount = 0;
+if (!existsSync(htaccessPath)) {
+  failures.push("Missing out/.htaccess (copied from public/.htaccess).");
+} else {
+  for (const line of readFileSync(htaccessPath, "utf8").split(/\r?\n/)) {
+    const match = /^RedirectMatch\s+301\s+(\S+)\s+(\S+)$/.exec(line.trim());
+    if (!match) continue;
+    const [, pattern = "", destination = ""] = match;
+    redirectCount += 1;
+    if (!/^\^\/[\w./\\-]+\$$/.test(pattern) || /[*+?]/.test(pattern.replaceAll("\\.", ""))) {
+      failures.push(`Redirect source is not an anchored literal path: ${pattern}`);
+    }
+    const target = path.join(OUT_DIRECTORY, destination.replace(/^\//, ""), "index.html");
+    if (!destination.endsWith("/") || !existsSync(target)) {
+      failures.push(`Redirect destination missing from export: ${pattern} -> ${destination}`);
+    }
+  }
+}
+console.log(`Legacy redirects: ${redirectCount} explicit RedirectMatch rules checked.`);
+
 if (failures.length > 0) {
   throw new Error(`Static export validation failed:\n- ${[...new Set(failures)].join("\n- ")}`);
 }

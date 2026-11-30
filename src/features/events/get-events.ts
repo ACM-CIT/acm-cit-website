@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   assertUniqueSlugs,
-  getArchiveYears,
+  getAcademicYears,
   parseEventRecord,
   sortEventsNewestFirst,
 } from "@/features/events/event-records";
@@ -34,10 +34,11 @@ export function getEventBySlug(slug: string): EventRecord | undefined {
   return getAllEvents().find((event) => event.slug === slug);
 }
 
-export function getEventsByYear(year: number): EventRecord[] {
-  return getAllEvents().filter((event) => event.year === year);
+export function getEventsByAcademicYear(academicYear: string): EventRecord[] {
+  return getAllEvents().filter((event) => event.academicYear === academicYear);
 }
 
-export function getEventYears(): number[] {
-  return getArchiveYears(getAllEvents());
+/** Academic years that have events, newest first. Each one gets a /events/year/[year]/ page. */
+export function getEventAcademicYears(): string[] {
+  return getAcademicYears(getAllEvents());
 }

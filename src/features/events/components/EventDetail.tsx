@@ -8,7 +8,7 @@ import type { EventRecord } from "@/features/events/types";
 export function EventDetail({ event }: { event: EventRecord }) {
   return (
     <article>
-      <PageHeader eyebrow={`Event · ${event.year}`} title={event.title}>
+      <PageHeader eyebrow={`Event · ${event.academicYear}`} title={event.title}>
         <p>
           <time dateTime={event.date}>{formatDate(event.date)}</time>
         </p>
@@ -39,10 +39,10 @@ export function EventDetail({ event }: { event: EventRecord }) {
             ) : null}
             <p>
               <Link
-                href={`/events/year/${event.year}/`}
+                href={`/events/year/${event.academicYear}/`}
                 className="font-medium text-acm-blue-strong underline underline-offset-4"
               >
-                More events from {event.year}
+                More events from {event.academicYear}
               </Link>
             </p>
           </aside>

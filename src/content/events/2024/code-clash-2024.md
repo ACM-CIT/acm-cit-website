@@ -1,6 +1,7 @@
 ---
 title: "Code Clash"
 date: "2024-05-14"
+academicYear: "2023-2024"
 slug: code-clash-2024
 description: "A competitive coding event open to students across departments."
 tags:

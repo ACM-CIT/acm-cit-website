@@ -1,6 +1,7 @@
 ---
 title: "Webinar: Asymptotic Analysis of Algorithms"
 date: "2020-07-08"
+academicYear: "2020-2021"
 slug: asymptotic-analysis-webinar-2020
 description: "An online ACM webinar on the asymptotic analysis of algorithms."
 speakers:

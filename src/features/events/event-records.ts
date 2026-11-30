@@ -1,8 +1,10 @@
 import { parseFrontmatter } from "@/lib/frontmatter";
-import type { EventRecord, EventSpeaker } from "@/features/events/types";
+import type { DatePrecision, EventRecord, EventSpeaker } from "@/features/events/types";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const ACADEMIC_YEAR_PATTERN = /^(\d{4})-(\d{4})$/;
 
 function fail(source: string, message: string): never {
   throw new Error(`Invalid event record ${source}: ${message}`);
@@ -21,6 +23,32 @@ function isValidIsoDate(value: string): boolean {
   if (!match) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
+/** Accepts YYYY-MM-DD, or YYYY-MM when the source states only the month. Never adds precision. */
+function parseDate(value: string, source: string): DatePrecision {
+  if (isValidIsoDate(value)) return "day";
+  if (ISO_MONTH_PATTERN.test(value)) return "month";
+  return fail(source, `date "${value}" must be a valid YYYY-MM-DD or YYYY-MM date.`);
+}
+
+/** Academic year "YYYY-YYYY" with consecutive years, containing the event's calendar year. */
+function parseAcademicYear(value: string, date: string, source: string): string {
+  const match = ACADEMIC_YEAR_PATTERN.exec(value);
+  const start = Number(match?.[1]);
+  if (!match || Number(match[2]) !== start + 1) {
+    fail(source, `academicYear "${value}" must be consecutive years such as "2019-2020".`);
+  }
+  const calendarYear = Number(date.slice(0, 4));
+  if (calendarYear !== start && calendarYear !== start + 1) {
+    fail(source, `date ${date} is outside academic year ${value}.`);
+  }
+  return value;
+}
+
+/** Sort key for academic years: the starting calendar year. */
+function academicYearStart(academicYear: string): number {
+  return Number(academicYear.slice(0, 4));
 }
 
 function parseSpeakers(value: unknown, source: string): EventSpeaker[] {
@@ -61,18 +89,25 @@ export function parseEventRecord(fileContents: string, relativePath: string): Ev
   if (!SLUG_PATTERN.test(slug)) fail(source, `slug "${slug}" must be lowercase kebab-case.`);
 
   const date = requireString(record, "date", source);
-  if (!isValidIsoDate(date)) fail(source, `date "${date}" must be a valid YYYY-MM-DD date.`);
-  const year = Number(date.slice(0, 4));
+  const datePrecision = parseDate(date, source);
+  const calendarYear = date.slice(0, 4);
+  const academicYear = parseAcademicYear(
+    requireString(record, "academicYear", source),
+    date,
+    source,
+  );
 
+  // Storage convention: {calendar year of the event date}/{slug}.md
   const [directory, fileName] = relativePath.split(/[\\/]/);
   if (fileName !== `${slug}.md`) fail(source, `file name must be "${slug}.md".`);
-  if (directory !== String(year)) fail(source, `file must be in the "${year}" directory.`);
+  if (directory !== calendarYear) fail(source, `file must be in the "${calendarYear}" directory.`);
 
   return {
     slug,
     title: requireString(record, "title", source),
     date,
-    year,
+    datePrecision,
+    academicYear,
     description: requireString(record, "description", source),
     speakers: parseSpeakers(record.speakers, source),
     tags: parseTags(record.tags, source),
@@ -94,7 +129,9 @@ export function assertUniqueSlugs(events: readonly EventRecord[]): void {
   }
 }
 
-/** Distinct event years, newest first. */
-export function getArchiveYears(events: readonly EventRecord[]): number[] {
-  return [...new Set(events.map((event) => event.year))].sort((a, b) => b - a);
+/** Distinct academic years, newest first. */
+export function getAcademicYears(events: readonly EventRecord[]): string[] {
+  return [...new Set(events.map((event) => event.academicYear))].sort(
+    (a, b) => academicYearStart(b) - academicYearStart(a),
+  );
 }

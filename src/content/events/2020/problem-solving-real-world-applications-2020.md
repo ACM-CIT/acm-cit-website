@@ -1,6 +1,7 @@
 ---
 title: "Problem Solving on Real World Applications"
 date: "2020-02-27"
+academicYear: "2019-2020"
 slug: problem-solving-real-world-applications-2020
 description: "A long-programming contest for third-year students on applying data structures to practical problems."
 tags:

@@ -7,7 +7,7 @@ export function ContactDetails() {
         <h2 id="channels-heading" className="text-2xl font-bold text-ink">
           Reach the chapter
         </h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
           {CONTACT_CHANNELS.map((channel) => (
             <li key={channel.value} className="rounded-lg border border-line p-5">
               <p className="text-sm font-semibold text-ink-muted uppercase">{channel.label}</p>
@@ -26,8 +26,8 @@ export function ContactDetails() {
           Online contact form
         </h2>
         <p className="mt-2 max-w-2xl text-ink-muted">
-          An online contact form is not available yet. Please use the email addresses or telephone
-          number above.
+          An online contact form is not available yet. Please use the faculty sponsor email
+          addresses above.
         </p>
       </section>
     </div>

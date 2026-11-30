@@ -1,6 +1,7 @@
 ---
 title: "Poster Making Contest"
 date: "2019-09-06"
+academicYear: "2019-2020"
 slug: poster-making-contest-2019
 description: "An overnight poster design contest for third-year students, themed on department symposium events."
 tags:

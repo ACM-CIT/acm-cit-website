@@ -1,6 +1,7 @@
 ---
 title: "Data Structure Quest"
 date: "2024-05-10"
+academicYear: "2023-2024"
 slug: data-structure-quest-2024
 description: "A quiz competition on fundamental and advanced data structure concepts."
 tags:

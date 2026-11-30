@@ -1,6 +1,7 @@
 ---
 title: "Data Structure Quest"
 date: "2025-09-17"
+academicYear: "2025-2026"
 slug: data-structure-quest-2025
 description: "An offline contest for third-year students on implementing efficient data structures."
 tags:

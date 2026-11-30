@@ -4,8 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EventList } from "@/features/events/components/EventList";
 import { YearNav } from "@/features/events/components/YearNav";
-import { getEventYears, getEventsByYear } from "@/features/events/get-events";
+import { getEventAcademicYears, getEventsByAcademicYear } from "@/features/events/get-events";
 
+// The [year] segment holds an academic year such as "2019-2020".
 interface YearPageProps {
   params: Promise<{ year: string }>;
 }
@@ -13,24 +14,29 @@ interface YearPageProps {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getEventYears().map((year) => ({ year: String(year) }));
+  return getEventAcademicYears().map((year) => ({ year }));
 }
 
 export async function generateMetadata({ params }: YearPageProps): Promise<Metadata> {
   const { year } = await params;
-  return { title: `Events in ${year}`, description: `ACM CIT Student Chapter events in ${year}.` };
+  return {
+    title: `Events in ${year}`,
+    description: `ACM CIT Student Chapter events in the ${year} academic year.`,
+  };
 }
 
 export default async function EventYearPage({ params }: YearPageProps) {
-  const year = Number((await params).year);
-  const events = getEventsByYear(year);
+  const { year } = await params;
+  const events = getEventsByAcademicYear(year);
   if (events.length === 0) notFound();
   return (
     <>
-      <PageHeader eyebrow="Archive" title={`Events in ${year}`} />
+      <PageHeader eyebrow="Archive" title={`Events in ${year}`}>
+        <p>Academic year {year}.</p>
+      </PageHeader>
       <Container>
         <div className="flex flex-col gap-8 py-10">
-          <YearNav years={getEventYears()} currentYear={year} />
+          <YearNav academicYears={getEventAcademicYears()} currentAcademicYear={year} />
           <EventList events={events} />
         </div>
       </Container>

@@ -1,6 +1,7 @@
 ---
 title: "Resume Building Contest"
 date: "2019-08-20"
+academicYear: "2019-2020"
 slug: resume-building-contest-2019
 description: "A contest for final-year students on preparing clear, relevant resumes for placements."
 tags:

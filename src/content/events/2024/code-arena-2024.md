@@ -1,6 +1,7 @@
 ---
 title: "Code Arena"
 date: "2024-10-24"
+academicYear: "2024-2025"
 slug: code-arena-2024
 description: "A competitive coding event open to students across departments, with cash awards."
 tags:

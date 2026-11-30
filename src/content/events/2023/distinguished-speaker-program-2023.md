@@ -1,6 +1,7 @@
 ---
 title: "ACM Distinguished Speaker Program: Exploring Blockchain Technology"
 date: "2023-05-25"
+academicYear: "2022-2023"
 slug: distinguished-speaker-program-2023
 description: "An ACM Distinguished Speaker talk on blockchain technology."
 speakers:

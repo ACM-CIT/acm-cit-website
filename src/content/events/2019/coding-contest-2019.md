@@ -1,6 +1,7 @@
 ---
 title: "Coding Contest"
 date: "2019-09-13"
+academicYear: "2019-2020"
 slug: coding-contest-2019
 description: "A programming contest for second-year students to build their coding skills."
 tags:

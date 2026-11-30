@@ -1,6 +1,7 @@
 ---
 title: "Hour of Code Contest"
 date: "2020-02-20"
+academicYear: "2019-2020"
 slug: hour-of-code-contest-2020
 description: "A one-hour Java programming contest for second-year students."
 tags:

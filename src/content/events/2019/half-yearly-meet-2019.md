@@ -1,6 +1,7 @@
 ---
 title: "Half Yearly Meet"
 date: "2019-10-26"
+academicYear: "2019-2020"
 slug: half-yearly-meet-2019
 description: "The chapter's half-yearly meeting."
 tags:

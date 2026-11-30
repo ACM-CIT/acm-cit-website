@@ -1,0 +1,54 @@
+# ACM CIT website: Apache/LiteSpeed configuration CANDIDATE.
+# [VERIFICATION REQUIRED] Not deployed. AllowOverride support for mod_alias (RedirectMatch),
+# ErrorDocument and Options must be verified on staging before production use.
+# Every redirect below is explicit and comes from docs/legacy-url-map.md. There is no catch-all:
+# unmapped or retired legacy URLs return the static 404 page.
+
+Options -Indexes
+ErrorDocument 404 /404.html
+
+# --- Core pages ---------------------------------------------------------------
+RedirectMatch 301 ^/contact\.html$ /contact/
+RedirectMatch 301 ^/amtacm\.html$ /about/
+RedirectMatch 301 ^/amtcit\.html$ /about/
+RedirectMatch 301 ^/Officers\.html$ /people/
+RedirectMatch 301 ^/officer-grid\.html$ /people/
+RedirectMatch 301 ^/event\.html$ /events/
+
+# --- Annual listings -> academic-year archives -----------------------------------
+RedirectMatch 301 ^/events_2019\.html$ /events/year/2019-2020/
+RedirectMatch 301 ^/events_2020\.html$ /events/year/2020-2021/
+RedirectMatch 301 ^/events_2021\.html$ /events/year/2021-2022/
+RedirectMatch 301 ^/events_2022\.html$ /events/year/2022-2023/
+RedirectMatch 301 ^/events_2023\.html$ /events/year/2023-2024/
+RedirectMatch 301 ^/events_2024\.html$ /events/year/2024-2025/
+RedirectMatch 301 ^/events_2025\.html$ /events/year/2025-2026/
+
+# --- Event detail pages -> canonical event routes --------------------------------
+RedirectMatch 301 ^/resume_building\.html$ /events/resume-building-contest-2019/
+RedirectMatch 301 ^/aws_workshop\.html$ /events/aws-workshop-2019/
+RedirectMatch 301 ^/poster_making\.html$ /events/poster-making-contest-2019/
+RedirectMatch 301 ^/coding_event\.html$ /events/coding-contest-2019/
+RedirectMatch 301 ^/half_yearly\.html$ /events/half-yearly-meet-2019/
+RedirectMatch 301 ^/2_event\.html$ /events/hour-of-code-contest-2020/
+RedirectMatch 301 ^/3_event\.html$ /events/problem-solving-real-world-applications-2020/
+RedirectMatch 301 ^/eminent_speaker\.html$ /events/eminent-speaker-program-2020/
+RedirectMatch 301 ^/webinar_july_8\.html$ /events/asymptotic-analysis-webinar-2020/
+RedirectMatch 301 ^/acmesp21\.html$ /events/eminent-speaker-program-2021/
+RedirectMatch 301 ^/webinar_dec_16\.html$ /events/big-data-analytics-webinar-2021/
+RedirectMatch 301 ^/reversecoding\.html$ /events/reverse-coding-2022/
+RedirectMatch 301 ^/appdevelopment\.html$ /events/app-development-contest-2022/
+RedirectMatch 301 ^/acmdsp\.html$ /events/distinguished-speaker-program-2023/
+RedirectMatch 301 ^/hourofcoding\.html$ /events/hour-of-coding-2023/
+RedirectMatch 301 ^/dsaquest2024\.html$ /events/data-structure-quest-2024/
+RedirectMatch 301 ^/codeclash2024\.html$ /events/code-clash-2024/
+RedirectMatch 301 ^/acm_dsp\.html$ /events/acm-dsp-talk-2024/
+RedirectMatch 301 ^/code_arena\.html$ /events/code-arena-2024/
+RedirectMatch 301 ^/prayatna\.html$ /events/prayatna-2025/
+RedirectMatch 301 ^/seminar\.html$ /events/algorithms-seminar-2025/
+RedirectMatch 301 ^/data_structure_quest\.html$ /events/data-structure-quest-2025/
+RedirectMatch 301 ^/code_challengers\.html$ /events/code-challengers-2025/
+RedirectMatch 301 ^/hackblitz\.html$ /events/hackblitz-2026/
+
+# Retired without redirect (see docs/legacy-url-map.md): coding_none.html, check2.html,
+# img/event.html, a2-default-index.php, contactform/. They return 404.

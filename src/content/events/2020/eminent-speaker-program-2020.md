@@ -1,6 +1,7 @@
 ---
 title: "ACM Eminent Speaker Program: Security and Trust in Networks"
 date: "2020-03-06"
+academicYear: "2019-2020"
 slug: eminent-speaker-program-2020
 description: "An ACM India Eminent Speaker talk on security and trust in networks."
 speakers:

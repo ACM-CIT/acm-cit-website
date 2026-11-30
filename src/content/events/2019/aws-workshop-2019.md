@@ -1,6 +1,7 @@
 ---
 title: "AWS Workshop"
 date: "2019-08-08"
+academicYear: "2019-2020"
 slug: aws-workshop-2019
 description: "A session on Amazon Web Services for students."
 tags:
