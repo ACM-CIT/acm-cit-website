@@ -137,9 +137,9 @@ Legacy URLs are redirected with server-level 301 rules in `.htaccess`, built fro
 
 ## 6. Content model
 
-- Events: `src/content/events/{year}/{slug}.md`. Slugs are kebab-case and globally unique. Frontmatter: `title`, `date`, `slug`, `description`, `speakers` (local to the event), `images`, `tags`.
-- About: `src/content/about/{section}.md`.
-- People: structure `[DECISION REQUIRED]` pending legacy officer/team content analysis.
+- Events: `src/content/events/{year}/{slug}.md`. Slugs are kebab-case and globally unique. Required frontmatter fields are `title`, `date`, `academicYear`, `slug` and `description`; optional `speakers` stay local to the event, and `tags` is optional. Unknown fields, including unapproved image references, are rejected.
+- About: `src/content/about/{section}.md`. Each section declares a `title` and non-negative integer `order`; the Markdown body contains the section copy.
+- People: `src/content/people/people.json` contains faculty sponsors with institutional contact details and the historical office-bearer list. The current officer term remains `[DECISION REQUIRED]`; the stored `term` stays `null` until verified.
 
 One legacy page can hold several events. Event records are extracted per event using the Event Coverage Matrix, not per legacy page.
 
