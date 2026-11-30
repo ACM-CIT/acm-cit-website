@@ -2,25 +2,34 @@
 
 ## Reporting a vulnerability
 
-Do not open a public issue for security problems. Contact the chapter's faculty sponsor or current repository administrators through the ACM-CIT GitHub organization, and include steps to reproduce. `[DECISION REQUIRED]` A dedicated institutional security contact address has not been designated yet.
+Do not open a public issue for security problems. Contact the chapter's faculty sponsor or current repository administrators through the ACM-CIT GitHub organization and include reproduction steps. `[DECISION REQUIRED]` A dedicated institutional security contact has not been designated.
 
-## Secrets
+## Secrets and privacy
 
-- Never commit passwords, API keys, cPanel or database credentials, deploy keys, session tokens or private keys.
-- `.env` and `.env.*` files are ignored by Git. Only a `.env.example` without real values may be committed.
-- Deployment credentials belong in GitHub Secrets.
-- If a secret is committed, treat it as compromised: rotate it first, then remove it from history with the repository administrators.
-
-## Privacy
-
-- Do not publish personal student phone numbers, personal email addresses or private messaging group links.
-- Use institutional or role-based contacts (`@cit.edu.in`) where contact details are needed.
-- Review all migrated content for personal data before committing it.
+- Never commit passwords, API keys, cPanel/database credentials, deploy keys, session tokens, private keys or environment files containing secrets.
+- `.env` and `.env.*` are ignored. Only a secret-free `.env.example` may be tracked.
+- Do not publish personal student phone numbers, personal email addresses, private group links, roll numbers or unnecessary student data.
+- Use institutional or role-based contacts where details are needed.
+- `npm run check:security` scans tracked/staged text and forbidden artifact paths. It supplements review; it does not replace credential rotation after exposure.
+- If a secret is committed, treat it as compromised. Rotate it first, then coordinate history cleanup with repository administrators.
 
 ## Application security
 
-- The production site is static files only: no server runtime, no database, no sessions.
-- `dangerouslySetInnerHTML` is prohibited (`react/no-danger` lint error) unless a reviewed requirement exists.
-- Markdown must be rendered through a sanitizing pipeline.
-- Third-party scripts and services need explicit review.
-- Dependencies are pinned in `package-lock.json` and installed with `npm ci`. Run `npm audit` before releases.
+- Production consists only of static files. It has no server runtime, database, sessions or runtime API routes.
+- `dangerouslySetInnerHTML` is prohibited unless a reviewed requirement exists. Markdown renders through `react-markdown` with raw HTML skipped and unsafe URL schemes rejected.
+- Content loaders enforce size limits, exact schemas, bounded YAML aliases, path boundaries and regular non-symlink files.
+- Third-party scripts, services and contact providers require explicit review.
+- Dependencies are exact in `package-lock.json`. Release gates run `npm ls --all` and `npm audit --audit-level=high` after `npm ci`.
+- GitHub Actions has read-only repository permission, SHA-pinned third-party actions, no deployment job and no secrets.
+
+## Release package boundary
+
+`npm run package:release` reads `out/` only. It rejects symbolic links, hidden files other than `.htaccess`, source/development/raw-legacy/diagnostic directories, key/environment/log/source/archive file types and unexpected extensions. It creates a deterministic ZIP with internal path/size/SHA-256 evidence and an external checksum, then reopens and verifies it. `release/`, `out/` and browser diagnostics remain ignored and must never be committed.
+
+Review the ZIP entry list before staging. The hidden `.htaccess` is mandatory; tools that omit dotfiles would silently remove redirect and security intent.
+
+## Deployment-header limitations
+
+`public/.htaccess` is a **candidate**. `[VERIFICATION REQUIRED]` LiteSpeed staging must prove module/override support, HTTPS behavior behind any proxy, redirect and 404 semantics, headers and caching. The CSP currently allows inline scripts and inline styles because the static Next.js output requires them. Header tests confirm source intent only and do not claim host execution or production readiness.
+
+No security product, runtime service, deploy credential or contact provider has been introduced.

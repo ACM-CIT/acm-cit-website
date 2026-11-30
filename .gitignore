@@ -5,6 +5,7 @@
 /.next/
 /out/
 /build/
+/release/
 next-env.d.ts
 *.tsbuildinfo
 

@@ -1,8 +1,8 @@
 # ACM CIT Student Chapter Website
 
-Source for the website of the ACM Student Chapter of Coimbatore Institute of Technology. The site is built with Next.js and exported as static files for cPanel hosting. It replaces the legacy 2019–2026 website.
+Source for the statically exported ACM Student Chapter website of Coimbatore Institute of Technology. Next.js builds files for Apache/LiteSpeed-compatible cPanel hosting; production has no Node.js process or database.
 
-**Status:** core site in development on `feature/core-website`; **not production-ready**. All public routes and a legacy redirect candidate exist. Images, the contact form, staging verification and the JavaScript budget are open. See `docs/handover.md`.
+**Status:** core site in development on `feature/core-website`; **not production-ready**. The route JavaScript budget, LiteSpeed staging checks, deployment mechanism, contact provider, current officer term and asset approvals remain open. See `docs/handover.md`.
 
 ## Adding an event
 
@@ -10,8 +10,11 @@ Add `src/content/events/{calendar-year}/{slug}.md` with `title`, `date` (`YYYY-M
 
 ## Prerequisites
 
-- Node.js 24 or newer (developed on 24.22.3)
-- npm (developed on 12.2.3; on Windows PowerShell use `npm.cmd` if script execution policy blocks `npm`)
+- Node.js 24 or newer
+- npm from the Node.js installation
+- Chromium installed by Playwright for browser checks: `npx playwright install chromium`
+
+On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`.
 
 ## Getting started
 
@@ -22,26 +25,34 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Scripts
+## Verification and release commands
 
-| Command                   | What it does                                   |
-| :------------------------ | :--------------------------------------------- |
-| `npm run dev`             | Development server with hot reload             |
-| `npm run build`           | Static export to `out/`                        |
-| `npm run validate:export` | Checks routes, local links and the HTML budget |
-| `npm run lint`            | ESLint, including module-boundary import rules |
-| `npm run typecheck`       | Generates Next.js route types, then runs `tsc` |
-| `npm test`                | Vitest unit tests                              |
-| `npm run format`          | Formats files with Prettier                    |
-| `npm run format:check`    | Checks formatting without writing              |
+| Command                      | What it does                                                                  |
+| :--------------------------- | :---------------------------------------------------------------------------- |
+| `npm run check:architecture` | Checks dependency direction, cycles, content isolation and runtime leakage    |
+| `npm run check:security`     | Scans tracked/staged files for secret, personal-contact and artifact patterns |
+| `npm run typecheck`          | Generates Next.js route types, then runs strict TypeScript                    |
+| `npm run lint`               | Runs ESLint, including fast import-boundary rules                             |
+| `npm run format:check`       | Checks formatting without writing                                             |
+| `npm test`                   | Runs unit, content, deployment and package tests once                         |
+| `npm run build`              | Writes the static export to ignored `out/`                                    |
+| `npm run validate:export`    | Checks routes, links, redirects, HTML and route JavaScript evidence           |
+| `npm run test:browser`       | Tests eight route classes at mobile, tablet and desktop widths                |
+| `npm run package:release`    | Creates and reopens a deterministic ZIP under ignored `release/`              |
+| `npm run verify:release`     | Verifies the ZIP, external checksum, paths, sizes and internal hashes         |
 
-Run `typecheck`, `lint`, `format:check`, `test`, `build` and `validate:export` before opening a pull request.
+Run the complete sequence in `CONTRIBUTING.md` before review. `validate:export` intentionally reports the unresolved `<100000`-byte route JavaScript violation without hiding it or approving an exception.
+
+## Release package
+
+`npm run package:release` packages allowed files from `out/` only. The ZIP includes the hidden `.htaccess`, `release-manifest.json` and `SHA256SUMS`; `release/acm-cit-website.zip.sha256` authenticates the ZIP itself. Uploading a ZIP through tooling that omits hidden files would remove redirects and hardening directives, so operators must inspect the archive before staging. Package creation is not deployment authorization.
 
 ## Documentation
 
-- `ARCHITECTURE.md`: frozen architecture, module ownership and dependency rules
-- `CONTRIBUTING.md`: workflow, naming conventions and content rules
-- `DEPLOYMENT.md`: static hosting deployment (not yet authorized)
-- `SECURITY.md`: secrets, privacy and vulnerability reporting
-- `AGENTS.md`: rules for AI agents and contributors
-- `CHANGELOG.md`: release history
+- `ARCHITECTURE.md`: frozen architecture, ownership and dependency rules
+- `CONTRIBUTING.md`: workflow, quality gates and content rules
+- `DEPLOYMENT.md`: candidate package, staging matrix and rollback decisions
+- `SECURITY.md`: secrets, privacy, headers and vulnerability reporting
+- `docs/handover.md`: operating steps, checkpoint evidence and unresolved decisions
+- `AGENTS.md`: governance for agents and contributors
+- `CHANGELOG.md`: unreleased changes

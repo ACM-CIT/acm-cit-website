@@ -1,11 +1,53 @@
 # ACM CIT website: Apache/LiteSpeed configuration CANDIDATE.
-# [VERIFICATION REQUIRED] Not deployed. AllowOverride support for mod_alias (RedirectMatch),
-# ErrorDocument and Options must be verified on staging before production use.
-# Every redirect below is explicit and comes from docs/legacy-url-map.md. There is no catch-all:
-# unmapped or retired legacy URLs return the static 404 page.
+# [VERIFICATION REQUIRED] Not deployed. AllowOverride and module support for mod_rewrite,
+# mod_alias, mod_headers, mod_expires, ErrorDocument, DirectoryIndex and Options must be
+# verified on a LiteSpeed staging host before production use. Proxy/CDN header behavior and
+# the canonical Host value must also be verified; this file does not prove server execution.
 
 Options -Indexes
+DirectoryIndex index.html
 ErrorDocument 404 /404.html
+
+# --- HTTPS candidate -----------------------------------------------------------
+# [VERIFICATION REQUIRED] Confirm HTTPS detection behind any hosting proxy and confirm that
+# HTTP_HOST cannot be changed to an untrusted public host before enabling this candidate.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+# --- Security-header candidate -------------------------------------------------
+# [VERIFICATION REQUIRED] Confirm mod_headers/LiteSpeed support and inspect every response.
+# Next.js inline scripts and inline styles require 'unsafe-inline' in this static build. The
+# RSC navigation payload is emitted as local .txt files; connect-src remains limited to self.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+
+  <FilesMatch "\.(?:html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(?:css|js|woff|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# [VERIFICATION REQUIRED] Confirm mod_expires/LiteSpeed behavior. HTML and RSC payloads
+# revalidate; fingerprinted Next.js CSS/JavaScript/font assets receive the immutable policy.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/plain "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Every redirect below is explicit and comes from docs/migration-manifest.json. There is no
+# catch-all and matching is intentionally case-sensitive. Unmapped/retired URLs return 404.
 
 # --- Core pages ---------------------------------------------------------------
 RedirectMatch 301 ^/contact\.html$ /contact/
@@ -15,7 +57,7 @@ RedirectMatch 301 ^/Officers\.html$ /people/
 RedirectMatch 301 ^/officer-grid\.html$ /people/
 RedirectMatch 301 ^/event\.html$ /events/
 
-# --- Annual listings -> academic-year archives -----------------------------------
+# --- Annual listings -> academic-year archives -------------------------------
 RedirectMatch 301 ^/events_2019\.html$ /events/year/2019-2020/
 RedirectMatch 301 ^/events_2020\.html$ /events/year/2020-2021/
 RedirectMatch 301 ^/events_2021\.html$ /events/year/2021-2022/
@@ -24,7 +66,7 @@ RedirectMatch 301 ^/events_2023\.html$ /events/year/2023-2024/
 RedirectMatch 301 ^/events_2024\.html$ /events/year/2024-2025/
 RedirectMatch 301 ^/events_2025\.html$ /events/year/2025-2026/
 
-# --- Event detail pages -> canonical event routes --------------------------------
+# --- Event detail pages -> canonical event routes ----------------------------
 RedirectMatch 301 ^/resume_building\.html$ /events/resume-building-contest-2019/
 RedirectMatch 301 ^/aws_workshop\.html$ /events/aws-workshop-2019/
 RedirectMatch 301 ^/poster_making\.html$ /events/poster-making-contest-2019/

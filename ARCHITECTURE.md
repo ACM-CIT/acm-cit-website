@@ -13,7 +13,8 @@ This document records the frozen architecture for the ACM CIT website. It is ada
 - **Images:** `images.unoptimized: true`. Optimization happens at build time when real assets are introduced.
 - **Content dependencies:** `yaml` parses frontmatter (`src/lib/frontmatter.ts`). `react-markdown` renders Markdown bodies at build time in a Server Component with raw HTML skipped (`src/components/ui/Markdown.tsx`), so no Markdown code ships to the browser and no `dangerouslySetInnerHTML` is used.
 - **Event archives** follow the legacy academic-year grouping. Each record has an explicit `academicYear` (for example `"2019-2020"`) separate from its chronological `date`, and `/events/year/[year]/` is generated per academic year. Narrow schema amendment to v2.2: `academicYear` is required, and `date` may be `YYYY-MM` when the source gives no day. Storage stays `src/content/events/{calendar year of date}/{slug}.md`.
-- **Legacy redirects** are deployment configuration in `public/.htaccess`, copied to `out/.htaccess` by the build and kept out of `src/`. The mapping is in `docs/legacy-url-map.md`. [VERIFICATION REQUIRED] on staging.
+- **Legacy redirects and host hardening** are deployment configuration in `public/.htaccess`, copied to `out/.htaccess` by the build and kept out of `src/`. The candidate has 37 explicit mappings plus HTTPS, security-header, cache, directory-index and 404 intent. Source tests validate the manifest/configuration contract; every Apache/LiteSpeed directive remains [VERIFICATION REQUIRED] on staging.
+- **Release boundary:** `scripts/package-release.mjs` reads allowed deployable files from `out/` only, rejects symlinks and non-deployable paths, and writes an ignored deterministic ZIP with internal and external SHA-256 evidence. This build-time tool does not change the production architecture or authorize deployment.
 - **Performance:** the HTML budget (under 40 KB) is enforced in CI. The route JavaScript budget (under 100,000 bytes under both gzip and Brotli) is **not met** (138,284 bytes gzip / 118,218 bytes Brotli) and is reported as advisory only. Production acceptance remains blocked pending the unapproved owner decision in [`docs/decisions/001-route-javascript-budget.md`](docs/decisions/001-route-javascript-budget.md).
 
 ### `next.config.ts` contract
@@ -37,10 +38,12 @@ ACM-CIT-Website/
 │   ├── components/      ui/ (Container, PageHeader, Markdown), shell/ (header, footer, navigation)
 │   ├── content/         events/{year}/*.md, people/people.json, about/*.md
 │   └── lib/             frontmatter.ts, format-date.ts
-├── docs/                event-coverage, legacy-url-map, asset-inventory, handover
-├── public/.htaccess     redirect candidate (staging verification required)
-├── scripts/             validate-static-export.mjs
-├── vitest.config.mts    test config (alias @ → src)
+├── docs/                migration evidence, decisions and handover
+├── public/.htaccess     deployment candidate (staging verification required)
+├── scripts/             architecture/security/export/server/package build-time tools
+├── tests/               cross-cutting migration, export, deployment, package and browser tests
+├── playwright.config.ts localhost-only browser test configuration
+├── vitest.config.mts    unit/cross-cutting test configuration
 ├── package.json / package-lock.json
 ├── tsconfig.json
 ├── next.config.ts
@@ -79,7 +82,7 @@ docs/
 
 **Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry.
 
-**Continuous integration:** `.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` and `feature/**`. It has read-only repository permissions and runs `npm ci`, typecheck, lint, format check, Vitest and the static build, then runs `npm run validate:export` to check required routes, local links/assets and the 40 KB HTML budget. It has no deployment job and uses no secrets. Actions are pinned to full commit SHAs.
+**Continuous integration:** `.github/workflows/ci.yml` runs once for pull requests into `main` and on pushes to `main`; feature pushes do not create a duplicate run while a pull request is open. It has read-only repository permissions, SHA-pinned actions and no secrets or deployment job. In one serial job it installs exact dependencies, validates the dependency tree/audit, architecture and security boundaries, types/lint/format/Vitest, static build/export, Chromium browser coverage, and deterministic release packaging. The JavaScript budget warning remains visible and unapproved.
 
 ## 3. Module ownership
 
@@ -142,7 +145,10 @@ One legacy page can hold several events. Event records are extracted per event u
 
 ## 7. Open items
 
-- `[VERIFICATION REQUIRED]` `.htaccess` `AllowOverride` level (rewrites, headers, `ErrorDocument`, `Options`) on the host.
-- `[DECISION REQUIRED]` contact submission provider.
-- `[DECISION REQUIRED]` people content structure.
-- `[PENDING]` historical event coverage extraction and PII scrubbing.
+- `[VERIFICATION REQUIRED]` All `.htaccess` HTTPS, redirect, header, cache, index and error behavior on LiteSpeed staging, including proxy and CSP compatibility.
+- `[DECISION REQUIRED]` Resolve the route JavaScript budget through a supported reduction or explicit owner decision; approval is currently unapproved.
+- `[DECISION REQUIRED]` Deployment mechanism, backup/rollback ownership and release approval.
+- `[DECISION REQUIRED]` Contact submission provider and current officer term.
+- `[DECISION REQUIRED]` Publication authorization for legacy images/documents and verification of the retired landline.
+
+The event/entry/asset evidence is executable in `docs/migration-manifest.json`; outstanding authorization records must not be interpreted as approval to publish assets.

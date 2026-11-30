@@ -6,24 +6,34 @@ Read `AGENTS.md` and `ARCHITECTURE.md` first. They define what each module owns 
 
 `main` is the only long-lived branch. There is no `develop` branch.
 
-1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`. CI runs on every push to `feature/**` and on every pull request into `main`.
-2. **Commit coherent milestones.** Each commit should be one working step, made only after the quality gates that apply to it pass:
+1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`.
+2. **Commit coherent milestones.** Use Conventional Commit messages, for example `feat(events): add year archive route`.
+3. **Run the applicable gates once.** Before a release checkpoint, run the complete sequence below in order:
    ```bash
+   npm ci
+   npm ls --all
+   npm audit --audit-level=high
+   npm run check:architecture
+   npm run check:security
    npm run typecheck
    npm run lint
    npm run format:check
    npm test
    npm run build
+   npm run validate:export
+   npx playwright install chromium
+   npm run test:browser
+   npm run package:release
+   npm run verify:release
    ```
-   Use Conventional Commit messages, for example `feat(events): add year archive route`.
-3. **Inspect staged changes before pushing.** Review `git diff --cached` for secrets (keys, tokens, passwords, `.env` content), personal data (student phone numbers, personal email addresses) and generated files (`out/`, `.next/`, `node_modules/`, `coverage/`).
-4. **Push validated checkpoints progressively.** Push the feature branch after each validated milestone rather than holding work locally.
-5. **Monitor CI.** Check the result of the `CI` workflow on GitHub (Actions tab, or `gh run list --branch <branch>`). Fix failures before continuing.
-6. **Open a pull request into `main`** for independent review.
-7. **Owner approval is required before merging.** Merge with **squash merge only**; the merged branch is deleted automatically.
-8. **Never force push** to a shared branch, and **never deploy automatically**. Deployment is a separate, explicitly authorized step (see `DEPLOYMENT.md`).
+   `validate:export` currently prints the documented route JavaScript budget blocker. Do not suppress the warning, raise the budget or report that requirement as passing.
+4. **Inspect staged changes before committing.** Review `git diff --cached --check` and `git diff --cached` for secrets, personal data, generated output, browser diagnostics and raw legacy material. `out/`, `release/`, `.next/`, `node_modules/`, reports and local evidence must remain untracked.
+5. **Push only validated feature checkpoints.** Never force push. The CI workflow runs once for each pull-request update and on pushes to `main`; feature pushes with an open PR do not create a second duplicate run.
+6. **Monitor CI.** Fix failures before continuing. A green job does not approve the advisory JavaScript budget exception or host-specific `.htaccess` behavior.
+7. **Use a pull request into `main`** for independent review. Owner approval is required before a squash merge.
+8. **Never deploy automatically.** Deployment is a separate, explicitly authorized operation described in `DEPLOYMENT.md`.
 
-GitHub Free does not enforce branch protection or rulesets on private repositories, so steps 6 and 7 are a team rule, not a technical control.
+GitHub Free does not enforce branch protection or rulesets on private repositories, so review and squash-merge requirements remain team controls.
 
 ## Naming conventions
 
@@ -42,18 +52,18 @@ GitHub Free does not enforce branch protection or rulesets on private repositori
 | Images                  | kebab-case, descriptive           | `prayatna-2025-hero.jpg` |
 | Tests                   | `*.test.ts` / `*.test.tsx`        | `get-events.test.ts`     |
 
-Not allowed: abbreviations such as `evt`, `cfg`, `utils`, `helpers`; spaces in filenames; legacy filenames; names differing only by case; dumping-ground folders (`utils/`, `helpers/`, `common/`, `misc/`, `shared/`, `services/`); barrel files (`index.ts`).
+Do not use ambiguous abbreviations, names differing only by case, legacy filenames, barrel files (`index.ts`) or dumping-ground folders (`utils/`, `helpers/`, `common/`, `misc/`, `shared/`, `services/`).
 
 ## Content changes
 
-Content is data under `src/content/`. Adding or editing an event should only require a Markdown file change, once the events feature exists.
+Content is data under `src/content/`. Adding or editing an event should require only a Markdown change.
 
 Before committing migrated content:
 
-- Remove personal phone numbers, personal email addresses and other unnecessary student personal data. Institutional `@cit.edu.in` contacts may stay where appropriate.
-- Record the legacy source and migration classification (MIGRATE, CONSOLIDATE, REBUILD, RETIRE, INVESTIGATE).
-- Do not copy raw legacy HTML.
+- Remove personal phone numbers, personal email addresses and unnecessary student data. Institutional `@cit.edu.in` contacts may stay where appropriate.
+- Record the legacy source and migration classification: MIGRATE, CONSOLIDATE, REBUILD, RETIRE or INVESTIGATE.
+- Do not copy raw legacy HTML, reports or unapproved assets.
 
 ## Dependencies
 
-Every new dependency needs a written justification in the pull request. Do not add legacy libraries (Bootstrap, jQuery, Owl Carousel, Animate.css, Ionicons, legacy Font Awesome). Commit `package-lock.json` changes produced by npm; never edit it by hand.
+Every dependency needs a current requirement and review. Do not add legacy libraries such as Bootstrap, jQuery, Owl Carousel, Animate.css, Ionicons or legacy Font Awesome. Commit lockfile changes produced by npm; never edit `package-lock.json` by hand.
