@@ -8,7 +8,7 @@ tags:
   - hackathon
 ---
 
-HackBlitz '26 was a hackathon organised by the CIT ACM Student Chapter. Participants could choose from the latest Smart India Hackathon problem statements.
+HackBlitz '26 was a two-round hackathon organised by the CIT ACM Student Chapter. The event record uses the listed preliminary-round date; the grand finale followed one week later. Participants could choose from the latest Smart India Hackathon problem statements.
 
 - Registration deadline: 31 December 2025
 - Preliminary round (online): 2 January 2026

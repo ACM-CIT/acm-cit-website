@@ -8,4 +8,4 @@ tags:
   - meeting
 ---
 
-The chapter held its half-yearly meet on 26 October 2019. The legacy website recorded the event with photographs only.
+The chapter held its half-yearly meet on 26 October 2019. The detail page includes event photographs, but its body prose was copied from the Coding Contest and is not treated as evidence about the meeting.
