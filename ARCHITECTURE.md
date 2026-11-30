@@ -12,7 +12,9 @@ This document records the frozen architecture for the ACM CIT website. It is ada
 - **No `tailwind.config.*` (intentional):** Tailwind v4 is configured CSS-first. `@import "tailwindcss"` in `globals.css` loads the framework, `@theme` defines tokens (colors, fonts), and source files are detected automatically. PostCSS loads Tailwind through `@tailwindcss/postcss` in `postcss.config.mjs`. Add a JavaScript config only if a future requirement needs a v4 feature that CSS cannot express, and record the reason here.
 - **Images:** `images.unoptimized: true`. Optimization happens at build time when real assets are introduced.
 - **Content dependencies:** `yaml` parses frontmatter (`src/lib/frontmatter.ts`). `react-markdown` renders Markdown bodies at build time in a Server Component with raw HTML skipped (`src/components/ui/Markdown.tsx`), so no Markdown code ships to the browser and no `dangerouslySetInnerHTML` is used.
-- **Event archive years** are calendar years of the event date. The legacy site grouped by academic year; see `docs/event-coverage.md`.
+- **Event archives** follow the legacy academic-year grouping. Each record has an explicit `academicYear` (for example `"2019-2020"`) separate from its chronological `date`, and `/events/year/[year]/` is generated per academic year. Narrow schema amendment to v2.2: `academicYear` is required, and `date` may be `YYYY-MM` when the source gives no day. Storage stays `src/content/events/{calendar year of date}/{slug}.md`.
+- **Legacy redirects** are deployment configuration in `public/.htaccess`, copied to `out/.htaccess` by the build and kept out of `src/`. The mapping is in `docs/legacy-url-map.md`. [VERIFICATION REQUIRED] on staging.
+- **Performance:** the HTML budget (under 40 KB) is enforced in CI. The route JavaScript budget (under 100 KB) is **not met** (about 138 KB gzip / 118 KB Brotli) and is reported as advisory only. It needs a formal resolution or an approved exception before production acceptance.
 
 ### `next.config.ts` contract
 
@@ -35,7 +37,9 @@ ACM-CIT-Website/
 │   ├── components/      ui/ (Container, PageHeader, Markdown), shell/ (header, footer, navigation)
 │   ├── content/         events/{year}/*.md, people/people.json, about/*.md
 │   └── lib/             frontmatter.ts, format-date.ts
-├── docs/event-coverage.md   migration coverage matrix
+├── docs/                event-coverage, legacy-url-map, asset-inventory, handover
+├── public/.htaccess     redirect candidate (staging verification required)
+├── scripts/             validate-static-export.mjs
 ├── vitest.config.mts    test config (alias @ → src)
 ├── package.json / package-lock.json
 ├── tsconfig.json
@@ -114,15 +118,15 @@ These rules are enforced by `no-restricted-imports` in `eslint.config.mjs`. Alia
 
 ## 5. Routing
 
-| Route                 | Purpose                                    |
-| :-------------------- | :----------------------------------------- |
-| `/`                   | Landing page                               |
-| `/events`             | Event archive                              |
-| `/events/[slug]`      | Single event                               |
-| `/events/year/[year]` | Year archive (path-based, no query string) |
-| `/people`             | Chapter people                             |
-| `/about`              | About the chapter, ACM and CIT             |
-| `/contact`            | Contact                                    |
+| Route                 | Purpose                                                                             |
+| :-------------------- | :---------------------------------------------------------------------------------- |
+| `/`                   | Landing page                                                                        |
+| `/events`             | Event archive                                                                       |
+| `/events/[slug]`      | Single event                                                                        |
+| `/events/year/[year]` | Academic-year archive, e.g. `/events/year/2019-2020/` (path-based, no query string) |
+| `/people`             | Chapter people                                                                      |
+| `/about`              | About the chapter, ACM and CIT                                                      |
+| `/contact`            | Contact                                                                             |
 
 Path-based year archives replace the query-string form (`/events?year=2019`) shown in an earlier draft of the target architecture. Static export cannot emit separate files for query states, so the boundary audit v2 decision is authoritative.
 

@@ -19,3 +19,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Vitest tests for event record validation, ordering, slug uniqueness, archive years and content privacy checks.
 - Static export validation for required routes, local links/assets and the 40 KB HTML budget; route JavaScript compression is measured and reported.
 - Dependencies: `yaml` (frontmatter) and `react-markdown` (build-time Markdown rendering).
+- Academic-year archives (`/events/year/2019-2020/` and so on) driven by an explicit `academicYear` field; month-precision dates supported.
+- `public/.htaccess` redirect candidate with 37 explicit legacy redirects, validated against the export in CI.
+- Docs: `legacy-url-map.md`, `asset-inventory.md`, `handover.md`; coverage reconciled with the legacy manifest.
+
+### Removed
+
+- Unverified legacy landline from the contact page.

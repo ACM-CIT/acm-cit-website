@@ -26,7 +26,7 @@ The contents of `out/` are uploaded as-is. Nothing else in the repository is dep
 
 ## Redirects and headers
 
-Legacy URLs are redirected with 301 rules in `public/.htaccess`, generated from the migration manifest. Static export cannot issue redirects itself.
+Legacy URLs are redirected by explicit `RedirectMatch 301` rules in `public/.htaccess` (a **candidate**, copied to `out/.htaccess` at build time). The mapping and retired URLs are in `docs/legacy-url-map.md`, and `npm run validate:export` checks that every destination exists. Static export cannot issue redirects itself.
 
 `[VERIFICATION REQUIRED]` on a staging location before production:
 

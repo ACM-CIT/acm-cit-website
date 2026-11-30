@@ -2,11 +2,11 @@
 
 Source for the website of the ACM Student Chapter of Coimbatore Institute of Technology. The site is built with Next.js and exported as static files for cPanel hosting. It replaces the legacy 2019–2026 website.
 
-**Status:** core site in development on `feature/core-website`. All public routes exist. Event images, legacy redirects and the contact form are not done yet; see `docs/event-coverage.md`.
+**Status:** core site in development on `feature/core-website`; **not production-ready**. All public routes and a legacy redirect candidate exist. Images, the contact form, staging verification and the JavaScript budget are open. See `docs/handover.md`.
 
 ## Adding an event
 
-Add `src/content/events/{year}/{slug}.md` with `title`, `date` (`YYYY-MM-DD`), `slug` (same as the file name), `description`, optional `speakers` and `tags`, then a Markdown body. `npm test` and `npm run build` validate the record. No code changes are needed.
+Add `src/content/events/{calendar-year}/{slug}.md` with `title`, `date` (`YYYY-MM-DD`, or `YYYY-MM` if the day is unknown), `academicYear` (for example `"2025-2026"`), `slug` (same as the file name), `description`, optional `speakers` and `tags`, then a Markdown body. `npm test` and `npm run build` validate the record. No code changes are needed. Full instructions: `docs/handover.md`.
 
 ## Prerequisites
 

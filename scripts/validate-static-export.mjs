@@ -111,7 +111,8 @@ if (
   maximumJavaScript.brotliBytes >= ROUTE_JAVASCRIPT_BUDGET_BYTES
 ) {
   console.warn(
-    `[BUDGET VIOLATION] Route JavaScript exceeds ${ROUTE_JAVASCRIPT_BUDGET_BYTES} bytes under both gzip and Brotli.`,
+    `[BUDGET VIOLATION] Route JavaScript exceeds ${ROUTE_JAVASCRIPT_BUDGET_BYTES} bytes under both gzip and Brotli. ` +
+      "This check is advisory and does not fail CI; the budget is NOT satisfied. Production acceptance requires a formal resolution or an approved exception (docs/handover.md).",
   );
 }
 
