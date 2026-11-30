@@ -73,7 +73,9 @@ describe("parseEventRecord", () => {
 
   it("rejects a slug that is not kebab-case", () => {
     const fields = VALID_FIELDS.replace("slug: code-clash-2024", "slug: Code_Clash");
-    expect(() => parseEventRecord(eventSource(fields), "2024/Code_Clash.md")).toThrow(/kebab-case/);
+    expect(() => parseEventRecord(eventSource(fields), "2024/code-clash-2024.md")).toThrow(
+      /kebab-case/,
+    );
   });
 
   it("rejects a missing title", () => {
@@ -87,6 +89,36 @@ describe("parseEventRecord", () => {
     expect(() => parseEventRecord("No frontmatter", "2024/code-clash-2024.md")).toThrow(
       /frontmatter/,
     );
+  });
+
+  it("rejects traversal and nonconforming relative paths", () => {
+    expect(() => parseEventRecord(eventSource(VALID_FIELDS), "../2024/code-clash-2024.md")).toThrow(
+      /path must be exactly/,
+    );
+    expect(() => parseEventRecord(eventSource(VALID_FIELDS), "2024\\code-clash-2024.md")).toThrow(
+      /path must be exactly/,
+    );
+  });
+
+  it("rejects unexpected frontmatter and speaker fields", () => {
+    expect(() =>
+      parseEventRecord(eventSource(`${VALID_FIELDS}\nunapproved: true`), "2024/code-clash-2024.md"),
+    ).toThrow(/unexpected field "unapproved"/);
+    expect(() =>
+      parseEventRecord(
+        eventSource(VALID_FIELDS.replace('    organization: "Example Institute"', "    phone: 1")),
+        "2024/code-clash-2024.md",
+      ),
+    ).toThrow(/unexpected field "phone"/);
+  });
+
+  it("rejects wrong optional field types", () => {
+    expect(() =>
+      parseEventRecord(
+        eventSource(VALID_FIELDS.replace('    organization: "Example Institute"', "    role: 42")),
+        "2024/code-clash-2024.md",
+      ),
+    ).toThrow(/"role" must be a non-empty string/);
   });
 });
 

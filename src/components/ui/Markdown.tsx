@@ -1,13 +1,15 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 
 /**
- * Renders trusted repository Markdown at build time.
- * Raw HTML in the source is dropped (skipHtml) and no dangerouslySetInnerHTML is used.
+ * Renders repository Markdown at build time. Raw HTML is dropped and react-markdown's
+ * supported URL transform removes dangerous schemes while preserving safe relative URLs.
  */
 export function Markdown({ source }: { source: string }) {
   return (
     <div className="prose-content">
-      <ReactMarkdown skipHtml>{source}</ReactMarkdown>
+      <ReactMarkdown skipHtml urlTransform={defaultUrlTransform}>
+        {source}
+      </ReactMarkdown>
     </div>
   );
 }
