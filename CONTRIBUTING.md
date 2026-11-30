@@ -2,11 +2,12 @@
 
 Read `AGENTS.md` and `ARCHITECTURE.md` first. They define what each module owns and what it may import.
 
-## Workflow
+## Development workflow
 
-1. Create a branch from `main`: `feat/...`, `fix/...`, `docs/...`, `chore/...` or `content/...`.
-2. Make a focused change inside one module where possible.
-3. Run the quality gates:
+`main` is the only long-lived branch. There is no `develop` branch.
+
+1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`. CI runs on every push to `feature/**` and on every pull request into `main`.
+2. **Commit coherent milestones.** Each commit should be one working step, made only after the quality gates that apply to it pass:
    ```bash
    npm run typecheck
    npm run lint
@@ -14,8 +15,15 @@ Read `AGENTS.md` and `ARCHITECTURE.md` first. They define what each module owns 
    npm test
    npm run build
    ```
-4. Use Conventional Commit messages, for example `feat(events): add year archive route`.
-5. Open a pull request. The repository allows **squash merges only**, and merged branches are deleted automatically.
+   Use Conventional Commit messages, for example `feat(events): add year archive route`.
+3. **Inspect staged changes before pushing.** Review `git diff --cached` for secrets (keys, tokens, passwords, `.env` content), personal data (student phone numbers, personal email addresses) and generated files (`out/`, `.next/`, `node_modules/`, `coverage/`).
+4. **Push validated checkpoints progressively.** Push the feature branch after each validated milestone rather than holding work locally.
+5. **Monitor CI.** Check the result of the `CI` workflow on GitHub (Actions tab, or `gh run list --branch <branch>`). Fix failures before continuing.
+6. **Open a pull request into `main`** for independent review.
+7. **Owner approval is required before merging.** Merge with **squash merge only**; the merged branch is deleted automatically.
+8. **Never force push** to a shared branch, and **never deploy automatically**. Deployment is a separate, explicitly authorized step (see `DEPLOYMENT.md`).
+
+GitHub Free does not enforce branch protection or rulesets on private repositories, so steps 6 and 7 are a team rule, not a technical control.
 
 ## Naming conventions
 

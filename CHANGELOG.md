@@ -11,3 +11,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - ESLint 10 with Next.js rules and module-boundary import restrictions, Prettier 3, Vitest 5.
 - Landing page placeholder for the ACM CIT Student Chapter.
 - Engineering documentation: README, ARCHITECTURE, CONTRIBUTING, DEPLOYMENT, SECURITY, AGENTS.
+- GitHub Actions CI workflow (typecheck, lint, format check, tests, static build) with SHA-pinned actions and read-only permissions.
+- Feature-branch development workflow in CONTRIBUTING.

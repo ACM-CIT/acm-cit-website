@@ -38,6 +38,7 @@ ACM-CIT-Website/
 ├── eslint.config.mjs    Next.js rules plus module-boundary import rules
 ├── .prettierrc.json / .prettierignore
 ├── .gitignore / .gitattributes
+├── .github/workflows/ci.yml
 └── README.md, ARCHITECTURE.md, CONTRIBUTING.md, CHANGELOG.md, DEPLOYMENT.md, SECURITY.md, AGENTS.md
 ```
 
@@ -66,7 +67,9 @@ public/ images/, fonts/, .htaccess
 docs/
 ```
 
-**Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry. `.github/` is deferred until a CI pipeline is defined.
+**Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry.
+
+**Continuous integration:** `.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` and `feature/**`. It has read-only repository permissions and runs `npm ci`, typecheck, lint, format check, Vitest and the static build, then checks that `out/index.html` exists. It has no deployment job and uses no secrets. Actions are pinned to full commit SHAs.
 
 ## 3. Module ownership
 
