@@ -8,6 +8,13 @@ const SOURCE_ROOT = path.join(REPOSITORY_ROOT, "src");
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"]);
 const RESOLUTION_EXTENSIONS = [...CODE_EXTENSIONS, ".json", ".md"];
 const NODE_BUILTINS = new Set([...builtinModules, ...builtinModules.map((name) => `node:${name}`)]);
+const APPROVED_FEATURES = new Set(["events", "people", "about", "contact"]);
+const FEATURE_CONTENT_ACCESS = new Map([
+  ["events", "events"],
+  ["people", "people"],
+  ["about", "about"],
+  ["contact", undefined],
+]);
 
 function toRepositoryPath(filePath) {
   return path.relative(REPOSITORY_ROOT, filePath).split(path.sep).join("/");
@@ -103,6 +110,8 @@ function layerOf(filePath) {
 function isAllowedEdge(source, target) {
   const from = layerOf(source);
   const to = layerOf(target);
+  if (from.layer === "feature" && !APPROVED_FEATURES.has(from.name)) return false;
+  if (to.layer === "feature" && !APPROVED_FEATURES.has(to.name)) return false;
   if (from.layer === to.layer && from.name === to.name) return true;
 
   if (from.layer === "app") {
@@ -110,7 +119,7 @@ function isAllowedEdge(source, target) {
   }
   if (from.layer === "feature") {
     return (
-      (to.layer === "content" && layerOf(target).name === from.name) ||
+      (to.layer === "content" && FEATURE_CONTENT_ACCESS.get(from.name) === to.name) ||
       ["ui", "lib", "types"].includes(to.layer)
     );
   }
@@ -157,6 +166,10 @@ function analyzeSources(sourceMap) {
 
     if (relativeToSource.split(path.sep).includes("content") && CODE_EXTENSIONS.has(extension)) {
       violations.push(`${repositoryPath}: executable code is forbidden under src/content`);
+    }
+    const sourceLayer = layerOf(filePath);
+    if (sourceLayer.layer === "feature" && !APPROVED_FEATURES.has(sourceLayer.name)) {
+      violations.push(`${repositoryPath}: unapproved feature domain "${sourceLayer.name}"`);
     }
     if (/^index\.(?:ts|tsx|mts|js|jsx|mjs)$/.test(path.basename(filePath))) {
       violations.push(`${repositoryPath}: barrel index files are forbidden`);
@@ -238,6 +251,21 @@ function runSelfTests() {
         "features/events/probe.ts": "export const value = 1;",
       },
       expected: "dynamic import",
+    },
+    {
+      name: "contact content dynamic import",
+      sources: {
+        "features/contact/probe.ts": 'export const value = import("@/content/contact/probe.json");',
+        "content/contact/probe.json": "{}",
+      },
+      expected: "dynamic import",
+    },
+    {
+      name: "unapproved feature domain",
+      sources: {
+        "features/media/probe.ts": "export const value = 1;",
+      },
+      expected: "unapproved feature domain",
     },
     {
       name: "cycle",

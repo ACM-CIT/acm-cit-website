@@ -73,13 +73,14 @@ This is a candidate artifact, not a deployment. See `DEPLOYMENT.md` for the hidd
 
 These local milestones build on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173e44f`:
 
-| Milestone                    | Commit                                               | Established checks                                                                                              |
-| :--------------------------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a`           | 44 Vitest tests; valid dependency tree; architecture/security gates                                             |
-| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4`           | 50 Vitest tests; 25 records, 42 entry files + endpoint, 121 classified asset URLs                               |
-| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef`           | 50 Vitest and 36 Playwright tests                                                                               |
-| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be`           | 61 Vitest tests; reproducible per-route compression evidence                                                    |
-| Deployment/release hardening | `chore(release): harden static deployment packaging` | 75 Vitest and 36 Playwright tests when the final local gate passes; commit SHA is recorded in workflow findings |
+| Milestone                    | Commit                                     | Established checks                                                                |
+| :--------------------------- | :----------------------------------------- | :-------------------------------------------------------------------------------- |
+| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a` | 44 Vitest tests; valid dependency tree; architecture/security gates               |
+| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4` | 50 Vitest tests; 25 records, 42 entry files + endpoint, 121 classified asset URLs |
+| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef` | 50 Vitest and 36 Playwright tests                                                 |
+| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be` | 61 Vitest tests; reproducible per-route compression evidence                      |
+| Deployment/release hardening | `7727cd0ce2098938a234de015509dd8064f6fcc5` | 75 Vitest and 36 Playwright tests; deterministic release package                  |
+| Convergence documentation    | `f1e070d582b990b2d45c0ed28d0485b0108387f5` | Final reviewed content contracts and complete cross-feature gate                  |
 
 The published feature branch/PR still points to the pre-hardening remote checkpoint until the caller integrates and pushes these local commits. Its earlier “267 legacy files” statement must be corrected to the verified **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. Do not report CI for unpublished commits as passing.
 

@@ -45,7 +45,7 @@ Run the complete sequence in `CONTRIBUTING.md` before review. `validate:export` 
 
 ## Release package
 
-`npm run package:release` packages allowed files from `out/` only. The ZIP includes the hidden `.htaccess`, `release-manifest.json` and `SHA256SUMS`; `release/acm-cit-website.zip.sha256` authenticates the ZIP itself. Uploading a ZIP through tooling that omits hidden files would remove redirects and hardening directives, so operators must inspect the archive before staging. Package creation is not deployment authorization.
+`npm run package:release` packages allowed files from `out/` only. The ZIP includes the hidden `.htaccess`, `release-manifest.json` and `SHA256SUMS`; `release/acm-cit-website.zip.sha256` provides an integrity value for the ZIP. The approved SHA-256 must be recorded or distributed through a trusted release record because an adjacent unsigned checksum does not establish artifact origin. Any authenticity mechanism requires separate owner approval. Uploading a ZIP through tooling that omits hidden files would remove redirects and hardening directives, so operators must inspect the archive before staging. Package creation is not deployment authorization.
 
 ## Documentation
 
