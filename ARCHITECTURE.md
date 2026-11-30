@@ -11,6 +11,8 @@ This document records the frozen architecture for the ACM CIT website. It is ada
 - **Styling:** Tailwind CSS v4. Design tokens are declared with `@theme` in `src/app/globals.css`.
 - **No `tailwind.config.*` (intentional):** Tailwind v4 is configured CSS-first. `@import "tailwindcss"` in `globals.css` loads the framework, `@theme` defines tokens (colors, fonts), and source files are detected automatically. PostCSS loads Tailwind through `@tailwindcss/postcss` in `postcss.config.mjs`. Add a JavaScript config only if a future requirement needs a v4 feature that CSS cannot express, and record the reason here.
 - **Images:** `images.unoptimized: true`. Optimization happens at build time when real assets are introduced.
+- **Content dependencies:** `yaml` parses frontmatter (`src/lib/frontmatter.ts`). `react-markdown` renders Markdown bodies at build time in a Server Component with raw HTML skipped (`src/components/ui/Markdown.tsx`), so no Markdown code ships to the browser and no `dangerouslySetInnerHTML` is used.
+- **Event archive years** are calendar years of the event date. The legacy site grouped by academic year; see `docs/event-coverage.md`.
 
 ### `next.config.ts` contract
 
@@ -23,14 +25,18 @@ This document records the frozen architecture for the ACM CIT website. It is ada
 
 ## 2. Repository tree
 
-### Current (initial scaffold)
+### Current
 
 ```text
 ACM-CIT-Website/
-├── src/app/
-│   ├── layout.tsx       root HTML, metadata, global CSS
-│   ├── page.tsx         landing page
-│   └── globals.css      Tailwind import and design tokens
+├── src/
+│   ├── app/             all seven public routes plus not-found.tsx
+│   ├── features/        events, people, about, contact
+│   ├── components/      ui/ (Container, PageHeader, Markdown), shell/ (header, footer, navigation)
+│   ├── content/         events/{year}/*.md, people/people.json, about/*.md
+│   └── lib/             frontmatter.ts, format-date.ts
+├── docs/event-coverage.md   migration coverage matrix
+├── vitest.config.mts    test config (alias @ → src)
 ├── package.json / package-lock.json
 ├── tsconfig.json
 ├── next.config.ts

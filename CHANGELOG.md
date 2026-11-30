@@ -13,3 +13,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engineering documentation: README, ARCHITECTURE, CONTRIBUTING, DEPLOYMENT, SECURITY, AGENTS.
 - GitHub Actions CI workflow (typecheck, lint, format check, tests, static build) with SHA-pinned actions and read-only permissions.
 - Feature-branch development workflow in CONTRIBUTING.
+- Site shell: header with no-JavaScript mobile menu, footer, skip link, focus styles, reduced-motion support, custom 404.
+- Static routes: `/`, `/events`, `/events/[slug]`, `/events/year/[year]`, `/people`, `/about`, `/contact`.
+- 24 historical event records, faculty sponsors, office bearers and about content migrated from the legacy site, with student personal data removed. Coverage in `docs/event-coverage.md`.
+- Vitest tests for event record validation, ordering, slug uniqueness, archive years and content privacy checks.
+- Dependencies: `yaml` (frontmatter) and `react-markdown` (build-time Markdown rendering).
