@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Design tokens. ACM Blue comes from the target architecture (section 11).
+   acm-blue (#0085ca) is about 4.0:1 on white, so use it for accents and large text only.
+   acm-blue-strong meets WCAG AA for body-size text on white. */
+@theme {
+  --color-acm-blue: #0085ca;
+  --color-acm-blue-strong: #005f91;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

@@ -1,0 +1,135 @@
+# Architecture
+
+This document records the frozen architecture for the ACM CIT website. It is adapted from Repository Structure & Naming Convention Proposal v2.2 (2026-09-25) and the final architecture boundary audit (v2). Governance rules for contributors and agents are in `AGENTS.md`.
+
+## 1. System shape
+
+- **Framework:** Next.js App Router with React Server Components, TypeScript strict mode.
+- **Output:** static export (`output: "export"`) to `out/`. Every page is HTML generated at build time.
+- **Hosting:** existing Apache/LiteSpeed-compatible cPanel hosting for `cit.acm.org`. The host serves files only. There is no Node.js process and no database in production.
+- **Content:** plain Markdown with YAML frontmatter (not MDX) and JSON, stored in `src/content/` and read at build time by the feature that owns it.
+- **Styling:** Tailwind CSS v4. Design tokens are declared with `@theme` in `src/app/globals.css`.
+- **No `tailwind.config.*` (intentional):** Tailwind v4 is configured CSS-first. `@import "tailwindcss"` in `globals.css` loads the framework, `@theme` defines tokens (colors, fonts), and source files are detected automatically. PostCSS loads Tailwind through `@tailwindcss/postcss` in `postcss.config.mjs`. Add a JavaScript config only if a future requirement needs a v4 feature that CSS cannot express, and record the reason here.
+- **Images:** `images.unoptimized: true`. Optimization happens at build time when real assets are introduced.
+
+### `next.config.ts` contract
+
+| Setting              | Value      | Reason                                                                 |
+| :------------------- | :--------- | :--------------------------------------------------------------------- |
+| `output`             | `"export"` | Static files only; no production server.                               |
+| `trailingSlash`      | `true`     | Emits `route/index.html`, which Apache/LiteSpeed serves for `/route/`. |
+| `images.unoptimized` | `true`     | The Next.js image optimization API needs a server.                     |
+| `poweredByHeader`    | `false`    | No framework fingerprint (only relevant to `next dev`/`next start`).   |
+
+## 2. Repository tree
+
+### Current (initial scaffold)
+
+```text
+ACM-CIT-Website/
+├── src/app/
+│   ├── layout.tsx       root HTML, metadata, global CSS
+│   ├── page.tsx         landing page
+│   └── globals.css      Tailwind import and design tokens
+├── package.json / package-lock.json
+├── tsconfig.json
+├── next.config.ts
+├── postcss.config.mjs
+├── eslint.config.mjs    Next.js rules plus module-boundary import rules
+├── .prettierrc.json / .prettierignore
+├── .gitignore / .gitattributes
+└── README.md, ARCHITECTURE.md, CONTRIBUTING.md, CHANGELOG.md, DEPLOYMENT.md, SECURITY.md, AGENTS.md
+```
+
+### Target (created on demand only)
+
+```text
+src/
+├── app/
+│   ├── layout.tsx, page.tsx, not-found.tsx, globals.css
+│   ├── events/page.tsx
+│   ├── events/[slug]/page.tsx
+│   ├── events/year/[year]/page.tsx
+│   ├── people/page.tsx
+│   ├── about/page.tsx
+│   └── contact/page.tsx
+├── features/
+│   ├── events/   components/, get-events.ts, types.ts
+│   ├── people/   components/, get-people.ts, types.ts
+│   ├── about/    components/, get-about-content.ts
+│   └── contact/  components/, contact-adapter.ts, validation.ts, types.ts
+├── components/ui/, components/shell/
+├── content/events/{year}/{slug}.md, content/about/{section}.md
+├── lib/
+└── types/
+public/ images/, fonts/, .htaccess
+docs/
+```
+
+**Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry. `.github/` is deferred until a CI pipeline is defined.
+
+## 3. Module ownership
+
+| Module              | Owns                                                                 | Does not own                                        |
+| :------------------ | :------------------------------------------------------------------- | :-------------------------------------------------- |
+| `app/`              | Routing, layouts, page composition, metadata, `generateStaticParams` | Domain logic, content parsing, filesystem reads     |
+| `features/events/`  | Event types, event content access, event components                  | People data, routing, shared UI                     |
+| `features/people/`  | People types, roster content access, people components               | Event data, routing                                 |
+| `features/about/`   | About content access and presentation                                | Other domains                                       |
+| `features/contact/` | Form UI, validation, submission adapter                              | Content, other domains, provider lock-in            |
+| `components/ui/`    | Domain-agnostic primitives (for example `OptimizedImage`)            | Domain logic, data access                           |
+| `components/shell/` | Navigation, footer, layout-level UI                                  | Domain features                                     |
+| `content/`          | Pure data files                                                      | Any code                                            |
+| `lib/`              | Shared domain-agnostic utilities (Markdown parsing, dates, slugs)    | Domain logic. Keep to ~5-8 focused files.           |
+| `types/`            | Only types that genuinely cross module boundaries                    | Feature types (those stay in `features/*/types.ts`) |
+
+Routes never read the filesystem. For example, `app/events/[slug]/page.tsx` calls `getEventBySlug()` from `features/events/get-events.ts`.
+
+## 4. Dependency matrix
+
+```text
+             app  events  people  about  contact  ui  shell  lib  types  content
+app           —    ✅      ✅      ✅      ✅     ✅    ✅    ✅    ✅      ❌
+events        ❌    —      ❌      ❌      ❌     ✅    ❌    ✅    ✅      ✅ events only
+people        ❌   ❌       —      ❌      ❌     ✅    ❌    ✅    ✅      ✅ people only
+about         ❌   ❌      ❌       —      ❌     ✅    ❌    ✅    ✅      ✅ about only
+contact       ❌   ❌      ❌      ❌       —     ✅    ❌    ✅    ✅      ❌
+ui            ❌   ❌      ❌      ❌      ❌      —    ❌    ✅    ❌      ❌
+shell         ❌   ❌      ❌      ❌      ❌     ✅     —    ✅    ✅      ❌
+lib           ❌   ❌      ❌      ❌      ❌     ❌    ❌     —    ✅      ❌
+types         ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌     —      ❌
+content       ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌    ❌       —
+```
+
+These rules are enforced by `no-restricted-imports` in `eslint.config.mjs` for `@/` alias imports. Relative imports that climb out of a module (`../../features/...`) are not allowed by convention; always use the `@/` alias across modules. No barrel files.
+
+## 5. Routing
+
+| Route                 | Purpose                                    |
+| :-------------------- | :----------------------------------------- |
+| `/`                   | Landing page                               |
+| `/events`             | Event archive                              |
+| `/events/[slug]`      | Single event                               |
+| `/events/year/[year]` | Year archive (path-based, no query string) |
+| `/people`             | Chapter people                             |
+| `/about`              | About the chapter, ACM and CIT             |
+| `/contact`            | Contact                                    |
+
+Path-based year archives replace the query-string form (`/events?year=2019`) shown in an earlier draft of the target architecture. Static export cannot emit separate files for query states, so the boundary audit v2 decision is authoritative.
+
+Legacy URLs are redirected with server-level 301 rules in `.htaccess`, built from the migration manifest. `redirects()` in `next.config.ts` does not work with static export.
+
+## 6. Content model
+
+- Events: `src/content/events/{year}/{slug}.md`. Slugs are kebab-case and globally unique. Frontmatter: `title`, `date`, `slug`, `description`, `speakers` (local to the event), `images`, `tags`.
+- About: `src/content/about/{section}.md`.
+- People: structure `[DECISION REQUIRED]` pending legacy officer/team content analysis.
+
+One legacy page can hold several events. Event records are extracted per event using the Event Coverage Matrix, not per legacy page.
+
+## 7. Open items
+
+- `[VERIFICATION REQUIRED]` `.htaccess` `AllowOverride` level (rewrites, headers, `ErrorDocument`, `Options`) on the host.
+- `[DECISION REQUIRED]` contact submission provider.
+- `[DECISION REQUIRED]` people content structure.
+- `[PENDING]` historical event coverage extraction and PII scrubbing.

@@ -1,0 +1,41 @@
+# Dependencies
+/node_modules
+
+# Next.js build output and generated types
+/.next/
+/out/
+/build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Testing
+/coverage
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Local diagnostic evidence (legacy hash manifests, raw reports). Never commit.
+/.local-evidence/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS and editor state
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Agent and IDE state
+.kiro/
+.agents/
+.worktrees/
+
+# Certificates and keys
+*.pem
+*.key
