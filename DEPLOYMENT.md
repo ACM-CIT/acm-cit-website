@@ -16,6 +16,8 @@ Build release candidates on **Ubuntu Linux x64 on a case-sensitive Linux filesys
 
 Playwright serves emitted paths and directory indexes from the Linux export with no segment aliases. It checks real link navigation, successful prefetch responses and browser errors. Run it before packaging. The staging checks below cover hosting directives.
 
+Provision Chromium's system libraries in the Linux build environment. CI uses `npm exec -- playwright install --with-deps chromium` for this step. A minimal Ubuntu or WSL image may need those libraries before the browser can launch.
+
 ```bash
 npm ci
 npm run build
