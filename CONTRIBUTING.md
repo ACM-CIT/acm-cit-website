@@ -8,6 +8,8 @@ Read `AGENTS.md` and `ARCHITECTURE.md` first. They define what each module owns 
 
 Use Node.js 24.22.3 (`.nvmrc`) and npm 12.2.3. Verify both with `node --version` and `npm --version`. The repository enforces the pins through npm `devEngines` and strict engine checks.
 
+Run the static browser and packaging gates on Linux using a Linux filesystem. Windows can run development and source checks. See [build and package](DEPLOYMENT.md#build-and-package).
+
 1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`.
 2. **Commit coherent milestones.** Use Conventional Commit messages, for example `feat(events): add year archive route`.
 3. **Run the applicable gates once.** Before a release checkpoint, run the complete sequence below in order:
@@ -69,3 +71,5 @@ Before committing migrated content:
 ## Dependencies
 
 Every dependency needs a current requirement and review. Do not add legacy libraries such as Bootstrap, jQuery, Owl Carousel, Animate.css, Ionicons or legacy Font Awesome. Commit lockfile changes produced by npm; never edit `package-lock.json` by hand.
+
+[RISK] ESLint 9 is retained for the current lint configuration and Next.js integration. npm reports the pinned version as unsupported. Track an upgrade separately and verify the Next.js presets, import rules and architecture checks together.

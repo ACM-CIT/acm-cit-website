@@ -54,11 +54,29 @@ export default defineConfig([
   ),
   boundary(
     ["src/components/ui/**"],
-    ["@/app/**", "@/features/**", "@/content/**", "@/components/shell/**"],
+    ["@/app/**", "@/features/**", "@/content/**", "@/components/shell/**", "@/types/**"],
   ),
   boundary(["src/components/shell/**"], ["@/app/**", "@/features/**", "@/content/**"]),
   boundary(["src/lib/**"], ["@/app/**", "@/features/**", "@/components/**", "@/content/**"]),
-  boundary(["src/types/**"], ["@/*", "@/**"]),
+  {
+    files: ["src/types/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [{ regex: ".+", message: "Shared types must have no imports." }],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "TSImportType, TSImportEqualsDeclaration[moduleReference.type='TSExternalModuleReference'], ImportExpression, CallExpression[callee.name='require']",
+          message: "Shared types must have no imports.",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

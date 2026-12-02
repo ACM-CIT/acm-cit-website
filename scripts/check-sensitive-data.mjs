@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 const REPOSITORY_ROOT = path.resolve(import.meta.dirname, "..");
@@ -10,15 +11,30 @@ const GENERATED_DIRECTORIES = new Set([
   "coverage",
   "release",
   "node_modules",
+  "playwright-report",
+  "test-results",
+  ".local-evidence",
+  "public_html",
 ]);
 const PERSONAL_EMAIL = new RegExp(
-  String.raw`\b[A-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|outlook)\.[A-Z]{2,}\b`,
+  String.raw`\b[A-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|outlook|icloud|protonmail|proton)\.[A-Z]{2,}\b`,
   "i",
 );
+const EMAIL_ADDRESS =
+  /\b[A-Z0-9._%+-]+(?:@|%40|&#(?:0*64|x0*40);?|&commat;)([A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,})\b/gi;
 const INDIAN_PHONE = /\b(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}\b/;
-const PRIVATE_KEY = /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/;
+const PRIVATE_KEY = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/;
 const CREDENTIAL_ASSIGNMENT =
   /\b(?:password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret)\s*[:=]\s*["'][^"'\r\n]{4,}["']/i;
+const RAW_CREDENTIALS = [
+  /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/,
+  /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/,
+  /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
+  /\b(?:npm_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,})\b/,
+  /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/,
+  /\bsk-proj-[A-Za-z0-9_-]{40,}\b/,
+  /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{20,}\b/,
+];
 
 function pathViolations(fileName) {
   const normalized = fileName.replaceAll("\\", "/");
@@ -38,11 +54,27 @@ function pathViolations(fileName) {
   return violations;
 }
 
-function contentViolations(contents) {
+function requiresInstitutionalEmail(fileName) {
+  return (
+    fileName.startsWith("public/") ||
+    fileName === "docs/migration-manifest.json" ||
+    (fileName.startsWith("src/") && !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(fileName))
+  );
+}
+
+function contentViolations(contents, fileName) {
   const violations = [];
   if (PRIVATE_KEY.test(contents)) violations.push("private-key block");
   if (CREDENTIAL_ASSIGNMENT.test(contents)) violations.push("credential assignment");
+  if (RAW_CREDENTIALS.some((pattern) => pattern.test(contents)))
+    violations.push("raw credential format");
   if (PERSONAL_EMAIL.test(contents)) violations.push("personal email address");
+  if (
+    requiresInstitutionalEmail(fileName) &&
+    [...contents.matchAll(EMAIL_ADDRESS)].some((match) => match[1].toLowerCase() !== "cit.edu.in")
+  ) {
+    violations.push("unauthorized email domain in publishable or migration content");
+  }
   if (INDIAN_PHONE.test(contents)) violations.push("Indian phone number");
   return violations;
 }
@@ -68,10 +100,12 @@ function listIndexEntries(repositoryRoot) {
   });
 }
 
-function inspectTextBuffer(buffer, label, violations) {
+function inspectTextBuffer(buffer, fileName, location, violations) {
   if (buffer.includes(0)) return false;
   const contents = buffer.toString("utf8");
-  for (const reason of contentViolations(contents)) violations.push(`${label}: ${reason}`);
+  for (const reason of contentViolations(contents, fileName)) {
+    violations.push(`${fileName} (${location}): ${reason}`);
+  }
   return true;
 }
 
@@ -93,7 +127,8 @@ function scanIndex(repositoryRoot) {
     if (
       inspectTextBuffer(
         buffer,
-        `${entry.fileName} (index${entry.stage === "0" ? "" : ` stage ${entry.stage}`})`,
+        entry.fileName,
+        `index${entry.stage === "0" ? "" : ` stage ${entry.stage}`}`,
         violations,
       )
     ) {
@@ -112,7 +147,7 @@ function scanWorkingTree(repositoryRoot, fileNames) {
     const filePath = path.join(repositoryRoot, fileName);
     if (!existsSync(filePath) || !lstatSync(filePath).isFile()) continue;
     const buffer = readFileSync(filePath);
-    if (inspectTextBuffer(buffer, `${fileName} (working tree)`, violations)) {
+    if (inspectTextBuffer(buffer, fileName, "working tree", violations)) {
       textFileCount += 1;
     }
   }
@@ -121,25 +156,54 @@ function scanWorkingTree(repositoryRoot, fileNames) {
 }
 
 function runSelfTests() {
+  // Assemble inert sentinels so the scanner never encounters a complete token in its own source.
   const probes = [
     ["private key", `-----BEGIN ${"PRIVATE"} KEY-----`, "private-key block"],
     ["credential", `api_${"key"}="example-value"`, "credential assignment"],
     ["personal email", `student${"@"}gmail.com`, "personal email address"],
     ["phone", `+${"91"} ${["98765", "43210"].join(" ")}`, "Indian phone number"],
+    ["GitHub token", ["ghp_", "Z".repeat(36)].join(""), "raw credential format"],
+    ["AWS access identifier", ["AKIA", "Z".repeat(16)].join(""), "raw credential format"],
+    ["npm token", ["npm_", "Z".repeat(36)].join(""), "raw credential format"],
+    ["live payment key", ["sk_", "live_", "Z".repeat(24)].join(""), "raw credential format"],
+    [
+      "signed token",
+      [`eyJ${"Z".repeat(12)}`, `eyJ${"Z".repeat(12)}`, "Z".repeat(24)].join("."),
+      "raw credential format",
+    ],
+    [
+      "unauthorized contact",
+      ["sample", "student.example"].join("@"),
+      "unauthorized email domain",
+      "src/content/about/sample.md",
+    ],
+    [
+      "encoded unauthorized contact",
+      ["mailto:sample", "student.example"].join("%40"),
+      "unauthorized email domain",
+      "public/sample.html",
+    ],
   ];
-  for (const [name, contents, expected] of probes) {
-    if (!contentViolations(contents).includes(expected)) {
+  for (const [name, contents, expected, fileName = "scripts/probe.txt"] of probes) {
+    if (
+      !contentViolations(contents, fileName).some((violation) => violation.startsWith(expected))
+    ) {
       throw new Error(`Sensitive-data self-test failed: ${name}.`);
     }
   }
-  if (contentViolations("security policy discusses passwords and secret handling").length !== 0) {
+  if (
+    contentViolations("security policy discusses passwords and secret handling", "SECURITY.md")
+      .length !== 0
+  ) {
     throw new Error("Sensitive-data self-test failed: security prose false positive.");
   }
-  if (contentViolations("chapter@cit.edu.in").length !== 0) {
+  if (contentViolations("chapter@cit.edu.in", "src/content/about/sample.md").length !== 0) {
     throw new Error("Sensitive-data self-test failed: institutional email false positive.");
   }
 
-  const probeRepository = mkdtempSync(path.join(REPOSITORY_ROOT, ".sensitive-data-probe-"));
+  const temporaryRoot = path.resolve(tmpdir());
+  const probePrefix = "acm-sensitive-data-";
+  const probeRepository = mkdtempSync(path.join(temporaryRoot, probePrefix));
   try {
     execFileSync("git", ["-C", probeRepository, "init", "--quiet"]);
     const probePath = path.join(probeRepository, "probe.txt");
@@ -156,6 +220,12 @@ function runSelfTests() {
       throw new Error("Sensitive-data self-test failed: clean working-tree divergence probe.");
     }
   } finally {
+    if (
+      path.dirname(probeRepository) !== temporaryRoot ||
+      !path.basename(probeRepository).startsWith(probePrefix)
+    ) {
+      throw new Error("Refusing to remove a path outside the scanner's temporary directory.");
+    }
     rmSync(probeRepository, { recursive: true, force: true });
   }
 

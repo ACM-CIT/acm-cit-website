@@ -1,13 +1,13 @@
-import { builtinModules } from "node:module";
+import { isBuiltin } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
 const REPOSITORY_ROOT = path.resolve(import.meta.dirname, "..");
 const SOURCE_ROOT = path.join(REPOSITORY_ROOT, "src");
-const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs"]);
+const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 const RESOLUTION_EXTENSIONS = [...CODE_EXTENSIONS, ".json", ".md"];
-const NODE_BUILTINS = new Set([...builtinModules, ...builtinModules.map((name) => `node:${name}`)]);
+const SOURCE_DIRECTORIES = new Set(["app", "components", "content", "features", "lib", "types"]);
 const APPROVED_FEATURES = new Set(["events", "people", "about", "contact"]);
 const FEATURE_CONTENT_ACCESS = new Map([
   ["events", "events"],
@@ -28,9 +28,16 @@ function listFiles(directory) {
 }
 
 function scriptKind(filePath) {
-  return filePath.endsWith(".tsx") || filePath.endsWith(".jsx")
-    ? ts.ScriptKind.TSX
-    : ts.ScriptKind.TS;
+  if (filePath.endsWith(".tsx")) return ts.ScriptKind.TSX;
+  if (filePath.endsWith(".jsx")) return ts.ScriptKind.JSX;
+  return /\.[mc]?js$/.test(filePath) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+}
+
+function isTypeOnly(namedBindings) {
+  return Boolean(
+    namedBindings?.elements?.length &&
+    namedBindings.elements.every((element) => element.isTypeOnly),
+  );
 }
 
 function readModuleReferences(filePath, sourceText) {
@@ -42,6 +49,11 @@ function readModuleReferences(filePath, sourceText) {
     scriptKind(filePath),
   );
   const references = [];
+  let isClient = false;
+  for (const statement of sourceFile.statements) {
+    if (!ts.isExpressionStatement(statement) || !ts.isStringLiteral(statement.expression)) break;
+    if (statement.expression.text === "use client") isClient = true;
+  }
 
   function add(specifier, kind, typeOnly = false) {
     references.push({ specifier, kind, typeOnly });
@@ -49,11 +61,26 @@ function readModuleReferences(filePath, sourceText) {
 
   function visit(node) {
     if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
-      add(node.moduleSpecifier.text, "import", Boolean(node.importClause?.isTypeOnly));
+      const clause = node.importClause;
+      add(
+        node.moduleSpecifier.text,
+        "import",
+        Boolean(clause?.isTypeOnly || (!clause?.name && isTypeOnly(clause?.namedBindings))),
+      );
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
       if (ts.isStringLiteralLike(node.moduleSpecifier)) {
-        add(node.moduleSpecifier.text, "re-export", node.isTypeOnly);
+        add(
+          node.moduleSpecifier.text,
+          "re-export",
+          node.isTypeOnly || isTypeOnly(node.exportClause),
+        );
       }
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteralLike(node.argument.literal)
+    ) {
+      add(node.argument.literal.text, "import type query", true);
     } else if (
       ts.isImportEqualsDeclaration(node) &&
       ts.isExternalModuleReference(node.moduleReference) &&
@@ -77,7 +104,7 @@ function readModuleReferences(filePath, sourceText) {
   }
 
   visit(sourceFile);
-  return references;
+  return { references, isClient };
 }
 
 function resolveInternalModule(fromFile, specifier, availableFiles) {
@@ -110,6 +137,7 @@ function layerOf(filePath) {
 function isAllowedEdge(source, target) {
   const from = layerOf(source);
   const to = layerOf(target);
+  if (from.layer === "types" || from.layer === "content") return false;
   if (from.layer === "feature" && !APPROVED_FEATURES.has(from.name)) return false;
   if (to.layer === "feature" && !APPROVED_FEATURES.has(to.name)) return false;
   if (from.layer === to.layer && from.name === to.name) return true;
@@ -127,6 +155,12 @@ function isAllowedEdge(source, target) {
   if (from.layer === "shell") return ["ui", "lib", "types"].includes(to.layer);
   if (from.layer === "lib") return to.layer === "types";
   return false;
+}
+
+function sourceRootViolations(entries) {
+  return entries
+    .filter(({ name, isDirectory }) => !isDirectory || !SOURCE_DIRECTORIES.has(name))
+    .map(({ name }) => `src/${name}: unapproved top-level source entry`);
 }
 
 function findCycles(graph) {
@@ -158,25 +192,39 @@ function analyzeSources(sourceMap) {
   const violations = [];
   const edges = [];
   const graph = new Map([...availableFiles].map((file) => [file, new Set()]));
+  const runtimeGraph = new Map();
+  const clientRoots = [];
+  const builtinImports = new Map();
 
   for (const [filePath, sourceText] of sourceMap) {
     const repositoryPath = toRepositoryPath(filePath);
-    const relativeToSource = path.relative(SOURCE_ROOT, filePath);
     const extension = path.extname(filePath);
+    const sourceLayer = layerOf(filePath);
 
-    if (relativeToSource.split(path.sep).includes("content") && CODE_EXTENSIONS.has(extension)) {
+    if (sourceLayer.layer === "content" && CODE_EXTENSIONS.has(extension)) {
       violations.push(`${repositoryPath}: executable code is forbidden under src/content`);
     }
-    const sourceLayer = layerOf(filePath);
     if (sourceLayer.layer === "feature" && !APPROVED_FEATURES.has(sourceLayer.name)) {
       violations.push(`${repositoryPath}: unapproved feature domain "${sourceLayer.name}"`);
     }
-    if (/^index\.(?:ts|tsx|mts|js|jsx|mjs)$/.test(path.basename(filePath))) {
+    if (CODE_EXTENSIONS.has(extension) && path.basename(filePath, extension) === "index") {
       violations.push(`${repositoryPath}: barrel index files are forbidden`);
     }
 
-    for (const reference of readModuleReferences(filePath, sourceText)) {
+    if (!CODE_EXTENSIONS.has(extension)) continue;
+    const { references, isClient } = readModuleReferences(filePath, sourceText);
+    const runtimeTargets = new Set();
+    const runtimeBuiltins = new Set();
+    runtimeGraph.set(filePath, runtimeTargets);
+    builtinImports.set(filePath, runtimeBuiltins);
+    if (isClient) clientRoots.push(filePath);
+
+    for (const reference of references) {
       const label = `${repositoryPath}: ${reference.kind} "${reference.specifier}"`;
+      if (sourceLayer.layer === "types") {
+        violations.push(`${label} violates the no-import rule for shared types`);
+        continue;
+      }
       if (reference.specifier === "<non-literal>") {
         violations.push(`${label} cannot be checked statically`);
         continue;
@@ -185,23 +233,37 @@ function analyzeSources(sourceMap) {
         violations.push(`${label} uses a forbidden parent-relative path`);
       }
 
-      const fromLayer = layerOf(filePath).layer;
-      if (
-        ["app", "ui", "shell"].includes(fromLayer) &&
-        !reference.typeOnly &&
-        NODE_BUILTINS.has(reference.specifier)
-      ) {
-        violations.push(`${label} introduces a runtime Node.js built-in`);
+      if (!reference.typeOnly && isBuiltin(reference.specifier)) {
+        runtimeBuiltins.add(reference.specifier);
+        if (
+          sourceLayer.layer === "app" &&
+          /^(?:node:)?fs(?:\/promises)?$/.test(reference.specifier)
+        ) {
+          violations.push(`${label} reads the filesystem from the routing layer`);
+        }
       }
 
       const target = resolveInternalModule(filePath, reference.specifier, availableFiles);
       if (!target) continue;
       edges.push({ source: filePath, target, ...reference });
-      if (CODE_EXTENSIONS.has(path.extname(target))) graph.get(filePath)?.add(target);
+      if (CODE_EXTENSIONS.has(path.extname(target))) {
+        graph.get(filePath)?.add(target);
+        if (!reference.typeOnly) runtimeTargets.add(target);
+      }
       if (!isAllowedEdge(filePath, target)) {
         violations.push(`${label} crosses a forbidden boundary to ${toRepositoryPath(target)}`);
       }
     }
+  }
+
+  const clientReachable = new Set(clientRoots);
+  for (const file of clientReachable) {
+    for (const specifier of builtinImports.get(file) ?? []) {
+      violations.push(
+        `${toRepositoryPath(file)}: runtime Node.js built-in "${specifier}" is reachable from a Client Component`,
+      );
+    }
+    for (const target of runtimeGraph.get(file) ?? []) clientReachable.add(target);
   }
 
   for (const cycle of findCycles(graph)) {
@@ -275,25 +337,87 @@ function runSelfTests() {
       },
       expected: "dependency cycle",
     },
+    {
+      name: "shared types must not import sibling types",
+      sources: {
+        "types/one.ts": 'import type { Other } from "./other";',
+        "types/other.ts": "export type Other = string;",
+      },
+      expected: "no-import rule",
+    },
+    {
+      name: "shared types must not use external type queries",
+      sources: { "types/one.ts": 'export type Node = import("react").ReactNode;' },
+      expected: "no-import rule",
+    },
+    {
+      name: "UI must not import shared types",
+      sources: {
+        "components/ui/probe.ts": 'import type { Shape } from "@/types/shape";',
+        "types/shape.ts": "export type Shape = string;",
+      },
+      expected: "forbidden boundary",
+    },
+    {
+      name: "direct client built-in",
+      sources: { "components/ui/probe.ts": '"use client"; import "node:test";' },
+      expected: "reachable from a Client Component",
+    },
+    {
+      name: "transitive client built-in",
+      sources: {
+        "components/ui/probe.ts": '"use client"; import "@/lib/read";',
+        "lib/read.ts": 'export * from "node:fs/promises";',
+      },
+      expected: "reachable from a Client Component",
+    },
+    {
+      name: "server-only built-in and client type-only edge",
+      sources: {
+        "components/ui/probe.ts": '"use client"; import { type Result } from "@/lib/read";',
+        "lib/read.ts": 'import "node:fs"; export type Result = string;',
+        "features/events/load.ts": 'import "node:fs/promises";',
+        "app/probe.ts": 'import "node:path";',
+      },
+      expected: null,
+    },
   ];
 
   for (const probe of probes) {
     const result = analyzeSources(virtual(probe.sources));
-    if (!result.violations.some((message) => message.includes(probe.expected))) {
+    const passed =
+      probe.expected === null
+        ? result.violations.length === 0
+        : result.violations.some((message) => message.includes(probe.expected));
+    if (!passed) {
       throw new Error(`Architecture self-test failed: ${probe.name}.`);
     }
   }
-  return probes.length;
+  const layoutProbe = sourceRootViolations([
+    { name: "empty-unknown", isDirectory: true },
+    { name: "app", isDirectory: false },
+    { name: "types", isDirectory: true },
+    { name: "extra.ts", isDirectory: false },
+  ]);
+  if (layoutProbe.length !== 3 || layoutProbe.some((message) => message.startsWith("src/types:"))) {
+    throw new Error("Architecture self-test failed: top-level source layout.");
+  }
+  return probes.length + 1;
 }
 
 const selfTestCount = runSelfTests();
-const sourceFiles = listFiles(SOURCE_ROOT).filter((file) =>
-  CODE_EXTENSIONS.has(path.extname(file)),
+const rootEntries = readdirSync(SOURCE_ROOT, { withFileTypes: true }).map((entry) => ({
+  name: entry.name,
+  isDirectory: entry.isDirectory(),
+}));
+const allFiles = rootEntries.flatMap(({ name, isDirectory }) =>
+  isDirectory && SOURCE_DIRECTORIES.has(name) ? listFiles(path.join(SOURCE_ROOT, name)) : [],
 );
-const allFiles = listFiles(SOURCE_ROOT);
+const sourceFiles = allFiles.filter((file) => CODE_EXTENSIONS.has(path.extname(file)));
 const sourceMap = new Map(sourceFiles.map((file) => [file, readFileSync(file, "utf8")]));
 for (const file of allFiles) if (!sourceMap.has(file)) sourceMap.set(file, "");
 const result = analyzeSources(sourceMap);
+result.violations.push(...sourceRootViolations(rootEntries));
 
 console.log("Application dependency graph:");
 for (const edge of result.edges.sort((a, b) =>
@@ -306,7 +430,7 @@ for (const edge of result.edges.sort((a, b) =>
   );
 }
 console.log(
-  `Architecture summary: ${sourceFiles.length} code modules, ${result.edges.length} internal edges, ${selfTestCount} forbidden probes passed.`,
+  `Architecture summary: ${sourceFiles.length} code modules, ${result.edges.length} internal edges, ${selfTestCount} regression probes passed.`,
 );
 
 if (result.violations.length > 0) {

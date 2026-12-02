@@ -113,11 +113,11 @@ contact       ❌   ❌      ❌      ❌       —     ✅    ❌    ✅    ✅
 ui            ❌   ❌      ❌      ❌      ❌      —    ❌    ✅    ❌      ❌
 shell         ❌   ❌      ❌      ❌      ❌     ✅     —    ✅    ✅      ❌
 lib           ❌   ❌      ❌      ❌      ❌     ❌    ❌     —    ✅      ❌
-types         ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌     —      ❌
+types         ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌    ❌      ❌
 content       ❌   ❌      ❌      ❌      ❌     ❌    ❌    ❌    ❌       —
 ```
 
-These rules are enforced by `no-restricted-imports` in `eslint.config.mjs`. Alias restrictions block forbidden `@/` dependency directions, and parent-relative imports (`../`) are prohibited so a module cannot bypass those restrictions with a relative path. Sibling imports may use `./`; use the `@/` alias across module boundaries. No barrel files.
+ESLint checks import boundaries and prohibits all module references from shared types. The architecture check also validates source layout, resolved dependencies, cycles and runtime Node built-ins reachable from a `"use client"` entry. Feature-owned Server Components and build-time loaders may use Node built-ins. Use `./` for permitted sibling imports and `@/` across module boundaries. A file under `src/types/` is self-contained. Parent-relative imports and barrel files are prohibited.
 
 ## 5. Routing
 

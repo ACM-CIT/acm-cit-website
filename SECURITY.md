@@ -10,7 +10,7 @@ Do not open a public issue for security problems. Contact the chapter's faculty 
 - `.env` and `.env.*` are ignored. Only a secret-free `.env.example` may be tracked.
 - Do not publish personal student phone numbers, personal email addresses, private group links, roll numbers or unnecessary student data.
 - Use institutional or role-based contacts where details are needed.
-- `npm run check:security` scans tracked/staged text and forbidden artifact paths. It supplements review; it does not replace credential rotation after exposure.
+- `npm run check:security` scans tracked and staged text for common credential formats, personal contact patterns and forbidden artifact paths. Only `@cit.edu.in` email addresses are allowed in publishable source and migration data. Pattern checks supplement human review and cannot establish that the repository is free of secrets or personal information.
 - If a secret is committed, treat it as compromised. Rotate it first, then coordinate history cleanup with repository administrators.
 
 ## Application security

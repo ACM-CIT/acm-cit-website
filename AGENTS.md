@@ -10,16 +10,18 @@ This is a **migration and modernization project**, not only a visual redesign. T
 
 ## 2. Current state
 
-| Area                                 | State                                                                                    |
-| :----------------------------------- | :--------------------------------------------------------------------------------------- |
-| Architecture                         | FROZEN (see `ARCHITECTURE.md`)                                                           |
-| Repository scaffold                  | Initial foundation only: `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css` |
-| Feature modules                      | Not created yet. Created on demand when their first real file exists.                    |
-| Historical event coverage extraction | PENDING                                                                                  |
-| PII scrubbing                        | Active migration gate (section 11)                                                       |
-| Contact provider                     | PENDING selection                                                                        |
-| `.htaccess` / host rewrite behavior  | Requires staging verification                                                            |
-| Production deployment                | NOT authorized                                                                           |
+| Area                                | State                                                                                                                      |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| Architecture                        | FROZEN (see `ARCHITECTURE.md`)                                                                                             |
+| Implemented routes                  | Home, event listing, event detail, academic-year archive, people, about, contact and custom 404                            |
+| Feature modules                     | Events, people, about and contact                                                                                          |
+| Historical coverage                 | 25 reconciled event records, seven academic-year archives and a migration manifest for events, entry points and asset URLs |
+| CI and browser validation           | Ubuntu CI runs quality checks and Chromium tests of the strict static export and browser navigation                        |
+| Release packaging                   | Deterministic ZIP generation and verification over an unchanged Linux export                                               |
+| PII scrubbing                       | Active migration gate (section 11)                                                                                         |
+| Contact provider                    | PENDING selection                                                                                                          |
+| `.htaccess` / host rewrite behavior | Requires staging verification                                                                                              |
+| Production deployment               | NOT authorized                                                                                                             |
 
 ## 3. Legacy protection rule
 
