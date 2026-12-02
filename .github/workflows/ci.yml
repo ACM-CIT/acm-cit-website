@@ -30,7 +30,8 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "24.22.3"
-          cache: npm
+          # The bundled npm cannot run the repository's cache lookup before npm is pinned.
+          package-manager-cache: false
 
       - name: Install pinned npm
         working-directory: ${{ runner.temp }}
