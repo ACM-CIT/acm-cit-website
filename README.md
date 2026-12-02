@@ -10,11 +10,11 @@ Add `src/content/events/{calendar-year}/{slug}.md` with `title`, `date` (`YYYY-M
 
 ## Prerequisites
 
-- Node.js 24 or newer
-- npm from the Node.js installation
+- Node.js 24.22.3 (pinned in `.nvmrc`)
+- npm 12.2.3
 - Chromium installed by Playwright for browser checks: `npx playwright install chromium`
 
-On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`.
+Verify the pinned versions with `node --version` and `npm --version` before running `npm ci`. On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`.
 
 ## Getting started
 

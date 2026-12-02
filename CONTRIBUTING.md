@@ -6,6 +6,8 @@ Read `AGENTS.md` and `ARCHITECTURE.md` first. They define what each module owns 
 
 `main` is the only long-lived branch. There is no `develop` branch.
 
+Use Node.js 24.22.3 (`.nvmrc`) and npm 12.2.3. Verify both with `node --version` and `npm --version`. The repository enforces the pins through npm `devEngines` and strict engine checks.
+
 1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`.
 2. **Commit coherent milestones.** Use Conventional Commit messages, for example `feat(events): add year archive route`.
 3. **Run the applicable gates once.** Before a release checkpoint, run the complete sequence below in order:

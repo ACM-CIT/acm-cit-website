@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import manifest from "../docs/migration-manifest.json";
+import {
+  classifyLegacyAssetPath,
+  collectLegacyAssetReferences,
+} from "../scripts/check-legacy-assets.mjs";
 import { getAllEvents } from "@/features/events/get-events";
 
 const EVIDENCE_LABELS = new Set([
@@ -166,13 +170,76 @@ describe("migration manifest asset URLs", () => {
       for (const sourcePath of asset.sourcePaths) expect(entrySources.has(sourcePath)).toBe(true);
       for (const label of asset.evidenceLabels) expect(EVIDENCE_LABELS.has(label)).toBe(true);
 
-      if (asset.legacyStatus === "missing") {
+      if (asset.legacyStatus === "missing" || asset.legacyStatus === "case-mismatch") {
         expect(asset.disposition).toBe("retire");
         expect(asset.evidenceLabels).toContain("RISK");
       } else {
         expect(asset.legacyStatus).toBe("present");
         expect(["replace", "authorization-required", "preserve"]).toContain(asset.disposition);
       }
+    }
+  });
+
+  it("keeps differently cased references and their source pages separate", () => {
+    const assets = collectLegacyAssetReferences([
+      { sourcePath: "half_yearly.html", markup: '<img src="img/example.JPG">' },
+      {
+        sourcePath: "nested/gallery.html",
+        markup: `<a href="../img/example.jpg#photo"><div style="background:url('../img/example.jpg')"></div>`,
+      },
+    ]);
+    expect([...assets]).toEqual([
+      ["/img/example.JPG", new Set(["half_yearly.html"])],
+      ["/img/example.jpg", new Set(["nested/gallery.html"])],
+    ]);
+
+    const filePaths = new Set(["/img/example.jpg"]);
+    expect(classifyLegacyAssetPath("/img/example.JPG", filePaths)).toEqual({
+      legacyStatus: "case-mismatch",
+      caseMatches: ["/img/example.jpg"],
+    });
+    expect(classifyLegacyAssetPath("/img/example.jpg", filePaths)).toEqual({
+      legacyStatus: "present",
+    });
+    expect(classifyLegacyAssetPath("/img/absent.jpg", filePaths)).toEqual({
+      legacyStatus: "missing",
+    });
+  });
+
+  it("records exact paths and sources for the five observed case mismatches", () => {
+    const caseMismatches = manifest.assets.filter(
+      (asset) => asset.legacyStatus === "case-mismatch",
+    );
+    expect(caseMismatches).toHaveLength(5);
+    for (const [url, sourcePath, diskPath] of [
+      ["/img/event-1.jpg", "index.html", "/img/event-1.JPG"],
+      ["/img/event-3.jpg", "index.html", "/img/event-3.JPG"],
+      ...[1, 2, 3].map((number) => [
+        `/img/event-coding-w${number}.JPG`,
+        "half_yearly.html",
+        `/img/event-coding-w${number}.jpg`,
+      ]),
+    ]) {
+      expect(caseMismatches.find((asset) => asset.url === url)).toMatchObject({
+        sourcePaths: [sourcePath],
+        caseMatches: [diskPath],
+        evidenceLabels: ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      });
+    }
+
+    for (const number of [1, 2, 3]) {
+      expect(
+        manifest.assets.find((asset) => asset.url === `/img/event-coding-w${number}.jpg`),
+      ).toMatchObject({
+        legacyStatus: "present",
+        disposition: "authorization-required",
+        sourcePaths: [
+          ...(number === 1 ? ["2_event.html"] : []),
+          "aws_workshop.html",
+          "coding_event.html",
+          "coding_none.html",
+        ],
+      });
     }
   });
 });

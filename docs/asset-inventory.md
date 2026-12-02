@@ -4,16 +4,22 @@
 
 ## Coverage and disposition
 
-[FACT] The manifest classifies 121 distinct local URLs: 117 images and 4 PDFs.
+[FACT] The manifest classifies 124 distinct case-sensitive local paths, comprising 120 image URLs and 4 PDF URLs from 42 entry files.
 
 | Disposition              | URLs | Meaning                                                                                                               |
 | :----------------------- | ---: | :-------------------------------------------------------------------------------------------------------------------- |
-| `authorization-required` |   98 | The legacy file exists, but ownership, visible personal data, consent and metadata must be reviewed before migration. |
+| `authorization-required` |   96 | An exact legacy file exists and needs ownership, visible personal data, consent and metadata review before migration. |
 | `replace`                |    3 | Replace the legacy ACM/CIT imagery with approved official chapter or institutional material.                          |
-| `retire`                 |   20 | The referenced URL is already broken in the immutable legacy tree; do not recreate it without new evidence.           |
+| `retire`                 |   25 | 20 paths have no match in the legacy inventory. Five have only a different-case filesystem match.                     |
 | `preserve`               |    0 | No asset has yet received the approval needed for direct preservation.                                                |
 
-The machine-readable rows include the normalized URL, every referring entry page, legacy presence status, evidence labels and the reason for the disposition. This includes broken gallery paths, missing favicon paths, event posters, PDFs, faculty/officer photographs and student/event photographs.
+The machine-readable rows include the case-preserving URL path, every referring entry page, legacy presence status, evidence labels and disposition rationale. Relative paths are resolved against their referring pages, and query strings and fragments are excluded from the asset path.
+
+- [FACT] `half_yearly.html` refers to three uppercase `event-coding-w*.JPG` paths. The directory lists only the lowercase `.jpg` files, which are referenced from other pages.
+- [FACT] `index.html` refers to lowercase `event-1.jpg` and `event-3.jpg`. The directory lists those files with uppercase `.JPG` extensions.
+- [RISK] A case-sensitive host can fail to resolve all five URLs. Their `case-mismatch` records include the observed `caseMatches` paths and retire the exact referenced URLs. [VERIFICATION REQUIRED] Confirm host behavior on LiteSpeed staging.
+
+To reconcile the manifest against the read-only legacy baseline from the repository root, run `node scripts/check-legacy-assets.mts ../public_html`. The check extracts quoted HTML `href` and `src` values and CSS `url(...)` references, and compares their exact paths and referring pages with the manifest and actual directory entries.
 
 ## Approval rules
 
@@ -21,7 +27,6 @@ The machine-readable rows include the normalized URL, every referring entry page
 - [RISK] Posters and PDFs can expose phone numbers, registration links, roll numbers or participant names. Review visible content before approval.
 - [RISK] Camera originals can contain EXIF location, timestamp and device data. Approved images must be resized and stripped of metadata during reproducible build-time processing.
 - [DECISION REQUIRED] Replace legacy ACM and CIT imagery with authorized, current assets rather than treating the old files as an approved brand kit.
-- [FACT] Broken URLs are explicit `retire` records rather than silently omitted assets.
 
 ## Implementation rule for future approvals
 

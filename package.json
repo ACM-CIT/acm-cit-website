@@ -4,7 +4,20 @@
   "private": true,
   "description": "Statically exported website for the ACM CIT Student Chapter, Coimbatore Institute of Technology.",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.22.3",
+    "npm": "12.2.3"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.22.3",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "12.2.3",
+      "onFail": "error"
+    }
   },
   "scripts": {
     "dev": "next dev",

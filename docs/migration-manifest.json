@@ -1309,10 +1309,11 @@
     {
       "url": "/img/event-1.jpg",
       "sourcePaths": ["index.html"],
-      "disposition": "authorization-required",
-      "legacyStatus": "present",
-      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
-      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-1.JPG"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
     },
     {
       "url": "/img/event-2.JPG",
@@ -1325,10 +1326,11 @@
     {
       "url": "/img/event-3.jpg",
       "sourcePaths": ["index.html"],
-      "disposition": "authorization-required",
-      "legacyStatus": "present",
-      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
-      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-3.JPG"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
     },
     {
       "url": "/img/event-4.jpg",
@@ -1339,40 +1341,51 @@
       "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
     },
     {
+      "url": "/img/event-coding-w1.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w1.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
       "url": "/img/event-coding-w1.jpg",
-      "sourcePaths": [
-        "2_event.html",
-        "aws_workshop.html",
-        "coding_event.html",
-        "coding_none.html",
-        "half_yearly.html"
-      ],
+      "sourcePaths": ["2_event.html", "aws_workshop.html", "coding_event.html", "coding_none.html"],
       "disposition": "authorization-required",
       "legacyStatus": "present",
       "evidenceLabels": ["FACT", "DECISION REQUIRED"],
       "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding-w2.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w2.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
     },
     {
       "url": "/img/event-coding-w2.jpg",
-      "sourcePaths": [
-        "aws_workshop.html",
-        "coding_event.html",
-        "coding_none.html",
-        "half_yearly.html"
-      ],
+      "sourcePaths": ["aws_workshop.html", "coding_event.html", "coding_none.html"],
       "disposition": "authorization-required",
       "legacyStatus": "present",
       "evidenceLabels": ["FACT", "DECISION REQUIRED"],
       "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
     },
     {
+      "url": "/img/event-coding-w3.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w3.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
       "url": "/img/event-coding-w3.jpg",
-      "sourcePaths": [
-        "aws_workshop.html",
-        "coding_event.html",
-        "coding_none.html",
-        "half_yearly.html"
-      ],
+      "sourcePaths": ["aws_workshop.html", "coding_event.html", "coding_none.html"],
       "disposition": "authorization-required",
       "legacyStatus": "present",
       "evidenceLabels": ["FACT", "DECISION REQUIRED"],

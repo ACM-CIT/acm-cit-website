@@ -6,9 +6,11 @@
 
 - Host: existing cPanel account serving `cit.acm.org` through LiteSpeed with Apache-compatible `.htaccess` behavior.
 - Production runtime: static files only. No Node.js process, database or environment variables.
-- Build runtime: Node.js 24 with exact dependencies from `package-lock.json`.
+- Build toolchain uses Node.js 24.22.3 and npm 12.2.3 with exact dependencies from `package-lock.json`.
 
 ## Build and package
+
+Verify `node --version` and `npm --version` before running the commands below. CI verifies both pins before installing project dependencies.
 
 ```bash
 npm ci
@@ -57,6 +59,7 @@ Every row remains **[VERIFICATION REQUIRED]** until observed on a LiteSpeed stag
 | Modules and overrides | Confirm `mod_rewrite`, `mod_alias`, `mod_headers`, `mod_expires`, `Options`, `DirectoryIndex` and `ErrorDocument` are permitted | Request/response transcript and host configuration note                            |
 | HTTPS and proxy       | Request an HTTP URL through the real proxy path; confirm one redirect to the same trusted host/path with no loop                | HTTP status and `Location` header                                                  |
 | Redirect mapping      | Probe all 37 exact legacy paths, mixed-case negative probes, chains and retired paths                                           | Expected 301 destinations or 404 responses                                         |
+| Legacy asset casing   | Probe the five retired URLs marked `case-mismatch` in the migration manifest                                                    | Exact URL response and status recorded for each path                               |
 | Trailing slash        | Request canonical and noncanonical route forms                                                                                  | No loops; exported `index.html` resolves                                           |
 | Custom 404            | Request unknown and retired paths                                                                                               | HTTP 404 with the exported custom page                                             |
 | Directory listing     | Request directories without an index                                                                                            | Listing remains disabled                                                           |

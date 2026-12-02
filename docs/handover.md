@@ -4,8 +4,12 @@ Status: **not production-ready.** The route JavaScript budget, LiteSpeed staging
 
 ## Local setup
 
+Use Node.js 24.22.3 (`.nvmrc`) and npm 12.2.3. On Windows PowerShell, use `npm.cmd` if needed.
+
 ```bash
-npm ci            # Node.js 24; on Windows PowerShell use npm.cmd if needed
+node --version
+npm --version
+npm ci
 npm run dev       # http://localhost:3000
 ```
 
@@ -28,6 +32,8 @@ Edit `src/content/people/people.json`.
 ## Assets
 
 Follow `docs/asset-inventory.md`. No legacy image has been approved for publication. Faculty/student photos and PDFs need ownership, consent, visible-text, metadata and personal-data review before addition.
+
+The manifest covers 124 case-sensitive asset URLs, including five retired paths with different-case filesystem matches. Use `node scripts/check-legacy-assets.mts ../public_html` to verify the inventory against the read-only legacy baseline.
 
 ## Complete local gate
 
@@ -59,7 +65,7 @@ Playwright starts the existing static export on `127.0.0.1` only. It covers home
 
 ## CI behavior
 
-`.github/workflows/ci.yml` runs once for pull requests into `main` and for pushes to `main`. It does not also run on feature pushes, which avoids duplicate push and pull-request jobs. The job has read-only permissions and SHA-pinned actions. It serially runs dependency-tree/audit, architecture/security, type/lint/format/Vitest, build/export, Chromium browser and release-package checks. It has no deploy job or secrets.
+`.github/workflows/ci.yml` runs once for pull requests into `main` and for pushes to `main`. The job has read-only permissions and SHA-pinned actions. It verifies Node.js 24.22.3 and npm 12.2.3 before dependency installation, then runs dependency-tree/audit, architecture/security, type/lint/format/Vitest, build/export, Chromium browser and release-package checks.
 
 `validate:export` reports each route's JavaScript measurements but leaves the known budget result advisory while an owner decision is pending. A green job does not mean that budget or host-specific `.htaccess` behavior passed.
 
@@ -73,16 +79,16 @@ This is a candidate artifact, not a deployment. See `DEPLOYMENT.md` for the hidd
 
 These local milestones build on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173e44f`:
 
-| Milestone                    | Commit                                     | Established checks                                                                |
-| :--------------------------- | :----------------------------------------- | :-------------------------------------------------------------------------------- |
-| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a` | 44 Vitest tests; valid dependency tree; architecture/security gates               |
-| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4` | 50 Vitest tests; 25 records, 42 entry files + endpoint, 121 classified asset URLs |
-| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef` | 50 Vitest and 36 Playwright tests                                                 |
-| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be` | 61 Vitest tests; reproducible per-route compression evidence                      |
-| Deployment/release hardening | `7727cd0ce2098938a234de015509dd8064f6fcc5` | 75 Vitest and 36 Playwright tests; deterministic release package                  |
-| Convergence documentation    | `f1e070d582b990b2d45c0ed28d0485b0108387f5` | Final reviewed content contracts and complete cross-feature gate                  |
+| Milestone                    | Commit                                     | Established checks                                                              |
+| :--------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------ |
+| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a` | 44 Vitest tests; valid dependency tree; architecture/security gates             |
+| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4` | 50 Vitest tests; 25 records, 42 entry files + endpoint, initial asset inventory |
+| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef` | 50 Vitest and 36 Playwright tests                                               |
+| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be` | 61 Vitest tests; reproducible per-route compression evidence                    |
+| Deployment/release hardening | `7727cd0ce2098938a234de015509dd8064f6fcc5` | 75 Vitest and 36 Playwright tests; deterministic release package                |
+| Convergence documentation    | `f1e070d582b990b2d45c0ed28d0485b0108387f5` | Final reviewed content contracts and complete cross-feature gate                |
 
-The published feature branch/PR still points to the pre-hardening remote checkpoint until the caller integrates and pushes these local commits. Its earlier “267 legacy files” statement must be corrected to the verified **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. Do not report CI for unpublished commits as passing.
+The verified legacy inventory contains **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. The parent governance file is counted separately. Check GitHub Actions against the exact candidate SHA when reporting CI status.
 
 ## Before production
 
