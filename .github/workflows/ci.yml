@@ -82,11 +82,15 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Browser and accessibility tests
+      - name: Strict static navigation, browser and accessibility tests
         run: npm run test:browser
 
       - name: Create deterministic release package
-        run: npm run package:release
+        run: |
+          npm run package:release
+          cp release/acm-cit-website.zip.sha256 "$RUNNER_TEMP/acm-release.sha256"
+          npm run package:release
+          cmp "$RUNNER_TEMP/acm-release.sha256" release/acm-cit-website.zip.sha256
 
       - name: Verify release package
         run: npm run verify:release

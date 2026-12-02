@@ -61,7 +61,7 @@ Then run `npm run package:release` again and confirm `release/acm-cit-website.zi
 
 ## Browser coverage
 
-Playwright starts the existing static export on `127.0.0.1` only. It covers home, events, event detail, academic-year archive, people, about, contact and custom 404 at 360×800, 768×1024 and 1440×900, plus keyboard navigation, focus/skip links, mobile disclosure, reduced motion and traversal cases. The established suite has 36 tests: 24 route/viewport cases and 12 interaction/server cases. It checks axe WCAG A/AA, heading order, overflow, internal links, assets and browser errors.
+Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes. The 45 tests cover home, events, event detail, academic-year archive, people, about, contact and custom 404 at 360×800, 768×1024 and 1440×900. They exercise real event and primary-navigation links, keyboard and mobile disclosure, back/forward history, segment prefetch, focus/skip links, reduced motion and traversal cases. The suite checks axe WCAG A/AA, heading order, overflow, internal links and HTTP, request, page and console errors. [Build and package](../DEPLOYMENT.md#build-and-package)
 
 ## CI behavior
 

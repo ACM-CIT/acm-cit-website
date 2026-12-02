@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { get } from "node:http";
 
 const BASE_URL = "http://127.0.0.1:4173";
+const ABOUT_SEGMENT = "/about/__next.about.__PAGE__.txt";
 
 const ROUTES = [
   { name: "home", path: "/", heading: "ACM Student Chapter, Coimbatore Institute of Technology" },
@@ -28,6 +29,8 @@ interface RuntimeProblems {
   pageErrors: string[];
   requestErrors: string[];
   responseErrors: string[];
+  successfulResources: Set<string>;
+  pendingRequests: Set<Request>;
 }
 
 function observeRuntime(page: Page, allowedResponseUrl?: string): RuntimeProblems {
@@ -36,6 +39,8 @@ function observeRuntime(page: Page, allowedResponseUrl?: string): RuntimeProblem
     pageErrors: [],
     requestErrors: [],
     responseErrors: [],
+    successfulResources: new Set(),
+    pendingRequests: new Set(),
   };
 
   page.on("console", (message) => {
@@ -48,21 +53,62 @@ function observeRuntime(page: Page, allowedResponseUrl?: string): RuntimeProblem
     if (!isExpectedNotFoundNavigation) problems.consoleErrors.push(message.text());
   });
   page.on("pageerror", (error) => problems.pageErrors.push(error.message));
+  page.on("request", (request) => problems.pendingRequests.add(request));
+  page.on("requestfinished", (request) => problems.pendingRequests.delete(request));
   page.on("requestfailed", (request) => {
+    problems.pendingRequests.delete(request);
     problems.requestErrors.push(
       `${request.url()}: ${request.failure()?.errorText ?? "unknown error"}`,
     );
   });
   page.on("response", (response) => {
-    if (
-      response.url().startsWith(BASE_URL) &&
-      response.status() >= 400 &&
-      response.url() !== allowedResponseUrl
-    ) {
+    const expected404 =
+      response.url() === allowedResponseUrl &&
+      response.status() === 404 &&
+      response.request().isNavigationRequest();
+    if (response.status() >= 400 && !expected404) {
       problems.responseErrors.push(`${response.status()} ${response.url()}`);
     }
+    const url = new URL(response.url());
+    if (response.ok() && url.origin === BASE_URL) problems.successfulResources.add(url.pathname);
   });
   return problems;
+}
+
+async function expectNavigation(
+  page: Page,
+  problems: RuntimeProblems,
+  path: string,
+  heading: string,
+) {
+  await expect(page).toHaveURL(`${BASE_URL}${path}`);
+  await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        [...problems.successfulResources].some(
+          (resource) =>
+            resource === path ||
+            resource === `${path}index.txt` ||
+            resource.startsWith(`${path}__next.`),
+        ),
+      { message: `expected a successful document or route-payload response for ${path}` },
+    )
+    .toBe(true);
+  await expect.poll(() => problems.pendingRequests.size).toBe(0);
+  expectCleanRuntime(problems);
+}
+
+async function primaryLink(page: Page, name: string) {
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    const menu = page.locator("header details");
+    if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+    await expect(menu).toHaveAttribute("open", "");
+  }
+  return page.locator("header").getByRole("navigation", { name: "Main" }).getByRole("link", {
+    name,
+    exact: true,
+  });
 }
 
 function expectCleanRuntime(problems: RuntimeProblems) {
@@ -170,7 +216,8 @@ test("keyboard users can skip repeated navigation and see focus", async ({ page 
 });
 
 test("primary navigation works by keyboard at each breakpoint", async ({ page }) => {
-  await page.goto("/");
+  const problems = observeRuntime(page);
+  await page.goto("/", { waitUntil: "networkidle" });
   const isMobile = (page.viewportSize()?.width ?? 0) < 768;
 
   if (isMobile) {
@@ -180,14 +227,67 @@ test("primary navigation works by keyboard at each breakpoint", async ({ page })
     await expect(summary).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(disclosure).toHaveAttribute("open", "");
-    const mobileNavigation = disclosure.getByRole("navigation", { name: "Main" });
-    await expect(mobileNavigation.getByRole("link", { name: "Events" })).toBeVisible();
-  } else {
-    const navigation = page.locator("header").getByRole("navigation", { name: "Main" });
-    await expect(navigation.getByRole("link")).toHaveCount(5);
-    const eventsLink = navigation.getByRole("link", { name: "Events" });
-    await eventsLink.focus();
-    await expect(eventsLink).toBeFocused();
+  }
+  const navigation = page.locator("header").getByRole("navigation", { name: "Main" });
+  await expect(navigation.getByRole("link")).toHaveCount(5);
+  const eventsLink = navigation.getByRole("link", { name: "Events" });
+  await eventsLink.focus();
+  await expect(eventsLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectNavigation(page, problems, "/events/", "Events");
+});
+
+test("event links and browser history work on the strict static export", async ({ page }) => {
+  const problems = observeRuntime(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  await (await primaryLink(page, "Events")).click();
+  await expectNavigation(page, problems, "/events/", "Events");
+
+  await page.getByRole("link", { name: /AWS Workshop/ }).click();
+  await expectNavigation(page, problems, "/events/aws-workshop-2019/", "AWS Workshop");
+
+  await page.goBack();
+  await expectNavigation(page, problems, "/events/", "Events");
+  await page.goForward();
+  await expectNavigation(page, problems, "/events/aws-workshop-2019/", "AWS Workshop");
+  await page.goBack();
+  await expectNavigation(page, problems, "/events/", "Events");
+
+  await page.getByRole("link", { name: "2019-2020", exact: true }).click();
+  await expectNavigation(page, problems, "/events/year/2019-2020/", "Events in 2019-2020");
+  await page.getByRole("link", { name: /AWS Workshop/ }).click();
+  await expectNavigation(page, problems, "/events/aws-workshop-2019/", "AWS Workshop");
+});
+
+test("About prefetch and About, People, and Contact links resolve", async ({ page }) => {
+  const problems = observeRuntime(page);
+  const aboutPrefetch = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === ABOUT_SEGMENT,
+  );
+  await page.goto("/", { waitUntil: "networkidle" });
+  const aboutLink = await primaryLink(page, "About");
+  await aboutLink.hover();
+  const response = await aboutPrefetch;
+  expect(response.status()).toBe(200);
+  expect(await response.finished()).toBeNull();
+  await aboutLink.click();
+  await expectNavigation(page, problems, "/about/", "About");
+
+  await (await primaryLink(page, "People")).click();
+  await expectNavigation(page, problems, "/people/", "People");
+  await (await primaryLink(page, "Contact")).click();
+  await expectNavigation(page, problems, "/contact/", "Contact");
+});
+
+test("strict server serves the emitted segment filename and rejects aliases", async ({
+  request,
+}) => {
+  const exact = await request.get(`${ABOUT_SEGMENT}?_rsc=probe`);
+  expect(exact.status()).toBe(200);
+  expect(exact.headers()["content-type"]).toContain("text/plain");
+  for (const alias of ["/about/__next.about/__PAGE__.txt", "/about/__next.about.__page__.txt"]) {
+    const response = await request.get(alias);
+    expect(response.status(), alias).toBe(404);
   }
 });
 

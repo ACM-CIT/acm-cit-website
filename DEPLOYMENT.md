@@ -10,12 +10,18 @@
 
 ## Build and package
 
-Verify `node --version` and `npm --version` before running the commands below. CI verifies both pins before installing project dependencies.
+Build release candidates on **Ubuntu Linux x64 on a case-sensitive Linux filesystem**, as in GitHub Actions. For WSL, put the checkout on the Linux filesystem. Verify `node --version` and `npm --version` before running the commands. CI verifies both pins before installing project dependencies.
+
+[FACT] With the pinned Next.js version, Chromium requests `/about/__next.about.__PAGE__.txt`. An Ubuntu build emits that exact file. A native Windows build emits `out/about/__next.about/__PAGE__.txt` and returns a 404 for the requested URL under strict serving. A Windows export can be used for local HTML diagnostics. Use the Linux export for browser acceptance and release packaging. [Upstream Windows issue](https://github.com/vercel/next.js/issues/85374)
+
+Playwright serves emitted paths and directory indexes from the Linux export with no segment aliases. It checks real link navigation, successful prefetch responses and browser errors. Run it before packaging. The staging checks below cover hosting directives.
 
 ```bash
 npm ci
 npm run build
 npm run validate:export
+npm exec -- playwright install chromium
+npm run test:browser
 npm run package:release
 npm run verify:release
 ```
@@ -45,8 +51,7 @@ The ZIP deliberately includes the hidden `.htaccess`. Some upload and extraction
 - `Options -Indexes`, `DirectoryIndex index.html` and `ErrorDocument 404 /404.html`;
 - HTTP-to-HTTPS intent through `mod_rewrite`;
 - CSP, Permissions-Policy, Referrer-Policy, X-Content-Type-Options and X-Frame-Options candidates through `mod_headers`;
-- no-cache behavior for HTML/RSC `.txt` responses and long immutable caching for fingerprinted Next CSS, JavaScript and fonts;
-- fallback expiry intent through `mod_expires`.
+- revalidation for HTML/RSC `.txt` responses. Any future immutable rule must target verified fingerprinted paths.
 
 The static Next export contains inline scripts, inline styles and local React Server Component navigation payloads. The candidate CSP therefore includes `'unsafe-inline'` for scripts and styles. This is an explicit compatibility trade-off, not proof that the policy works on the host.
 
@@ -54,20 +59,22 @@ The static Next export contains inline scripts, inline styles and local React Se
 
 Every row remains **[VERIFICATION REQUIRED]** until observed on a LiteSpeed staging location.
 
-| Area                  | Staging check                                                                                                                   | Required evidence                                                                  |
-| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------- |
-| Modules and overrides | Confirm `mod_rewrite`, `mod_alias`, `mod_headers`, `mod_expires`, `Options`, `DirectoryIndex` and `ErrorDocument` are permitted | Request/response transcript and host configuration note                            |
-| HTTPS and proxy       | Request an HTTP URL through the real proxy path; confirm one redirect to the same trusted host/path with no loop                | HTTP status and `Location` header                                                  |
-| Redirect mapping      | Probe all 37 exact legacy paths, mixed-case negative probes, chains and retired paths                                           | Expected 301 destinations or 404 responses                                         |
-| Legacy asset casing   | Probe the five retired URLs marked `case-mismatch` in the migration manifest                                                    | Exact URL response and status recorded for each path                               |
-| Trailing slash        | Request canonical and noncanonical route forms                                                                                  | No loops; exported `index.html` resolves                                           |
-| Custom 404            | Request unknown and retired paths                                                                                               | HTTP 404 with the exported custom page                                             |
-| Directory listing     | Request directories without an index                                                                                            | Listing remains disabled                                                           |
-| Security headers      | Inspect HTML, JavaScript, CSS, `.txt`, 404 and redirect responses                                                               | Candidate headers present once with intended values                                |
-| CSP compatibility     | Navigate every representative route and use client navigation                                                                   | No blocked required script/style/RSC resource or console error                     |
-| Cache behavior        | Inspect HTML/RSC and fingerprinted `_next` assets                                                                               | Revalidation for HTML/`.txt`; immutable year caching only for fingerprinted assets |
-| Hidden file           | Inspect staged document root                                                                                                    | `.htaccess` exists after extraction/upload                                         |
-| Browser suite         | Run representative mobile/tablet/desktop checks against staging                                                                 | No accessibility, link, asset, console or layout regression                        |
+| Area                  | Staging check                                                                                                                      | Required evidence                                                                                                   |
+| :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------ |
+| Modules and overrides | Confirm `mod_rewrite`, `mod_alias`, `mod_headers`, `Options`, `DirectoryIndex` and `ErrorDocument` are permitted                   | Request/response transcript and host configuration note                                                             |
+| HTTPS and proxy       | Request an HTTP URL through the real proxy path; confirm one redirect to the same trusted host/path with no loop                   | HTTP status and `Location` header                                                                                   |
+| Host trust            | Confirm the proxy/vhost rejects unrecognized Host values and accepts scheme information only from its trusted proxy configuration  | Allowed host policy and recorded rejection, without reflecting an untrusted host in `Location`                      |
+| Redirect ordering     | Follow an HTTP legacy URL through scheme enforcement and the legacy redirect. Repeat over HTTPS and check the final trailing slash | Status and `Location` for each hop, final HTTPS URL on the trusted host, no loop                                    |
+| Redirect mapping      | Probe all 37 exact legacy paths, mixed-case negative probes, chains and retired paths                                              | Expected 301 destinations or 404 responses                                                                          |
+| Legacy asset casing   | Probe the five retired URLs marked `case-mismatch` in the migration manifest                                                       | Exact URL response and status recorded for each path                                                                |
+| Trailing slash        | Request canonical and noncanonical route forms                                                                                     | No loops; exported `index.html` resolves                                                                            |
+| Custom 404            | Request unknown and retired paths                                                                                                  | HTTP 404 with the exported custom page                                                                              |
+| Directory listing     | Request directories without an index                                                                                               | Listing remains disabled                                                                                            |
+| Security headers      | Inspect HTML, JavaScript, CSS, `.txt`, 404 and redirect responses                                                                  | Candidate headers present once with intended values                                                                 |
+| CSP compatibility     | Click through representative routes and observe both prefetch and navigation while CSP is active                                   | Successful document and RSC responses with no blocked required script/style/resource or console error               |
+| Cache behavior        | Inspect effective host/CDN headers for HTML, RSC, mutable CSS/JS/fonts and fingerprinted `_next` assets                            | HTML/RSC revalidation, no immutable policy on mutable files, any immutable policy confined to verified fingerprints |
+| Hidden file           | Inspect staged document root                                                                                                       | `.htaccess` exists after extraction/upload                                                                          |
+| Browser suite         | Run representative mobile/tablet/desktop checks against staging                                                                    | No accessibility, link, asset, console or layout regression                                                         |
 
 ## Release blockers and owner decisions
 

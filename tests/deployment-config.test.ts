@@ -118,7 +118,8 @@ describe("deployment hardening candidate", () => {
     );
     expect(htaccess).toContain('Header always set Permissions-Policy "');
     expect(htaccess).toContain('Header set Cache-Control "no-cache"');
-    expect(htaccess).toContain('Header set Cache-Control "public, max-age=31536000, immutable"');
+    expect(htaccess).not.toMatch(/^\s*Header\b.*(?:immutable|max-age=31536000)/m);
+    expect(htaccess).not.toMatch(/^\s*Expires(?:ByType|Default)\b/m);
   });
 
   it("labels host-dependent behavior and inline-script policy for staging verification", () => {
@@ -126,7 +127,7 @@ describe("deployment hardening candidate", () => {
     expect(htaccess).toMatch(/Next\.js inline scripts and inline styles require 'unsafe-inline'/);
     expect(htaccess).toMatch(/mod_rewrite/);
     expect(htaccess).toMatch(/mod_headers/);
-    expect(htaccess).toMatch(/mod_expires/);
+    expect(htaccess).toMatch(/verified fingerprinted paths/);
     expect(htaccess).not.toMatch(/^RedirectMatch\s+301\s+.*\(\.\*\)/m);
   });
 });

@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +33,13 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65_535) {
   throw new Error(`Invalid PORT: ${process.env.PORT}`);
 }
 
+// Use the emitted filenames verbatim, including case on case-insensitive filesystems.
+const exportedFiles = new Set(
+  readdirSync(OUT_DIRECTORY, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name)),
+);
+
 function resolveRequestFile(requestUrl) {
   const rawPath = (requestUrl ?? "/").split(/[?#]/, 1)[0] ?? "/";
   let decodedPath;
@@ -58,23 +65,6 @@ function resolveRequestFile(requestUrl) {
   return candidate;
 }
 
-function isFile(file) {
-  return existsSync(file) && statSync(file).isFile();
-}
-
-// Next's static export stores segment-prefetch payloads in nested directories while the
-// browser requests their dot-delimited form. Mirror that build-time URL mapping locally.
-function resolveSegmentPrefetchFile(requestFile) {
-  const parts = path.basename(requestFile).split(".");
-  if (parts.length < 4 || parts[0] !== "__next" || parts.at(-1) !== "txt") return undefined;
-  return path.join(
-    path.dirname(requestFile),
-    `${parts[0]}.${parts[1]}`,
-    ...parts.slice(2, -2),
-    `${parts.at(-2)}.txt`,
-  );
-}
-
 function sendFile(response, file, status, method) {
   const stats = statSync(file);
   response.writeHead(status, {
@@ -95,12 +85,8 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const directRequestFile = resolveRequestFile(request.url);
-  const requestFile =
-    directRequestFile && !isFile(directRequestFile)
-      ? resolveSegmentPrefetchFile(directRequestFile)
-      : directRequestFile;
-  if (requestFile && isFile(requestFile)) {
+  const requestFile = resolveRequestFile(request.url);
+  if (requestFile && exportedFiles.has(requestFile)) {
     sendFile(response, requestFile, 200, method);
     return;
   }
@@ -108,7 +94,7 @@ const server = createServer((request, response) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Static export available at http://${HOST}:${PORT}`);
+  console.log(`Strict static export available at http://${HOST}:${PORT}`);
 });
 
 function closeServer() {
