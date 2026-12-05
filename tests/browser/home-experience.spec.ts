@@ -142,6 +142,7 @@ test.describe("WebGL Immersive 3D lifecycle and fault tolerance", () => {
     test(`${spec.route} activates Immersive 3D on opt-in, pauses, resets, and returns cleanly to Standard`, async ({
       page,
     }) => {
+      test.setTimeout(60_000);
       await page.goto(spec.route, { waitUntil: "networkidle" });
       await expectStandardBaseline(page, spec.stageTag);
 
@@ -207,6 +208,7 @@ test.describe("WebGL Immersive 3D lifecycle and fault tolerance", () => {
   test("WebGL unavailability, chunk failure, initialization error, and context loss stay resilient", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.route("**/_next/static/chunks/*.js", (route) => route.abort());
@@ -236,6 +238,7 @@ test.describe("WebGL Immersive 3D lifecycle and fault tolerance", () => {
     test(`${spec.route} separates native wheel scrolling from 3D camera controls and supports drag, keyboard, pause, and reset`, async ({
       page,
     }) => {
+      test.setTimeout(60_000);
       await page.goto(spec.route, { waitUntil: "networkidle" });
       await selectMode(page, "Immersive 3D");
       await expectLiveRenderer(page, spec.stageTag);

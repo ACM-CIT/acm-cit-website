@@ -376,15 +376,11 @@ function SanctumWorld({
       res.plaque.redraw(idx === activeYearIndex || idx === hoveredYearIndex);
     });
     invalidate();
-  }, [
-    activeYearIndex,
-    corridorDepth,
-    hoveredYearIndex,
-    invalidate,
-    manualYaw,
-    resetSignal,
-    zoomLevel,
-  ]);
+  }, [activeYearIndex, hoveredYearIndex, invalidate]);
+
+  useEffect(() => {
+    invalidate();
+  }, [corridorDepth, invalidate, manualYaw, resetSignal, zoomLevel]);
 
   useFrame(({ camera, scene }, rawDelta) => {
     const rt = assetsRef.current;
