@@ -2,12 +2,20 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { get } from "node:http";
 
-const BASE_URL = "http://127.0.0.1:4173";
+test.use({ reducedMotion: "reduce" });
+
+const PORT = Number.parseInt(process.env.PLAYWRIGHT_PORT ?? "4173", 10);
+const BASE_URL = `http://127.0.0.1:${PORT}`;
 const ABOUT_SEGMENT = "/about/__next.about.__PAGE__.txt";
 
 const ROUTES = [
-  { name: "home", path: "/", heading: "ACM Student Chapter, Coimbatore Institute of Technology" },
+  { name: "home", path: "/", heading: "Computing, together." },
   { name: "event listing", path: "/events/", heading: "Events" },
+  {
+    name: "chronicle",
+    path: "/chronicle/",
+    heading: "Chronicle of Chapter Programmes",
+  },
   {
     name: "event detail",
     path: "/events/aws-workshop-2019/",
@@ -229,7 +237,11 @@ test("primary navigation works by keyboard at each breakpoint", async ({ page })
     await expect(disclosure).toHaveAttribute("open", "");
   }
   const navigation = page.locator("header").getByRole("navigation", { name: "Main" });
-  await expect(navigation.getByRole("link")).toHaveCount(5);
+  await expect(navigation.getByRole("link")).toHaveCount(7);
+  await expect(navigation.getByRole("link", { name: "Gallery", exact: true })).toHaveAttribute(
+    "href",
+    "/gallery/",
+  );
   const eventsLink = navigation.getByRole("link", { name: "Events" });
   await eventsLink.focus();
   await expect(eventsLink).toBeFocused();
@@ -259,24 +271,44 @@ test("event links and browser history work on the strict static export", async (
   await expectNavigation(page, problems, "/events/aws-workshop-2019/", "AWS Workshop");
 });
 
-test("About prefetch and About, People, and Contact links resolve", async ({ page }) => {
+test("About, People and Contact load on navigation without speculative route fetches", async ({
+  page,
+}) => {
   const problems = observeRuntime(page);
-  const aboutPrefetch = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === ABOUT_SEGMENT,
-  );
+  const speculative: string[] = [];
+  page.on("request", (request) => {
+    if (
+      request.headers()["next-router-prefetch"] === "1" ||
+      request.headers()["next-router-segment-prefetch"]
+    ) {
+      speculative.push(request.url());
+    }
+  });
   await page.goto("/", { waitUntil: "networkidle" });
+  expect(speculative).toEqual([]);
   const aboutLink = await primaryLink(page, "About");
-  await aboutLink.hover();
-  const response = await aboutPrefetch;
+  const requestedAbout = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname.startsWith("/about/") &&
+      new URL(response.url()).pathname.endsWith(".txt"),
+  );
+  await aboutLink.click();
+  const response = await requestedAbout;
   expect(response.status()).toBe(200);
   expect(await response.finished()).toBeNull();
-  await aboutLink.click();
   await expectNavigation(page, problems, "/about/", "About");
 
   await (await primaryLink(page, "People")).click();
   await expectNavigation(page, problems, "/people/", "People");
   await (await primaryLink(page, "Contact")).click();
   await expectNavigation(page, problems, "/contact/", "Contact");
+  await (await primaryLink(page, "Events")).click();
+  await expectNavigation(page, problems, "/events/", "Events");
+  await (await primaryLink(page, "Chronicle")).click();
+  await expectNavigation(page, problems, "/chronicle/", "Chronicle of Chapter Programmes");
+  await (await primaryLink(page, "Gallery")).click();
+  await expectNavigation(page, problems, "/gallery/", "Chapter in pictures");
+  expect(speculative).toEqual([]);
 });
 
 test("strict server serves the emitted segment filename and rejects aliases", async ({
@@ -316,7 +348,7 @@ test("reduced-motion preference suppresses transitions", async ({ page }) => {
 
 function rawRequest(requestPath: string): Promise<{ body: string; status: number | undefined }> {
   return new Promise((resolve, reject) => {
-    get({ hostname: "127.0.0.1", port: 4173, path: requestPath }, (response) => {
+    get({ hostname: "127.0.0.1", port: PORT, path: requestPath }, (response) => {
       let body = "";
       response.setEncoding("utf8");
       response.on("data", (chunk: string) => (body += chunk));

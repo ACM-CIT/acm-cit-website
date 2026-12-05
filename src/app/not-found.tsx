@@ -6,20 +6,36 @@ export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <Container>
-      <div className="py-24">
-        <p className="text-sm font-semibold tracking-wide text-acm-blue-strong uppercase">404</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink">Page not found</h1>
-        <p className="mt-4 max-w-xl text-ink-muted">
-          This page does not exist. The chapter website has moved to a new structure, so older links
-          may no longer work.
-        </p>
-        <p className="mt-6">
-          <Link href="/" className="font-medium text-acm-blue-strong underline underline-offset-4">
-            Go to the home page
-          </Link>
-        </p>
-      </div>
-    </Container>
+    <section aria-labelledby="not-found-heading" className="bg-[var(--color-black)] py-20 sm:py-28">
+      <Container>
+        <div className="max-w-2xl border-t-2 border-[var(--color-amber-core)] pt-8">
+          <p className="text-sm font-medium text-[var(--color-amber-signal)] tabular-nums">
+            Error 404
+          </p>
+          <h1
+            id="not-found-heading"
+            className="mt-3 font-display text-4xl font-medium tracking-tight text-[var(--color-ink)] sm:text-5xl"
+          >
+            Page not found
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)]">
+            The requested path does not match a published chapter page or archived event record.
+            Continue from the chapter home page or explore the documented events directory.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link prefetch={false} href="/" className="h-btn h-btn-p">
+              Return home
+            </Link>
+            <Link prefetch={false} href="/events/" className="h-btn h-btn-s">
+              Browse events
+            </Link>
+            <Link prefetch={false} href="/chronicle/" className="h-btn h-btn-s">
+              Open chronicle
+            </Link>
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 }

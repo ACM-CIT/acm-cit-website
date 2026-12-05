@@ -13,6 +13,7 @@ ErrorDocument 404 /404.html
 # HTTP_HOST cannot be changed to an untrusted public host before enabling this candidate.
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
 # --- Security-header candidate -------------------------------------------------

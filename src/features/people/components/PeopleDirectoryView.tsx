@@ -1,47 +1,79 @@
-import type { PeopleDirectory } from "@/features/people/types";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
+import { getPhotos } from "@/lib/review-media";
+import type { FacultySponsor, PeopleDirectory } from "@/features/people/types";
+
+function FacultyPortrait({ sponsor, current }: { sponsor: FacultySponsor; current: boolean }) {
+  const portrait = getPhotos("person/" + sponsor.email)[0];
+  return (
+    <li className="faculty-entry">
+      {portrait ? (
+        <OptimizedImage
+          src={portrait.smallSrc ?? portrait.src}
+          width={portrait.width}
+          height={portrait.height}
+          alt={portrait.alt}
+          className="faculty-portrait"
+        />
+      ) : null}
+      <div className="faculty-caption">
+        <h3>{sponsor.name}</h3>
+        <p>{sponsor.designation}</p>
+        {current ? (
+          <a href={`mailto:${sponsor.email}`} className="amber-link">
+            {sponsor.email}
+          </a>
+        ) : null}
+      </div>
+    </li>
+  );
+}
 
 export function PeopleDirectoryView({ directory }: { directory: PeopleDirectory }) {
-  const { facultySponsors, officeBearers } = directory;
+  const { facultySponsors, officeBearers, pastFacultySponsors } = directory;
   return (
-    <div className="flex flex-col gap-12">
-      <section aria-labelledby="faculty-heading">
-        <h2 id="faculty-heading" className="text-2xl font-bold text-ink">
+    <div className="people-directory">
+      <section aria-labelledby="faculty-sponsors-heading">
+        <h2 id="faculty-sponsors-heading" className="hb-h2">
           Faculty sponsors
         </h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="faculty-grid">
           {facultySponsors.map((sponsor) => (
-            <li key={sponsor.email} className="rounded-lg border border-line p-5">
-              <p className="font-semibold text-ink">{sponsor.name}</p>
-              <p className="text-sm text-ink-muted">{sponsor.designation}</p>
-              <p className="text-sm text-ink-muted">{sponsor.role}</p>
-              <p className="mt-3 text-sm">
-                <a
-                  href={`mailto:${sponsor.email}`}
-                  className="text-acm-blue-strong underline underline-offset-4"
-                >
-                  {sponsor.email}
-                </a>
-              </p>
-            </li>
+            <FacultyPortrait key={sponsor.email} sponsor={sponsor} current />
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="bearers-heading">
-        <h2 id="bearers-heading" className="text-2xl font-bold text-ink">
-          Office bearers
+      {pastFacultySponsors?.length ? (
+        <section aria-labelledby="past-sponsors-heading">
+          <h2 id="past-sponsors-heading" className="hb-h2">
+            Former faculty sponsors
+          </h2>
+          <p className="faculty-history-note">
+            Faculty recorded in the chapter’s historical directory.
+          </p>
+          <ul className="faculty-grid faculty-grid-archive">
+            {pastFacultySponsors.map((sponsor) => (
+              <FacultyPortrait key={sponsor.email} sponsor={sponsor} current={false} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="office-bearers-heading">
+        <h2 id="office-bearers-heading" className="hb-h2">
+          Student office bearers
         </h2>
-        <p className="mt-2 max-w-2xl text-ink-muted">
+        <p className="faculty-history-note">
           {officeBearers.term
-            ? `Office bearers for ${officeBearers.term}.`
-            : "Office bearers as last listed on the previous chapter website. That listing did not state their term, so they may not be the current office bearers."}
+            ? `Academic term: ${officeBearers.term}`
+            : "Documented student office bearers from chapter records."}
         </p>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="people-ledger">
           {officeBearers.members.map((member) => (
-            <li key={`${member.role}-${member.name}`} className="rounded-lg bg-surface-muted p-5">
-              <p className="font-semibold text-ink">{member.name}</p>
-              <p className="text-sm text-ink-muted">{member.role}</p>
-              <p className="text-sm text-ink-muted">{member.programme}</p>
+            <li key={`${member.role}-${member.name}`}>
+              <p>{member.role}</p>
+              <h3>{member.name}</h3>
+              <p>{member.programme}</p>
             </li>
           ))}
         </ul>

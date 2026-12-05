@@ -7,6 +7,7 @@ const PEOPLE_SOURCE = "src/content/people/people.json";
 const MAX_PEOPLE_DOCUMENT_BYTES = 64 * 1024;
 const INSTITUTIONAL_EMAIL = /^[^\s@]+@cit\.edu\.in$/i;
 const DIRECTORY_KEYS = new Set(["facultySponsors", "officeBearers"]);
+const HISTORICAL_KEYS = new Set([...DIRECTORY_KEYS, "pastFacultySponsors"]);
 const SPONSOR_KEYS = new Set(["name", "designation", "role", "email"]);
 const OFFICE_KEYS = new Set(["term", "members"]);
 const MEMBER_KEYS = new Set(["name", "programme", "role"]);
@@ -89,7 +90,7 @@ export function parsePeopleDirectory(sourceText: string, source = PEOPLE_SOURCE)
     fail(source, error instanceof Error ? `malformed JSON: ${error.message}` : "malformed JSON.");
   }
   if (!isRecord(value)) fail(source, "root must be an object.");
-  assertExactKeys(value, DIRECTORY_KEYS, source);
+  assertExactKeys(value, "pastFacultySponsors" in value ? HISTORICAL_KEYS : DIRECTORY_KEYS, source);
   if (!isRecord(value.officeBearers)) fail(`${source}.officeBearers`, "must be an object.");
   assertExactKeys(value.officeBearers, OFFICE_KEYS, `${source}.officeBearers`);
 
@@ -100,6 +101,9 @@ export function parsePeopleDirectory(sourceText: string, source = PEOPLE_SOURCE)
 
   return {
     facultySponsors: parseFacultySponsors(value.facultySponsors, source),
+    ...("pastFacultySponsors" in value
+      ? { pastFacultySponsors: parseFacultySponsors(value.pastFacultySponsors, source) }
+      : {}),
     officeBearers: {
       term: typeof term === "string" ? term.trim() : null,
       members: parseMembers(value.officeBearers.members, `${source}.officeBearers`),

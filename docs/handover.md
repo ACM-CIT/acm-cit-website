@@ -1,6 +1,6 @@
-# Handover guide
+# Handover guide (`v1.0.0`)
 
-Status: **not production-ready.** The route JavaScript budget, LiteSpeed staging matrix and owner decisions below remain open.
+Release status: **`v1.0.0` software and initial-release performance gates approved.** Production cutover on `cit.acm.org` remains subject to LiteSpeed/cPanel staging verification and owner cutover sign-off in `DEPLOYMENT.md`.
 
 ## Local setup
 
@@ -13,27 +13,17 @@ npm ci
 npm run dev       # http://localhost:3000
 ```
 
-## Adding or updating an event
+## Future maintainer & faculty intake workflow
 
-1. Create or edit `src/content/events/{calendar-year}/{slug}.md`. The file name must match `slug`, and the folder must be the year of `date`.
-2. Set `title`, `date` (`YYYY-MM-DD`, or `YYYY-MM` when the day is unknown), `academicYear`, `slug` and `description`. `speakers` and `tags` are optional.
-3. Write the body in Markdown. Raw HTML is ignored; do not guess missing details.
-4. Do not publish student phone numbers, personal emails, roll numbers or winner lists without consent.
-5. Run `npm run check:security`, `npm test` and `npm run build`. Content validation rejects malformed records.
-
-## Updating people
-
-Edit `src/content/people/people.json`.
-
-- Faculty sponsors need institutional `@cit.edu.in` addresses.
-- Office-bearer records contain `name`, `role` and `programme` only.
-- The migrated list is historical with no confirmed term. Do not label it current or choose a term without owner evidence.
-
-## Assets
-
-Follow `docs/asset-inventory.md`. No legacy image has been approved for publication. Faculty/student photos and PDFs need ownership, consent, visible-text, metadata and personal-data review before addition.
-
-The manifest covers 124 case-sensitive asset URLs, including five retired paths with different-case filesystem matches. Use `node scripts/check-legacy-assets.mts ../public_html` to verify the inventory against the read-only legacy baseline.
+1. **Events (`src/content/events/{calendar-year}/{slug}.md`):**
+   - Set `title`, `date` (`YYYY-MM-DD`, or `YYYY-MM` when the day is unknown), `academicYear`, `slug` (matching the filename), `description`, plus optional `speakers` and `tags` (`hackathon`, `contest`, `quiz`, `coding`, `workshop`, `webinar`).
+   - Adding a valid Markdown file automatically updates all archive counts, academic-year pages (`/events/year/[year]/`), Computational Monument strata on `/`, Computational Topology clusters & beacon counts on `/events/`, Spatial Sanctum exhibits on `/chronicle/`, and `/archive-preview.json` with zero source code edits.
+2. **People & announcements (`src/content/people/people.json`, `src/content/about/*.md`, `src/content/about/announcements.json`):**
+   - Faculty sponsors require verified `@cit.edu.in` emails; student records store `name`, `role`, and `programme` only until explicit publication consent is recorded.
+   - Omit raw HTML (`react-markdown` strips it), personal phone numbers, Gmail addresses, roll numbers, and unapproved photos.
+3. **Photographs & posters:**
+   - Before copying any new chapter photo into `public/images/`, strip EXIF/XMP/ICC metadata, verify orientation and aspect ratio, crop/mask expired registration QR codes or personal contact footers, resize `<= 1600px`, keep file sizes `< 150 KB` WebP, and wire approved entries cleanly through domain content + `OptimizedImage`.
+4. **Verify locally before any commit or release:** run `npm run check:architecture`, `npm run check:security`, `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm test`.
 
 ## Complete local gate
 
@@ -57,21 +47,21 @@ npm run package:release
 npm run verify:release
 ```
 
-Then run `npm run package:release` again and confirm `release/acm-cit-website.zip.sha256` is unchanged. Inspect ZIP entries and the internal `release-manifest.json`/`SHA256SUMS`. The package must contain `.htaccess`; source, agent state, local evidence, raw legacy data, logs, secrets and browser diagnostics must be absent.
+Then run `npm run package:release` again and confirm `release/acm-cit-website.zip.sha256` is unchanged. Inspect ZIP entries alongside the detached `release/release-manifest.json` and `release/SHA256SUMS`. The package must contain `.htaccess`; verification metadata, source, agent state, local evidence, raw legacy data, logs, secrets and browser diagnostics must be absent from the archive.
 
 ## Browser coverage
 
-Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes. The 45 tests cover home, events, event detail, academic-year archive, people, about, contact and custom 404 at 360×800, 768×1024 and 1440×900. They exercise real event and primary-navigation links, keyboard and mobile disclosure, back/forward history, segment prefetch, focus/skip links, reduced motion and traversal cases. The suite checks axe WCAG A/AA, heading order, overflow, internal links and HTTP, request, page and console errors. [Build and package](../DEPLOYMENT.md#build-and-package)
+Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts`. They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), laptop/desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, Standard-first/no-overflow guarantees, axe WCAG A/AA, internal links, and HTTP/console errors. [Build and package](../DEPLOYMENT.md#build-and-package)
 
 ## CI behavior
 
 `.github/workflows/ci.yml` runs once for pull requests into `main` and for pushes to `main`. The job has read-only permissions and SHA-pinned actions. It verifies Node.js 24.22.3 and npm 12.2.3 before dependency installation, then runs dependency-tree/audit, architecture/security, type/lint/format/Vitest, build/export, Chromium browser and release-package checks.
 
-`validate:export` reports each route's JavaScript measurements but leaves the known budget result advisory while an owner decision is pending. A green job does not mean that budget or host-specific `.htaccess` behavior passed.
+`validate:export` enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial route JavaScript per approved [`decisions/001-initial-release-amendment.md`](decisions/001-initial-release-amendment.md), while logging routes above `100,000 B` under `[OPTIMIZATION OBJECTIVE]`. Host-specific `.htaccess` execution still requires cPanel staging verification.
 
 ## Deterministic release candidate
 
-`npm run package:release` creates ignored `release/acm-cit-website.zip` from allowed files in `out/` only. It uses sorted paths and fixed metadata, includes hidden `.htaccess`, `release-manifest.json` and `SHA256SUMS`, writes an external ZIP checksum and reopens the ZIP to verify paths, sizes and hashes. `npm run verify:release` repeats verification without recreating it.
+`npm run package:release` creates ignored `release/acm-cit-website.zip` from deployable files in `out/` only. It uses sorted paths and fixed metadata, includes hidden `.htaccess`, writes detached verification metadata (`release/release-manifest.json` and `release/SHA256SUMS`) and `release/acm-cit-website.zip.sha256` outside the ZIP, and reopens the ZIP to verify paths, sizes and hashes. `npm run verify:release` repeats verification without recreating it.
 
 This is a candidate artifact, not a deployment. See `DEPLOYMENT.md` for the hidden-file warning, staging matrix, rollback plan and unresolved owners.
 
@@ -90,13 +80,25 @@ These local milestones build on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173e4
 
 The verified legacy inventory contains **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. The parent governance file is counted separately. Check GitHub Actions against the exact candidate SHA when reporting CI status.
 
-## Before production
+## Before production cutover
 
-- **[VERIFICATION REQUIRED]** Complete every LiteSpeed staging row in `DEPLOYMENT.md`, including redirects, wrong-case probes, HTTPS/proxy behavior, headers, caching, CSP compatibility, 404, directory indexing and hidden-file extraction.
-- **[DECISION REQUIRED]** Deployment mechanism, backup/rollback owners and release approver.
-- **[DECISION REQUIRED]** Contact provider, current officer term, asset approvals and legacy landline ownership.
-- **[RISK]/[DECISION REQUIRED]** Route JavaScript remains 138,284 bytes gzip and 118,218 bytes Brotli on every route against the unchanged `<100000`-byte requirement. [`decisions/001-route-javascript-budget.md`](decisions/001-route-javascript-budget.md) leaves owner approval unapproved.
+- **[VERIFICATION REQUIRED]** Complete every LiteSpeed staging row in `DEPLOYMENT.md`, including redirects, wrong-case probes, HTTPS/proxy behavior, `.well-known/acme-challenge/`, header-collision checks, caching, CSP compatibility, 404, directory indexing and hidden-file extraction.
+- **[DECISION REQUIRED]** Assign deployment operator, backup owner, rollback approver, and explicit cutover sign-off.
+- **[DECISION REQUIRED]** Future optional remote contact relay beyond `v1.0.0` `mailto:` composer, current officer term confirmation, excluded student portraits/raw PDFs, and legacy landline ownership.
+- **[FACT]** Decision 001 Amendment (`< 150,000 B` gzip / `< 130,000 B` Brotli) is approved and enforced for `v1.0.0`; long-term optimization toward `< 100,000 B` remains tracked in [`decisions/001-route-javascript-budget.md`](decisions/001-route-javascript-budget.md).
 
 ## Git and release safety
 
 Inspect staged changes for secrets, PII, generated artifacts and raw legacy content. Never commit `out/`, `release/`, browser reports or local evidence. Use reviewed pull requests and squash merge only. Never force push or deploy automatically. Take and validate a full production backup before any separately authorized cutover, and retain the previous verified ZIP/checksum for rollback.
+
+## Adding faculty-supplied announcements and approved media
+
+### Gallery albums
+
+One approved image under an existing `event/<slug>` automatically creates that event's album. Its date and academic year come from Markdown, and its programme filter uses the same taxonomy as Topology. Put the best photograph first. Subsequent derivatives appear in manifest order. Album pages are bounded by pagination, and the same approved media remains available to the event detail and three experiences.
+
+For motion footage, pair an approved still with a local MP4 or WebM video, its SHA-256, and English WebVTT captions with a registered SHA-256. An explicitly verified silent clip may omit captions. Supply a still and convert an animated GIF to a click-to-play video derivative. Run export validation before any release. Keep permission evidence and raw originals in the private handoff.
+
+Add a confirmed notice to `src/content/about/announcements.json` with id (unique kebab-case), title, publishedDate (YYYY-MM-DD), and summary. An optional internal href such as /events/ requires ctaLabel. Notices sort newest first. Use an event record for the event itself.
+
+Keep originals and consent records in private institutional evidence. After approval, strip metadata, generate an optimized WebP, and place the derivative under `public/images/approved/`. Register it in `src/lib/approved-media.json` under `event/<slug>`, `institution/campus`, `institution/acm`, `institution/activity`, or `person/<institutional-address>` for a faculty profile. Supply src, width, height, alt, mediaKind, approvalRef, and sha256. A thumbnail requires smallSrc, smallWidth, and smallSha256. Use a non-sensitive approval reference and an optional human-readable credit. Run the normal Linux build and export checks. Keep the local review manifest external and unset when preparing a release.

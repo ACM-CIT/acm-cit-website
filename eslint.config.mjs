@@ -26,7 +26,7 @@ const boundary = (files, forbidden) => ({
   },
 });
 
-const FEATURES = ["events", "people", "about", "contact"];
+const FEATURES = ["events", "people", "about", "contact", "home"];
 const otherFeatures = (self) =>
   FEATURES.filter((name) => name !== self).map((name) => `@/features/${name}/**`);
 const otherContent = (self) =>
@@ -48,7 +48,7 @@ export default defineConfig([
         "@/app/**",
         "@/components/shell/**",
         ...otherFeatures(name),
-        ...(name === "contact" ? ["@/content/**"] : otherContent(name)),
+        ...(name === "contact" || name === "home" ? ["@/content/**"] : otherContent(name)),
       ],
     ),
   ),

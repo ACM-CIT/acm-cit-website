@@ -1,6 +1,6 @@
 # Legacy asset URL inventory
 
-`docs/migration-manifest.json` is the source of truth for every distinct local image or PDF URL referenced by the 42 observed HTML/PHP entry files. No legacy asset bytes have been copied into this repository.
+`docs/migration-manifest.json` is the source of truth for every distinct local image or PDF URL referenced by the 42 observed HTML/PHP entry files. No legacy asset bytes have been copied into this repository. For the categorized visual contact-sheet audit and prioritized publication approval batches (distinguishing previously published institutional assets from unreferenced, duplicate, EXIF-bearing, or PII-restricted files), see [`docs/media-review-batch.md`](media-review-batch.md). For full page/capability reconciliation, see [`docs/legacy-parity-matrix.md`](legacy-parity-matrix.md).
 
 ## Coverage and disposition
 
@@ -31,3 +31,10 @@ To reconcile the manifest against the read-only legacy baseline from the reposit
 ## Implementation rule for future approvals
 
 Add only approved originals with source and approval evidence, process them at build time, and publish optimized derivatives under `public/images/`. Keep explicit dimensions, responsive sources and the above-the-fold image budget. Do not add a runtime image service or republish external faculty imagery without authorization.
+
+## Institutional brand marks and approved media (`v1.0.0`)
+
+- `[FACT]` The owner authorized retention of the official Coimbatore Institute of Technology crest and ACM emblem in their authentic original colors for `v1.0.0`:
+  - `public/images/brand/cit-logo.png` — Coimbatore Institute of Technology seal (`223x226` RGBA PNG, `51,890` bytes, unmodified original colors and transparency).
+  - `public/images/brand/acm-logo.png` — Association for Computing Machinery emblem (`148x148` RGBA PNG, `26,113` bytes, unmodified original colors and transparency).
+- `[FACT]` In addition to the 124 legacy uncopied raw URLs classified above (`preserve: 0` in the raw legacy manifest), 143 EXIF-stripped verified institutional and historical event WebP derivatives are registered with approval references and SHA-256 hashes in `src/lib/approved-media.json` under `public/images/approved/`. Unverified student portraits and raw legacy PDFs remain withheld.

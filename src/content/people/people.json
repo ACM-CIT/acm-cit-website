@@ -1,6 +1,55 @@
 {
   "facultySponsors": [
     {
+      "name": "Ms. S. Nithya",
+      "designation": "Assistant Professor",
+      "role": "Faculty Sponsor",
+      "email": "nithya@cit.edu.in"
+    },
+    {
+      "name": "Dr. Vivek M.",
+      "designation": "Assistant Professor (Selection Grade)",
+      "role": "Faculty Sponsor",
+      "email": "vivekm@cit.edu.in"
+    }
+  ],
+  "officeBearers": {
+    "term": null,
+    "members": [
+      {
+        "name": "Harish R",
+        "programme": "B.Tech IT",
+        "role": "Chairman"
+      },
+      {
+        "name": "Adhithya Laxman R G",
+        "programme": "BE CSE",
+        "role": "Vice Chairman"
+      },
+      {
+        "name": "Radhesh Rathnam J",
+        "programme": "BE CSE",
+        "role": "Secretary"
+      },
+      {
+        "name": "Faizan F",
+        "programme": "BE CSE",
+        "role": "Treasurer"
+      },
+      {
+        "name": "Fateen A",
+        "programme": "B.Tech IT",
+        "role": "Joint Secretary"
+      },
+      {
+        "name": "Jefrina A P",
+        "programme": "BE CSE",
+        "role": "Joint Secretary"
+      }
+    ]
+  },
+  "pastFacultySponsors": [
+    {
       "name": "Dr. S. Sangeetha Mariammal",
       "designation": "Assistant Professor",
       "role": "Faculty Sponsor",
@@ -11,23 +60,6 @@
       "designation": "Assistant Professor",
       "role": "Faculty Sponsor",
       "email": "geetha.n@cit.edu.in"
-    },
-    {
-      "name": "Ms. S. Nithya",
-      "designation": "Assistant Professor",
-      "role": "Faculty Sponsor",
-      "email": "nithya@cit.edu.in"
     }
-  ],
-  "officeBearers": {
-    "term": null,
-    "members": [
-      { "name": "Harish R", "programme": "B.Tech IT", "role": "Chairman" },
-      { "name": "Adhithya Laxman R G", "programme": "BE CSE", "role": "Vice Chairman" },
-      { "name": "Radhesh Rathnam J", "programme": "BE CSE", "role": "Secretary" },
-      { "name": "Faizan F", "programme": "BE CSE", "role": "Treasurer" },
-      { "name": "Fateen A", "programme": "B.Tech IT", "role": "Joint Secretary" },
-      { "name": "Jefrina A P", "programme": "BE CSE", "role": "Joint Secretary" }
-    ]
-  }
+  ]
 }

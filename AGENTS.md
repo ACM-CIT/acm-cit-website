@@ -10,18 +10,20 @@ This is a **migration and modernization project**, not only a visual redesign. T
 
 ## 2. Current state
 
-| Area                                | State                                                                                                                      |
-| :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| Architecture                        | FROZEN (see `ARCHITECTURE.md`)                                                                                             |
-| Implemented routes                  | Home, event listing, event detail, academic-year archive, people, about, contact and custom 404                            |
-| Feature modules                     | Events, people, about and contact                                                                                          |
-| Historical coverage                 | 25 reconciled event records, seven academic-year archives and a migration manifest for events, entry points and asset URLs |
-| CI and browser validation           | Ubuntu CI runs quality checks and Chromium tests of the strict static export and browser navigation                        |
-| Release packaging                   | Deterministic ZIP generation and verification over an unchanged Linux export                                               |
-| PII scrubbing                       | Active migration gate (section 11)                                                                                         |
-| Contact provider                    | PENDING selection                                                                                                          |
-| `.htaccess` / host rewrite behavior | Requires staging verification                                                                                              |
-| Production deployment               | NOT authorized                                                                                                             |
+| Area                                | State                                                                                                                                                                  |
+| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture                        | FROZEN (see `ARCHITECTURE.md`)                                                                                                                                         |
+| Implemented routes                  | Home, events, event detail, academic-year archive, chronicle exhibition, gallery & album routes, people, about, contact, custom 404, and static `archive-preview.json` |
+| Feature modules                     | `home`, `events`, `people`, `about`, and `contact`                                                                                                                     |
+| Historical coverage                 | 25 reconciled event records, seven academic-year archives and a migration manifest for events, entry points and asset URLs                                             |
+| Initial release budgets (`v1.0.0`)  | Approved `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial JS enforced in CI; `< 100,000 B` retained as optimization objective               |
+| Media & brand assets                | Authentic CIT crest and ACM emblem plus 143 approved WebP derivatives in `public/images/approved/`; unverified student portraits and raw PDFs withheld                 |
+| CI and browser validation           | Ubuntu CI runs quality checks and Chromium tests of the strict static export and browser navigation                                                                    |
+| Release packaging                   | Deterministic ZIP generation and verification over an unchanged Linux export                                                                                           |
+| PII scrubbing                       | Active migration gate (section 11)                                                                                                                                     |
+| Contact workflow                    | Truthful `mailto:` draft composer active for `v1.0.0`; static-safe remote form relay remains `[DECISION REQUIRED]` if desired later                                    |
+| `.htaccess` / host rewrite behavior | Requires staging verification (includes `.well-known/acme-challenge/` AutoSSL exemption)                                                                               |
+| Production cutover                  | Requires staging verification and explicit owner cutover approval (see `DEPLOYMENT.md`)                                                                                |
 
 ## 3. Legacy protection rule
 
@@ -69,7 +71,8 @@ All application code lives under `src/`. Directories are created **only** when t
 src/
   app/                 routing, layouts, page composition. Zero domain logic.
   features/
-    events/            event domain, event content access, event components
+    home/              landing composition, Monument hero stage
+    events/            event domain, archive/chronicle/gallery components, Topology & Sanctum stages
     people/            people domain, people content access, people components
     about/             about content access and presentation
     contact/           contact UI, validation, submission adapter
@@ -92,6 +95,7 @@ Enforced by `no-restricted-imports` rules in `eslint.config.mjs`.
 **Allowed:**
 
 - `app` → `features/*`, `components/shell`, `components/ui`, `lib`, `types`
+- `features/home` → `components/ui`, `lib`, `types`
 - `features/events` → `content/events`, `components/ui`, `lib`, `types`
 - `features/people` → `content/people`, `components/ui`, `lib`, `types`
 - `features/about` → `content/about`, `components/ui`, `lib`, `types`
@@ -128,11 +132,11 @@ Never commit passwords, API keys, database or cPanel credentials, session tokens
 
 ## 14. Contact boundary
 
-The legacy `contactform.php` is broken in production. Do not recreate a PHP mailer because it existed historically. The provider is `[PENDING]`. Submission must be isolated behind a narrow adapter in `features/contact/` so the provider can be swapped. No database for contact submissions.
+The legacy `contactform.php` is broken in production. Do not recreate a PHP mailer because it existed historically. For `v1.0.0`, `/contact/` uses a verified local `mailto:` draft composer isolated behind the narrow adapter in `features/contact/`; adding a static-compatible remote relay later remains `[DECISION REQUIRED]` so the provider can be swapped without touching domain logic or adding a database.
 
 ## 15. URL and routing rules
 
-Public routes: `/`, `/events`, `/events/[slug]`, `/events/year/[year]`, `/people`, `/about`, `/contact`. Archive filtering is path-based; no query parameters. `trailingSlash: true` emits `route/index.html`. Legacy URLs must be redirected from an explicit migration manifest at the web-server level (`.htaccess`); do not invent redirects.
+Public routes: `/`, `/events/`, `/events/[slug]/`, `/events/year/[year]/`, `/chronicle/`, `/gallery/`, `/gallery/[...section]/`, `/people/`, `/about/`, `/contact/`. Archive filtering is path-based; no query parameters. `trailingSlash: true` emits `route/index.html`. Legacy URLs must be redirected from an explicit migration manifest at the web-server level (`.htaccess`); do not invent redirects.
 
 ## 16. Static export rules
 
@@ -140,7 +144,7 @@ The app must stay compatible with `output: "export"`. Use build-time generation 
 
 ## 17. Performance budgets
 
-LCP < 2.0 s (p75), CLS < 0.05, INP < 100 ms, FCP < 1.2 s, initial HTML < 40 KB, route JS < 100 KB compressed, above-the-fold images < 150 KB, Lighthouse ≥ 95.
+LCP < 2.0 s (p75), CLS < 0.05, INP < 100 ms, FCP < 1.2 s, initial HTML < 40,000 B, enforced `v1.0.0` initial route JS < 150,000 B gzip / < 130,000 B Brotli (with < 100,000 B retained as a long-term optimization objective in `docs/decisions/001-route-javascript-budget.md`), above-the-fold images < 150 KB, Lighthouse >= 95.
 
 ## 18. Legacy dependency rule
 

@@ -11,20 +11,24 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-line bg-surface-muted">
+    <header className="border-line bg-black border-b">
       <Container>
-        <div className="py-12 sm:py-16">
+        <div className="py-12 sm:py-16 lg:py-20">
           {eyebrow ? (
-            <p className="text-sm font-semibold tracking-wide text-acm-blue-strong uppercase">
+            <p className="font-display text-amber-signal text-sm font-medium tracking-tight tabular-nums">
               {eyebrow}
             </p>
           ) : null}
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
+          <h1 className="font-display text-ink mt-2 text-3xl font-medium tracking-tight sm:text-5xl">
+            {title}
+          </h1>
           {children ? (
-            <div className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</div>
+            <div className="text-ink-muted mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
+              {children}
+            </div>
           ) : null}
         </div>
       </Container>
-    </div>
+    </header>
   );
 }

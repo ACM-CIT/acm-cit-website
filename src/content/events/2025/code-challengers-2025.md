@@ -11,4 +11,4 @@ tags:
 
 Code Challengers was held offline on 18 September 2025 from 4:00 PM to 5:30 PM, exclusively for second-year students, with participation limited to 40 students.
 
-Prizes were Rs. 1,000, Rs. 850 and Rs. 800 for the first three places.
+Prizes were ₹1,000, ₹850 and ₹800 for the first three places.

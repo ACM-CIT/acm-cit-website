@@ -2,30 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-05
 
 ### Added
 
-- Initial repository foundation per Repository Structure Proposal v2.2.
-- Next.js 16 App Router with static export, React 19, TypeScript 6 strict mode, Tailwind CSS 4.
-- ESLint 9.39.5 with Next.js rules and module-boundary restrictions, Prettier 3, Vitest 5.
-- TypeScript-AST architecture enforcement and tracked/staged sensitive-data checks.
-- GitHub Actions CI workflow with SHA-pinned actions, read-only permissions and serial dependency, architecture, security, quality, browser, export and package gates; one run per pull-request update and no deploy job.
-- Feature-branch development workflow in CONTRIBUTING.
-- Site shell: header with no-JavaScript mobile menu, footer, skip link, focus styles, reduced-motion support, custom 404.
-- Static routes: `/`, `/events`, `/events/[slug]`, `/events/year/[year]`, `/people`, `/about`, `/contact`.
-- 25 historical event records, faculty sponsors, office bearers and about content migrated from the legacy site, with student personal data removed. Coverage in `docs/event-coverage.md`.
-- Vitest tests for event record validation, ordering, slug uniqueness, archive years and content privacy checks.
-- Static export validation for required routes, local links/assets and the 40 KB HTML budget; route JavaScript compression is measured and reported.
-- Dependencies: `yaml` (frontmatter) and `react-markdown` (build-time Markdown rendering).
-- Academic-year archives (`/events/year/2019-2020/` and so on) driven by an explicit `academicYear` field; month-precision dates supported.
-- `public/.htaccess` candidate with 37 explicit legacy redirects plus staging-marked HTTPS, security-header, cache, directory-index and custom-404 intent.
-- Executable deployment configuration tests for exact manifest mappings, literal/case-sensitive sources, canonical destinations, chain/loop rejection and required hardening directives.
-- Deterministic static release packaging with exact `fflate` 0.8.3, hidden `.htaccess`, internal `release-manifest.json`/`SHA256SUMS`, an external ZIP checksum and byte-reproducibility/package-boundary tests.
-- Localhost-only Playwright/axe coverage for eight route classes at mobile, tablet and desktop widths, including keyboard, reduced-motion, links, assets, console, accessibility and custom-404 checks.
-- Reproducible route JavaScript measurements with the unresolved `<100000`-byte requirement retained as an explicit production blocker.
-- Canonical machine-readable migration evidence for events, entry points and every observed local image/PDF URL.
+- Standard-first landing, archive, and heritage showcase routes (`/`, `/events/`, `/events/[slug]/`, `/events/year/[year]/`, `/chronicle/`, `/gallery/`, `/gallery/[...section]/`, `/people/`, `/about/`, `/contact/`, `/404.html`, `/archive-preview.json`, `/sitemap.xml`).
+- Deliberately activated WebGL stages (Computational Monument, Computational Topology, Spatial Sanctum), Anime.js Monument offsets, and Motion lightbox viewer with zero initial WebGL contexts or speculative route prefetches.
+- Chapter GitHub links, announcements schema (`src/content/about/announcements.json`), verified campus coordinate map links, and local `mailto:` contact inquiry composer isolated behind `ContactSubmissionAdapter`.
+- Deterministic Linux static export packaging (`npm run package:release`, `npm run verify:release`) producing reproducible `acm-cit-website.zip` with detached `release-manifest.json`, `SHA256SUMS`, and `acm-cit-website.zip.sha256`.
+- Enforced release ceilings (`< 40,000 B` HTML, `< 150,000 B` gzip and `< 130,000 B` Brotli initial route JavaScript) in `scripts/static-export-validation.mjs` per approved Decision 001 Amendment, while preserving `< 100,000 B` as a tracked optimization objective.
+- `.well-known/acme-challenge/` AutoSSL HTTP-01 exemption alongside 37 explicit legacy 301 redirects and security/cache header candidates in `public/.htaccess`.
+- Cleared institutional brand marks (`public/images/brand/`) and 143 EXIF-stripped verified WebP media derivatives (`public/images/approved/`) tracked via `src/lib/approved-media.json`.
+
+### Changed
+
+- Reconciled faculty roster (`2` current faculty sponsors and `2` historical former faculty sponsors), 25 historical event records (`2019–2026`), responsive grids, 3D camera framing, and permanent project documentation for canonical `v1.0.0` handover.
+- Initial repository foundation per Repository Structure Proposal v2.2 with Next.js 16 App Router static export, React 19, TypeScript 6 strict mode, Tailwind CSS v4, ESLint 9 architecture rules, security scanning, Vitest, Playwright/axe verification, and SHA-pinned GitHub Actions CI.
 
 ### Removed
 
-- Unverified legacy landline from the contact page.
+- Unverified legacy landline, broken PHP `contactform.php` stub, unapproved student portrait/PDF exposure, and legacy prototype/unused dependencies (`@react-three/drei`).

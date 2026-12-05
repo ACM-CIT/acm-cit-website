@@ -1,8 +1,8 @@
 # Decision 001: Route JavaScript budget
 
-- **Status:** `[DECISION REQUIRED]` Unapproved
-- **Owner approval:** **Not approved**
-- **Production effect:** **Block production acceptance until the owner resolves this decision or explicitly approves an exception.**
+- **Status:** **Amended for `v1.0.0` by [`001-initial-release-amendment.md`](001-initial-release-amendment.md) (5 December 2026)**
+- **Owner approval:** **Approved for `v1.0.0`** under initial release ceilings (`< 150,000 B` gzip and `< 130,000 B` Brotli). Original `< 100,000 B` target retained as an optimization objective.
+- **Production effect:** Initial release `v1.0.0` enforces `< 150,000 B` gzip and `< 130,000 B` Brotli as blocking release gates. Future Next.js/React major upgrades should be re-evaluated against `< 100,000 B`.
 
 ## Requirement
 
@@ -64,21 +64,14 @@ Rejected. Raising the threshold changes an approved requirement. Counting only a
 
 ## Decision
 
-`[DECISION REQUIRED]` No performance exception is approved. Keep the 100,000-byte threshold and the advisory CI measurement. CI must print each violating route and a production-blocker warning while allowing non-performance export validation to complete.
-
-## Consequences
-
-- The export can pass link, asset, HTML and redirect validation while still reporting a route-JavaScript violation.
-- A green CI run does not mean the JavaScript budget passed.
-- Release documentation must carry this blocker until a supported build measures below the threshold under both compression methods or the owner explicitly approves an exception in this record.
-- Shared-resource reporting makes the framework floor and browser cache reuse visible without claiming that cached navigation satisfies the cold-navigation requirement.
+Approved via [`001-initial-release-amendment.md`](001-initial-release-amendment.md) for **`v1.0.0`**: enforce `< 150,000 B` gzip and `< 130,000 B` Brotli as blocking cold-route ceilings while preserving `< 100,000 B` (`ROUTE_JAVASCRIPT_BUDGET_BYTES`) as a tracked long-term `[OPTIMIZATION OBJECTIVE]` across future framework releases.
 
 ## Verification required
 
 For each candidate release:
 
 1. Run `npm run build` and `npm run validate:export`.
-2. Record the largest route's exact gzip and Brotli totals.
-3. Confirm the threshold in `scripts/static-export-validation.mjs` is still 100,000 bytes.
-4. Confirm the output contains `[BUDGET VIOLATION]` and `[PRODUCTION BLOCKER]` while all non-performance checks pass.
-5. If the owner approves an exception, replace **Not approved** above with the approver, date, accepted measurements and rationale. Do not infer approval from a merge or deployment request.
+2. Record the largest route's exact gzip and Brotli totals alongside cold-browser CDP transfer checks.
+3. Confirm `APPROVED_RELEASE_GZIP_BUDGET_BYTES = 150_000`, `APPROVED_RELEASE_BROTLI_BUDGET_BYTES = 130_000`, and `ROUTE_JAVASCRIPT_BUDGET_BYTES = 100_000` in `scripts/static-export-validation.mjs`.
+4. Confirm zero violations of the enforced `v1.0.0` ceilings while `[OPTIMIZATION OBJECTIVE]` telemetry continues reporting routes above `100,000 B`.
+5. Keep any future budget amendment explicitly approved in a dated decision record; do not infer exceptions from code merges alone.

@@ -29,12 +29,15 @@ const ALLOWED_EXTENSIONS = new Set([
   ".jpg",
   ".js",
   ".json",
+  ".mp4",
   ".otf",
   ".pdf",
   ".png",
   ".svg",
   ".ttf",
   ".txt",
+  ".vtt",
+  ".webm",
   ".webmanifest",
   ".webp",
   ".woff",
@@ -56,6 +59,7 @@ const FORBIDDEN_SEGMENTS = new Set([
   "node_modules",
   "playwright-report",
   "public_html",
+  "review-media",
   "raw-legacy",
   "release",
   "scripts",
@@ -72,9 +76,9 @@ function sha256(data) {
   return createHash("sha256").update(data).digest("hex");
 }
 
-function assertSafePackagePath(relativePath, allowPackageMetadata = false) {
-  if (allowPackageMetadata && [MANIFEST_NAME, INTERNAL_CHECKSUM_NAME].includes(relativePath))
-    return;
+function assertSafePackagePath(relativePath) {
+  if ([MANIFEST_NAME, INTERNAL_CHECKSUM_NAME, CHECKSUM_NAME].includes(relativePath))
+    throw new Error(`Forbidden verification metadata in the webroot: ${relativePath}.`);
   if (
     relativePath.length === 0 ||
     relativePath.startsWith("/") ||
@@ -204,15 +208,6 @@ function zipEntries(entries) {
   return zipSync(zippable, { level: 9, mtime: FIXED_MTIME, os: 3, attrs: 0o644 << 16 });
 }
 
-function parseChecksums(source) {
-  const records = source.trimEnd().split("\n");
-  return records.map((record) => {
-    const match = /^([a-f0-9]{64})  (.+)$/.exec(record);
-    if (!match) throw new Error(`Malformed internal checksum record: ${record}.`);
-    return { sha256: match[1], path: match[2] };
-  });
-}
-
 export function verifyReleasePackage({
   outDirectory = DEFAULT_OUT_DIRECTORY,
   releaseDirectory = DEFAULT_RELEASE_DIRECTORY,
@@ -229,55 +224,28 @@ export function verifyReleasePackage({
   const expectedFiles = collectExportFiles(outDirectory);
   const archive = unzipSync(new Uint8Array(packageBytes));
   const archivePaths = Object.keys(archive).sort(ordinalCompare);
-  for (const archivePath of archivePaths) assertSafePackagePath(archivePath, true);
+  for (const archivePath of archivePaths) assertSafePackagePath(archivePath);
 
-  const manifestData = archive[MANIFEST_NAME];
-  const checksumData = archive[INTERNAL_CHECKSUM_NAME];
-  if (!manifestData || !checksumData) throw new Error("Release package metadata is incomplete.");
-
-  const manifest = JSON.parse(Buffer.from(manifestData).toString("utf8"));
-  const expectedManifest = JSON.parse(manifestBytes(expectedFiles).toString("utf8"));
-  if (JSON.stringify(manifest) !== JSON.stringify(expectedManifest)) {
-    throw new Error("Release manifest does not exactly match the static export.");
+  const manifestPath = path.join(releaseDirectory, MANIFEST_NAME);
+  const inventoryPath = path.join(releaseDirectory, INTERNAL_CHECKSUM_NAME);
+  const expectedManifest = manifestBytes(expectedFiles);
+  if (!readFileSync(manifestPath).equals(expectedManifest)) {
+    throw new Error("Detached release manifest does not exactly match the static export.");
   }
-
-  const expectedArchivePaths = [
-    ...expectedFiles.map((file) => file.path),
-    MANIFEST_NAME,
-    INTERNAL_CHECKSUM_NAME,
-  ].sort(ordinalCompare);
-  if (JSON.stringify(archivePaths) !== JSON.stringify(expectedArchivePaths)) {
-    throw new Error(
-      "Release ZIP paths do not exactly match the allowed export and package metadata.",
-    );
+  if (!readFileSync(inventoryPath).equals(checksumBytes(expectedFiles))) {
+    throw new Error("Detached SHA256SUMS does not exactly match the static export.");
   }
-
-  for (const expectedFile of expectedFiles) {
-    const packagedData = archive[expectedFile.path];
+  if (JSON.stringify(archivePaths) !== JSON.stringify(expectedFiles.map((file) => file.path))) {
+    throw new Error("Release ZIP paths do not exactly match the deployable export.");
+  }
+  for (const file of expectedFiles) {
+    const packagedData = archive[file.path];
     if (
       !packagedData ||
-      sha256(packagedData) !== expectedFile.sha256 ||
-      packagedData.length !== expectedFile.size
+      packagedData.length !== file.size ||
+      sha256(packagedData) !== file.sha256
     ) {
-      throw new Error(`Packaged file does not match export: ${expectedFile.path}.`);
-    }
-  }
-
-  const manifestEntry = { path: MANIFEST_NAME, data: Buffer.from(manifestData) };
-  const checksumRecords = parseChecksums(Buffer.from(checksumData).toString("utf8"));
-  const expectedChecksummedEntries = [
-    ...expectedFiles.map(({ path: filePath, data }) => ({ path: filePath, data })),
-    manifestEntry,
-  ].sort((left, right) => ordinalCompare(left.path, right.path));
-  if (
-    JSON.stringify(checksumRecords.map((record) => record.path)) !==
-    JSON.stringify(expectedChecksummedEntries.map((entry) => entry.path))
-  ) {
-    throw new Error("Internal SHA256SUMS paths do not exactly match package payload files.");
-  }
-  for (const [index, entry] of expectedChecksummedEntries.entries()) {
-    if (checksumRecords[index].sha256 !== sha256(entry.data)) {
-      throw new Error(`Internal checksum mismatch: ${entry.path}.`);
+      throw new Error(`Packaged file does not match export: ${file.path}.`);
     }
   }
 
@@ -289,22 +257,14 @@ export function createReleasePackage({
   releaseDirectory = DEFAULT_RELEASE_DIRECTORY,
 } = {}) {
   const files = collectExportFiles(outDirectory);
-  const manifest = manifestBytes(files);
-  const checksums = checksumBytes([
-    ...files.map(({ path: filePath, data }) => ({ path: filePath, data })),
-    { path: MANIFEST_NAME, data: manifest },
-  ]);
-  const entries = [
-    ...files.map(({ path: filePath, data }) => ({ path: filePath, data })),
-    { path: MANIFEST_NAME, data: manifest },
-    { path: INTERNAL_CHECKSUM_NAME, data: checksums },
-  ];
-  const packageBytes = zipEntries(entries);
+  const packageBytes = zipEntries(files);
 
   mkdirSync(releaseDirectory, { recursive: true });
   const packagePath = path.join(releaseDirectory, PACKAGE_NAME);
   const checksumPath = path.join(releaseDirectory, CHECKSUM_NAME);
   writeFileSync(packagePath, packageBytes);
+  writeFileSync(path.join(releaseDirectory, MANIFEST_NAME), manifestBytes(files));
+  writeFileSync(path.join(releaseDirectory, INTERNAL_CHECKSUM_NAME), checksumBytes(files));
   writeFileSync(checksumPath, `${sha256(packageBytes)}  ${PACKAGE_NAME}\n`);
 
   return verifyReleasePackage({ outDirectory, releaseDirectory });

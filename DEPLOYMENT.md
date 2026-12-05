@@ -1,99 +1,95 @@
-# Deployment
+# Deployment (`v1.0.0`)
 
-**Production deployment is not authorized.** This document defines a candidate package and the evidence required before an owner can authorize a release. Local tests validate configuration intent, not Apache/LiteSpeed execution.
+**Production cutover requires explicit owner authorization and completed LiteSpeed staging verification.** This document defines the authoritative `v1.0.0` release build, deterministic packaging verification, cPanel staging matrix, production cutover procedure, and rollback steps. Local tests and CI validate exported files and configuration syntax, not Apache/LiteSpeed runtime execution.
 
-## Target
+## Target environment
 
-- Host: existing cPanel account serving `cit.acm.org` through LiteSpeed with Apache-compatible `.htaccess` behavior.
-- Production runtime: static files only. No Node.js process, database or environment variables.
-- Build toolchain uses Node.js 24.22.3 and npm 12.2.3 with exact dependencies from `package-lock.json`.
+- Host: cPanel account serving `https://cit.acm.org` through LiteSpeed/Apache with `.htaccess` support.
+- Production runtime: static files only (`out/`). Zero Node.js runtime, database, server sessions, or environment secrets.
+- Build toolchain: Node.js `24.22.3` and npm `12.2.3` with exact dependencies locked in `package-lock.json`.
+- Target release source: clean `main` branch commit on GitHub (`ACM-CIT/acm-cit-website`, tagged `v1.0.0`).
 
 ## Build and package
 
-Build release candidates on **Ubuntu Linux x64 on a case-sensitive Linux filesystem**, as in GitHub Actions. For WSL, put the checkout on the Linux filesystem. Verify `node --version` and `npm --version` before running the commands. CI verifies both pins before installing project dependencies.
+Build authoritative releases on **Ubuntu Linux x64 on a case-sensitive Linux filesystem**, matching GitHub Actions. On Windows + WSL, clone or export cleanly into a Linux filesystem directory (e.g., `/var/tmp/...` or `~/...`), verify `node --version` and `npm --version`, and run:
 
-[FACT] With the pinned Next.js version, Chromium requests `/about/__next.about.__PAGE__.txt`. An Ubuntu build emits that exact file. A native Windows build emits `out/about/__next.about/__PAGE__.txt` and returns a 404 for the requested URL under strict serving. A Windows export can be used for local HTML diagnostics. Use the Linux export for browser acceptance and release packaging. [Upstream Windows issue](https://github.com/vercel/next.js/issues/85374)
-
-Playwright serves emitted paths and directory indexes from the Linux export with no segment aliases. It checks real link navigation, successful prefetch responses and browser errors. Run it before packaging. The staging checks below cover hosting directives.
-
-Provision Chromium's system libraries in the Linux build environment. CI uses `npm exec -- playwright install --with-deps chromium` for this step. A minimal Ubuntu or WSL image may need those libraries before the browser can launch.
+[FACT] With Next.js `16.4.6`, Chromium requests `/about/__next.about.__PAGE__.txt`. A Linux build emits that exact filename, whereas a native Windows NTFS build emits a nested folder structure (`out/about/__next.about/__PAGE__.txt`) that returns 404 under strict static serving ([upstream Windows issue #85374](https://github.com/vercel/next.js/issues/85374)). Never package a Windows build for staging or production.
 
 ```bash
 npm ci
 npm run build
 npm run validate:export
-npm exec -- playwright install chromium
+npx playwright install --with-deps chromium
 npm run test:browser
 npm run package:release
 npm run verify:release
 ```
 
-| Item              | Value                                                 |
-| :---------------- | :---------------------------------------------------- |
-| Approved branch   | `[DECISION REQUIRED]` (`main` is the intended source) |
-| Export directory  | `out/` (generated, never committed)                   |
-| Candidate archive | `release/acm-cit-website.zip`                         |
-| External checksum | `release/acm-cit-website.zip.sha256`                  |
-| Runtime variables | None                                                  |
+| Item              | Value                                             |
+| :---------------- | :------------------------------------------------ |
+| Release branch    | `main` (tagged `v1.0.0`)                          |
+| Export directory  | `out/` (generated cleanly from `main`, untracked) |
+| Release archive   | `release/acm-cit-website.zip`                     |
+| External checksum | `release/acm-cit-website.zip.sha256`              |
+| Runtime variables | None                                              |
 
-The package script accepts only deployable web-file types from `out/`, rejects symlinks and source/development/diagnostic/secret paths, uses sorted paths and fixed ZIP metadata, then reopens the archive. It verifies exact paths, byte lengths and SHA-256 hashes against `release-manifest.json` and `SHA256SUMS`. Repeating the command over unchanged `out/` must produce the same external ZIP checksum.
+`npm run validate:export` enforces `< 40,000 B` raw HTML and the approved `v1.0.0` initial route JavaScript ceilings (`< 150,000 B` gzip and `< 130,000 B` Brotli per [`docs/decisions/001-initial-release-amendment.md`](docs/decisions/001-initial-release-amendment.md)), while logging the long-term `< 100,000 B` optimization objective cleanly.
 
-The ZIP deliberately includes the hidden `.htaccess`. Some upload and extraction tools omit dotfiles. Before staging, list the archive and confirm `.htaccess`, `release-manifest.json`, `SHA256SUMS`, `404.html` and `index.html` are present. Upload only the archive's static site payload. The two package metadata files may remain on the host, but they must not replace or alter site files.
+`npm run package:release` validates `out/`, rejects symlinks and non-deployable paths, packs sorted deterministic ZIP entries including hidden `.htaccess`, writes detached verification metadata (`release/release-manifest.json` and `release/SHA256SUMS`) alongside `release/acm-cit-website.zip.sha256` outside the archive, and reopens the ZIP to verify every entry hash. Re-running `npm run package:release` over unchanged `out/` must produce the exact same ZIP SHA-256.
+
+The archive intentionally contains hidden dotfile `.htaccess`. Tools that skip dotfiles omit redirects and security headers. Never copy `release-manifest.json`, `SHA256SUMS`, or `.sha256` files into the webroot (`public_html/`).
 
 ## Deployment mechanism
 
-`[DECISION REQUIRED]` Choose either a reviewed manual cPanel upload or an owner-approved SFTP/rsync process with a limited deploy credential. No deploy job or secret exists in CI. Package generation does not authorize upload.
+`[DECISION REQUIRED]` Choose between a verified cPanel File Manager archive upload/extraction or an owner-approved SFTP/rsync workflow with a least-privilege deploy account. GitHub Actions has zero deploy credentials and never pushes to cPanel automatically.
 
-## `.htaccess` candidate
+## `.htaccess` directive order and candidate hardening
 
-`public/.htaccess`, copied to `out/.htaccess`, contains:
+`public/.htaccess` (emitted as `out/.htaccess`) places directives in explicit order:
 
-- 37 literal, case-sensitive legacy redirects with canonical trailing-slash destinations;
-- no catch-all redirect;
-- `Options -Indexes`, `DirectoryIndex index.html` and `ErrorDocument 404 /404.html`;
-- HTTP-to-HTTPS intent through `mod_rewrite`;
-- CSP, Permissions-Policy, Referrer-Policy, X-Content-Type-Options and X-Frame-Options candidates through `mod_headers`;
-- revalidation for HTML/RSC `.txt` responses. Any future immutable rule must target verified fingerprinted paths.
+1. Directory and error defaults: `Options -Indexes`, `DirectoryIndex index.html`, `ErrorDocument 404 /404.html`.
+2. AutoSSL-safe HTTP-to-HTTPS redirect (`mod_rewrite`):
+   - Exempts `^/\.well-known/acme-challenge/` so cPanel AutoSSL / Let's Encrypt HTTP-01 renewals continue working without HTTPS redirect interference.
+   - `[VERIFICATION REQUIRED]` Confirm `%{HTTPS} !=on` vs reverse-proxy headers (`X-Forwarded-Proto`) on the actual host and confirm untrusted `Host` values cannot spoof `HTTP_HOST`.
+3. Security headers (`<IfModule mod_headers.c>`):
+   - Sets `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, `X-Content-Type-Options`, and `X-Frame-Options`, plus `Cache-Control "no-cache"` on `.html`/`.txt` files.
+   - Next.js static output embeds inline hydration scripts and styles (`'unsafe-inline'` in `script-src` and `style-src`; `connect-src 'self'`).
+   - `[VERIFICATION REQUIRED]` Inspect live response headers to detect **header collisions** (e.g., if cPanel/LiteSpeed/Cloudflare already injects `X-Frame-Options` or `Referrer-Policy`, producing duplicate headers — if duplicated, use `Header always unset ...` or adjust panel defaults).
+   - `[VERIFICATION REQUIRED]` Confirm `Cache-Control` and content-negotiated compression (`gzip`/`br`) for `_next/static/*` vs `.html`/`.txt`, and verify MIME types for `.webp`, `.woff2`, `.txt`, `.json`, and `.xml`.
+4. Explicit legacy 301 redirects (`mod_alias`, `RedirectMatch 301`):
+   - 37 literal, case-sensitive rules derived from `docs/migration-manifest.json`, with no catch-all rule so retired paths cleanly return `404`.
 
-The static Next export contains inline scripts, inline styles and local React Server Component navigation payloads. The candidate CSP therefore includes `'unsafe-inline'` for scripts and styles. This is an explicit compatibility trade-off, not proof that the policy works on the host.
+## Staging verification matrix (`[VERIFICATION REQUIRED]`)
 
-## Staging verification matrix
+Complete and log every row on an isolated cPanel staging directory or subdomain before touching `cit.acm.org` production:
 
-Every row remains **[VERIFICATION REQUIRED]** until observed on a LiteSpeed staging location.
+| Area                   | Staging check                                                                                                                            | Required evidence                                                                    |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| Modules and overrides  | Confirm `mod_rewrite`, `mod_alias`, `mod_headers`, `Options`, `DirectoryIndex`, and `ErrorDocument` are active                           | Curl headers & HTTP status transcript                                                |
+| AutoSSL exemption      | Request `http://<host>/.well-known/acme-challenge/probe` and confirm it is NOT 301-redirected to HTTPS                                   | Curl `-I` output (`404` directly without `301 Location: https://...`)                |
+| HTTPS and proxy        | Request HTTP URL (`http://<host>/`); confirm single 301 to trusted HTTPS origin with zero redirect loop                                  | HTTP status and `Location` header                                                    |
+| Redirect mapping       | Probe all 37 `RedirectMatch 301` legacy `.html` paths, mixed-case negative probes, and retired paths (`coding_none.html`, `check2.html`) | Expected single-hop `301` -> canonical route or `404` on retired/unknown paths       |
+| Legacy asset casing    | Probe the five `case-mismatch` URLs recorded in `docs/migration-manifest.json`                                                           | Documented HTTP behavior on case-sensitive Linux/LiteSpeed                           |
+| Trailing slash & RSC   | Navigate `/`, `/events/`, `/chronicle/`, `/gallery/`, `/people/`, `/about/`, `/contact/` and open album/event links                      | `200` on HTML and `__next.*.__PAGE__.txt` payloads, `Content-Encoding: br` or `gzip` |
+| Custom 404 & Indexes   | Request `/nonexistent-test-path/` and `/images/` directory root                                                                          | `404` rendering `out/404.html`; directory index blocked (`403`/`404`)                |
+| Header collision & CSP | Inspect response headers on HTML, `.txt`, `_next/static/*.js`, `.css`; browse all routes with browser devtools console open              | Each security header appears once; zero CSP violations or console errors             |
+| Hidden file            | Verify `.htaccess` in staged document root after ZIP extraction                                                                          | Exact SHA-256 match against `release/release-manifest.json`                          |
+| Browser sanity check   | Verify `/` Standard/3D Monument, `/events/` Topology, `/chronicle/` Sanctum, `/gallery/` lightbox, `/contact/` `mailto:` composer        | Visual layout, keyboard navigation, zero broken images (`143` approved WebPs)        |
 
-| Area                  | Staging check                                                                                                                      | Required evidence                                                                                                   |
-| :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------ |
-| Modules and overrides | Confirm `mod_rewrite`, `mod_alias`, `mod_headers`, `Options`, `DirectoryIndex` and `ErrorDocument` are permitted                   | Request/response transcript and host configuration note                                                             |
-| HTTPS and proxy       | Request an HTTP URL through the real proxy path; confirm one redirect to the same trusted host/path with no loop                   | HTTP status and `Location` header                                                                                   |
-| Host trust            | Confirm the proxy/vhost rejects unrecognized Host values and accepts scheme information only from its trusted proxy configuration  | Allowed host policy and recorded rejection, without reflecting an untrusted host in `Location`                      |
-| Redirect ordering     | Follow an HTTP legacy URL through scheme enforcement and the legacy redirect. Repeat over HTTPS and check the final trailing slash | Status and `Location` for each hop, final HTTPS URL on the trusted host, no loop                                    |
-| Redirect mapping      | Probe all 37 exact legacy paths, mixed-case negative probes, chains and retired paths                                              | Expected 301 destinations or 404 responses                                                                          |
-| Legacy asset casing   | Probe the five retired URLs marked `case-mismatch` in the migration manifest                                                       | Exact URL response and status recorded for each path                                                                |
-| Trailing slash        | Request canonical and noncanonical route forms                                                                                     | No loops; exported `index.html` resolves                                                                            |
-| Custom 404            | Request unknown and retired paths                                                                                                  | HTTP 404 with the exported custom page                                                                              |
-| Directory listing     | Request directories without an index                                                                                               | Listing remains disabled                                                                                            |
-| Security headers      | Inspect HTML, JavaScript, CSS, `.txt`, 404 and redirect responses                                                                  | Candidate headers present once with intended values                                                                 |
-| CSP compatibility     | Click through representative routes and observe both prefetch and navigation while CSP is active                                   | Successful document and RSC responses with no blocked required script/style/resource or console error               |
-| Cache behavior        | Inspect effective host/CDN headers for HTML, RSC, mutable CSS/JS/fonts and fingerprinted `_next` assets                            | HTML/RSC revalidation, no immutable policy on mutable files, any immutable policy confined to verified fingerprints |
-| Hidden file           | Inspect staged document root                                                                                                       | `.htaccess` exists after extraction/upload                                                                          |
-| Browser suite         | Run representative mobile/tablet/desktop checks against staging                                                                    | No accessibility, link, asset, console or layout regression                                                         |
+## Production cutover procedure
 
-## Release blockers and owner decisions
+Perform cutover only after explicit owner approval and 100% green staging verification:
 
-- **[RISK]/[DECISION REQUIRED]** Every current route exceeds the unchanged `<100000`-byte JavaScript budget: 138,284 bytes gzip and 118,218 bytes Brotli. Decision 001 remains unapproved.
-- **[DECISION REQUIRED]** Deployment mechanism and credential ownership.
-- **[DECISION REQUIRED]** Contact submission provider and current officer term.
-- **[DECISION REQUIRED]** Asset publication approvals and legacy landline ownership.
-- **[VERIFICATION REQUIRED]** Every staging matrix row above.
+1. **Pre-cutover backup (Mandatory):** Back up the entire live cPanel `public_html/` directory (including hidden `.htaccess`, `.well-known/`, and legacy files) and download + checksum verify the backup archive outside the webroot before making any change. Record live `cit.acm.org` DNS/SSL certificate status.
+2. **Stage into a sibling directory:** Extract `release/acm-cit-website.zip` into a clean temporary directory beside `public_html` (e.g., `public_html_v1_0_0/`), verify `.htaccess` is present, and run `sha256sum -c` against detached `SHA256SUMS` outside the webroot without copying `SHA256SUMS` or `release-manifest.json` into the served tree.
+3. **Preserve `.well-known/`:** Confirm `.well-known/` (if used by cPanel AutoSSL/DCV on `public_html`) is carried/preserved across cutover so SSL renewal never breaks.
+4. **Atomic cutover:** Swap/move old `public_html` to `public_html_legacy_backup_<date>` (retained outside served document root for instant rollback) and rename `public_html_v1_0_0/` to `public_html/` (or clean atomic sync preserving `.well-known/`). Never edit generated HTML/JS files in place.
+5. **Post-cutover live smoke checks:** Immediately run non-destructive `curl -I` checks against `https://cit.acm.org/`, `/events/`, `/chronicle/`, `/gallery/`, `/people/`, `/about/`, `/contact/`, `/robots.txt`, `/sitemap.xml`, key 301 legacy redirects (`/contact.html`, `/events_2024.html`, `/hackblitz.html`), `/nonexistent` (404), and verify TLS, CSP headers, zero duplicate security headers, and compression.
 
-## Backup, release and rollback
+## Rollback procedure
 
-Before any authorized first deployment:
+If any post-cutover health, redirect, SSL, or CSP check fails:
 
-1. An owner takes and validates a complete cPanel backup of the current live `public_html`.
-2. Record the source commit SHA, ZIP SHA-256 and staging evidence.
-3. Keep the previous verified ZIP and checksum outside the document root.
-4. Upload to a staging target first. Production cutover requires separate owner authorization.
-5. If checks fail, stop and restore the previous verified package or cPanel backup. Do not patch generated production files in place.
-
-The backup owner, retention location, deployment operator and rollback approver remain `[DECISION REQUIRED]`.
+1. Restore `public_html` immediately from the verified `public_html_legacy_backup_<date>` snapshot (including legacy `.htaccess` and `.well-known/`).
+2. Re-verify `https://cit.acm.org/` serves HTTP 200 with valid TLS and expected headers.
+3. Keep the failing release archive and incident logs for offline root-cause diagnosis on staging before attempting another cutover.

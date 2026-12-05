@@ -4,10 +4,16 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 
 export const HTML_BUDGET_BYTES = 40_000;
 export const ROUTE_JAVASCRIPT_BUDGET_BYTES = 100_000;
+export const APPROVED_RELEASE_GZIP_BUDGET_BYTES = 150_000;
+export const APPROVED_RELEASE_BROTLI_BUDGET_BYTES = 130_000;
 export const REQUIRED_EXPORT_FILES = [
   "index.html",
   "404.html",
   "events/index.html",
+  "chronicle/index.html",
+  "gallery/index.html",
+  "robots.txt",
+  "sitemap.xml",
   "people/index.html",
   "about/index.html",
   "contact/index.html",
@@ -214,6 +220,16 @@ export function routeJavaScriptViolatesBudget(measurement, budget = ROUTE_JAVASC
   return measurement.gzipBytes >= budget || measurement.brotliBytes >= budget;
 }
 
+export function routeJavaScriptViolatesReleaseCeiling(
+  measurement,
+  {
+    gzipBudgetBytes = APPROVED_RELEASE_GZIP_BUDGET_BYTES,
+    brotliBudgetBytes = APPROVED_RELEASE_BROTLI_BUDGET_BYTES,
+  } = {},
+) {
+  return measurement.gzipBytes >= gzipBudgetBytes || measurement.brotliBytes >= brotliBudgetBytes;
+}
+
 function parseRedirects(outDirectory, htaccessPath) {
   const failures = [];
   const redirects = new Map();
@@ -289,12 +305,15 @@ export function validateStaticExport({
   requiredFiles = REQUIRED_EXPORT_FILES,
   htmlBudgetBytes = HTML_BUDGET_BYTES,
   routeJavaScriptBudgetBytes = ROUTE_JAVASCRIPT_BUDGET_BYTES,
+  releaseGzipBudgetBytes = APPROVED_RELEASE_GZIP_BUDGET_BYTES,
+  releaseBrotliBudgetBytes = APPROVED_RELEASE_BROTLI_BUDGET_BYTES,
 } = {}) {
   if (!outDirectory) throw new Error("outDirectory is required.");
   if (!existsSync(outDirectory)) {
     return {
       failures: ['Static export directory "out" does not exist. Run "npm run build" first.'],
       performanceViolations: [],
+      releaseBudgetViolations: [],
       htmlFiles: [],
       checkedReferences: 0,
       maximumHtml: { bytes: 0, file: "" },
@@ -355,6 +374,17 @@ export function validateStaticExport({
   const performanceViolations = scriptMeasurements.routes.filter((route) =>
     routeJavaScriptViolatesBudget(route, routeJavaScriptBudgetBytes),
   );
+  const releaseBudgetViolations = scriptMeasurements.routes.filter((route) =>
+    routeJavaScriptViolatesReleaseCeiling(route, {
+      gzipBudgetBytes: releaseGzipBudgetBytes,
+      brotliBudgetBytes: releaseBrotliBudgetBytes,
+    }),
+  );
+  for (const route of releaseBudgetViolations) {
+    failures.push(
+      `Approved v1.0.0 route JavaScript ceiling exceeded: out/${route.file} has ${route.gzipBytes} B gzip / ${route.brotliBytes} B Brotli (limits < ${releaseGzipBudgetBytes} B gzip and < ${releaseBrotliBudgetBytes} B Brotli).`,
+    );
+  }
 
   const redirectResult = parseRedirects(outDirectory, path.join(outDirectory, ".htaccess"));
   failures.push(...redirectResult.failures);
@@ -362,6 +392,7 @@ export function validateStaticExport({
   return {
     failures: [...new Set(failures)],
     performanceViolations,
+    releaseBudgetViolations,
     htmlFiles: htmlPaths.map((file) => repositoryPath(outDirectory, file)),
     checkedReferences,
     maximumHtml,

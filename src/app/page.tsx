@@ -1,62 +1,44 @@
-import Link from "next/link";
-import { Container } from "@/components/ui/Container";
-import { EventList } from "@/features/events/components/EventList";
-import { getAllEvents } from "@/features/events/get-events";
+import type { Metadata } from "next";
+import { getAnnouncements } from "@/features/about/get-announcements";
+import { ReviewPhoto } from "@/components/ui/ReviewPhoto";
+import { getEventMedia, getPhotos } from "@/lib/review-media";
+import { getAboutSections } from "@/features/about/get-about-content";
+import { getAllEvents, getEventAcademicYears } from "@/features/events/get-events";
+import { HomePageSections } from "@/features/home/components/HomePageSections";
+import { prepareHomeContent } from "@/features/home/home-content";
+import { getPeople } from "@/features/people/get-people";
 
-const RECENT_EVENT_COUNT = 3;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
-  const recentEvents = getAllEvents().slice(0, RECENT_EVENT_COUNT);
+  const events = getAllEvents();
+  const spotlightSlug = events.some((event) => event.slug === "prayatna-2025")
+    ? "prayatna-2025"
+    : undefined;
+  const home = prepareHomeContent(
+    events,
+    getEventAcademicYears(),
+    getAboutSections()[0]?.body ?? "",
+    spotlightSlug,
+  );
+  const people = getPeople();
+  const spotlightImage = home.activitySpotlight
+    ? getEventMedia([home.activitySpotlight.slug])[home.activitySpotlight.slug]?.[0]
+    : undefined;
+  const activityPhoto = getPhotos("institution/activity")[0];
+
   return (
-    <>
-      <section className="border-b border-line bg-surface-muted">
-        <Container>
-          <div className="py-16 sm:py-24">
-            <p className="text-sm font-semibold tracking-wide text-acm-blue-strong uppercase">
-              Association for Computing Machinery
-            </p>
-            <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-              ACM Student Chapter, Coimbatore Institute of Technology
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-              Since 2008, the chapter has organised coding contests, hackathons, workshops and ACM
-              speaker programmes for the student community of CIT.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/events/"
-                className="rounded-md bg-acm-blue-strong px-5 py-2.5 font-semibold text-white hover:bg-ink"
-              >
-                Browse events
-              </Link>
-              <Link
-                href="/about/"
-                className="rounded-md border border-line bg-surface px-5 py-2.5 font-semibold text-ink hover:border-acm-blue"
-              >
-                About the chapter
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </section>
-      <Container>
-        <section aria-labelledby="recent-heading" className="py-12">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="recent-heading" className="text-2xl font-bold text-ink">
-              Recent events
-            </h2>
-            <Link
-              href="/events/"
-              className="font-medium text-acm-blue-strong underline underline-offset-4"
-            >
-              All events
-            </Link>
-          </div>
-          <div className="mt-6">
-            <EventList events={recentEvents} headingLevel={3} />
-          </div>
-        </section>
-      </Container>
-    </>
+    <HomePageSections
+      {...home}
+      announcements={getAnnouncements()}
+      facultySponsors={people.facultySponsors}
+      officeBearersTerm={people.officeBearers.term}
+      spotlightImage={spotlightImage}
+      activityMediaSlot={
+        activityPhoto ? (
+          <ReviewPhoto image={activityPhoto} className="home-activity-photo" />
+        ) : undefined
+      }
+    />
   );
 }

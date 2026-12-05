@@ -24,6 +24,7 @@ export interface ResourceMeasurement {
 export interface ValidationResult {
   failures: string[];
   performanceViolations: RouteMeasurement[];
+  releaseBudgetViolations: RouteMeasurement[];
   htmlFiles: string[];
   checkedReferences: number;
   maximumHtml: { bytes: number; file: string };
@@ -40,6 +41,8 @@ export interface ValidationResult {
 
 export const HTML_BUDGET_BYTES: number;
 export const ROUTE_JAVASCRIPT_BUDGET_BYTES: number;
+export const APPROVED_RELEASE_GZIP_BUDGET_BYTES: number;
+export const APPROVED_RELEASE_BROTLI_BUDGET_BYTES: number;
 export const REQUIRED_EXPORT_FILES: string[];
 
 export function walkFiles(directory: string): string[];
@@ -61,9 +64,15 @@ export function routeJavaScriptViolatesBudget(
   measurement: Pick<RouteMeasurement, "gzipBytes" | "brotliBytes">,
   budget?: number,
 ): boolean;
+export function routeJavaScriptViolatesReleaseCeiling(
+  measurement: Pick<RouteMeasurement, "gzipBytes" | "brotliBytes">,
+  budgets?: { gzipBudgetBytes?: number; brotliBudgetBytes?: number },
+): boolean;
 export function validateStaticExport(options: {
   outDirectory: string;
   requiredFiles?: string[];
   htmlBudgetBytes?: number;
   routeJavaScriptBudgetBytes?: number;
+  releaseGzipBudgetBytes?: number;
+  releaseBrotliBudgetBytes?: number;
 }): ValidationResult;

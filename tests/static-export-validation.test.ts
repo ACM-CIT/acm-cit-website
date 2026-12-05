@@ -3,10 +3,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import {
+  APPROVED_RELEASE_BROTLI_BUDGET_BYTES,
+  APPROVED_RELEASE_GZIP_BUDGET_BYTES,
   collectRouteScripts,
   localTarget,
   measureRouteScripts,
   routeJavaScriptViolatesBudget,
+  routeJavaScriptViolatesReleaseCeiling,
   validateStaticExport,
 } from "../scripts/static-export-validation.mjs";
 
@@ -115,6 +118,20 @@ describe("route JavaScript measurement", () => {
     expect(routeJavaScriptViolatesBudget({ gzipBytes: 90_000, brotliBytes: 100_000 })).toBe(true);
     expect(routeJavaScriptViolatesBudget({ gzipBytes: 99_999, brotliBytes: 99_999 })).toBe(false);
   });
+
+  it("enforces the approved v1.0.0 release ceilings (<150,000 B gzip and <130,000 B Brotli)", () => {
+    expect(APPROVED_RELEASE_GZIP_BUDGET_BYTES).toBe(150_000);
+    expect(APPROVED_RELEASE_BROTLI_BUDGET_BYTES).toBe(130_000);
+    expect(
+      routeJavaScriptViolatesReleaseCeiling({ gzipBytes: 150_000, brotliBytes: 120_000 }),
+    ).toBe(true);
+    expect(
+      routeJavaScriptViolatesReleaseCeiling({ gzipBytes: 140_000, brotliBytes: 130_000 }),
+    ).toBe(true);
+    expect(
+      routeJavaScriptViolatesReleaseCeiling({ gzipBytes: 149_999, brotliBytes: 129_999 }),
+    ).toBe(false);
+  });
 });
 
 describe("static export budgets and redirects", () => {
@@ -178,6 +195,51 @@ describe("static export budgets and redirects", () => {
 
     expect(validate(directory).failures).toContain(
       "Redirect destination missing from export: ^/old\\.html$ -> /missing/",
+    );
+  });
+
+  it("enforces approved release JS ceilings as failures while keeping the 100KB objective diagnostic", () => {
+    function incompressibleBytes(length: number) {
+      const bytes = Buffer.allocUnsafe(length);
+      let state = 0x12345678;
+      for (let i = 0; i < length; i += 1) {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        bytes[i] = state >>> 24;
+      }
+      return bytes;
+    }
+
+    const objectiveOnlyDir = fixture();
+    const objectiveChunk = incompressibleBytes(112_000);
+    write(objectiveOnlyDir, "_next/static/chunks/app.js", objectiveChunk);
+    write(
+      objectiveOnlyDir,
+      "index.html",
+      '<!doctype html><script src="/_next/static/chunks/app.js"></script>',
+    );
+    write(objectiveOnlyDir, ".htaccess", "");
+    const objectiveResult = validate(objectiveOnlyDir);
+    expect(objectiveResult.performanceViolations.map((r: { file: string }) => r.file)).toEqual([
+      "index.html",
+    ]);
+    expect(objectiveResult.releaseBudgetViolations).toEqual([]);
+    expect(objectiveResult.failures).toEqual([]);
+
+    const ceilingExceededDir = fixture();
+    const oversizedChunk = incompressibleBytes(136_000);
+    write(ceilingExceededDir, "_next/static/chunks/app.js", oversizedChunk);
+    write(
+      ceilingExceededDir,
+      "index.html",
+      '<!doctype html><script src="/_next/static/chunks/app.js"></script>',
+    );
+    write(ceilingExceededDir, ".htaccess", "");
+    const exceededResult = validate(ceilingExceededDir);
+    expect(exceededResult.releaseBudgetViolations.map((r: { file: string }) => r.file)).toEqual([
+      "index.html",
+    ]);
+    expect(exceededResult.failures.some((msg: string) => msg.includes("ceiling exceeded"))).toBe(
+      true,
     );
   });
 });

@@ -1,59 +1,87 @@
-import Link from "next/link";
-import { Container } from "@/components/ui/Container";
-import { NAV_ITEMS, SITE_NAME } from "@/components/shell/navigation";
+"use client";
 
-const LINK_CLASS =
-  "rounded-md px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChapterBrandLockup } from "@/components/shell/ChapterBrandLockup";
+import { NAV_ITEMS, SITE_NAME } from "@/components/shell/navigation";
+import { Container } from "@/components/ui/Container";
+
+function isActiveRoute(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/" || pathname === "";
+  return pathname.startsWith(href);
+}
 
 export function SiteHeader() {
+  const pathname = usePathname() || "/";
+
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="site-hdr">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-acm-blue-strong focus:px-4 focus:py-2 focus:text-white"
+        className="focus:bg-amber-signal focus:text-obsidian sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:font-semibold"
       >
         Skip to content
       </a>
       <Container>
-        <div className="flex items-center justify-between gap-4 py-4">
-          <Link href="/" className="flex items-baseline gap-2 rounded-md">
-            <span className="text-xl font-extrabold tracking-tight text-acm-blue-strong">ACM</span>
-            <span className="text-base font-semibold text-ink">CIT Student Chapter</span>
+        <div className="site-hdr-in">
+          <Link prefetch={false} href="/" className="inline-flex min-w-0 items-center">
+            <ChapterBrandLockup variant="header" decorativeEmblems />
             <span className="sr-only">{SITE_NAME} home</span>
           </Link>
 
           <nav aria-label="Main" className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className={LINK_CLASS}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Native disclosure: works without JavaScript and is keyboard accessible. */}
-          <details className="group relative md:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="text-lg leading-none">
-                ☰
-              </span>
-              Menu
-            </summary>
-            <nav
-              aria-label="Main"
-              className="absolute right-0 z-40 mt-2 w-56 rounded-lg border border-line bg-surface p-2 shadow-lg"
-            >
-              <ul className="flex flex-col">
-                {NAV_ITEMS.map((item) => (
+            <ul className="flex items-center gap-0.5 md:gap-1 lg:gap-4">
+              {NAV_ITEMS.map((item) => {
+                const active = isActiveRoute(pathname, item.href);
+                return (
                   <li key={item.href}>
-                    <Link href={item.href} className={`block ${LINK_CLASS}`}>
+                    <Link
+                      prefetch={false}
+                      href={item.href}
+                      className="nav-link"
+                      aria-current={active ? "page" : undefined}
+                    >
                       {item.label}
                     </Link>
                   </li>
-                ))}
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Native disclosure drawer requires no menu state scripts and works cleanly via keyboard. */}
+          <details className="relative md:hidden">
+            <summary className="hdr-menu-btn [&::-webkit-details-marker]:hidden">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                className="text-amber-signal h-4 w-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <line x1="3" y1="6.5" x2="17" y2="6.5" />
+                <line x1="3" y1="13.5" x2="17" y2="13.5" />
+              </svg>
+              Menu
+            </summary>
+            <nav aria-label="Main" className="hdr-drawer">
+              <ul className="flex flex-col gap-0.5">
+                {NAV_ITEMS.map((item) => {
+                  const active = isActiveRoute(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        prefetch={false}
+                        href={item.href}
+                        className="nav-link flex min-h-11 items-center"
+                        aria-current={active ? "page" : undefined}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           </details>

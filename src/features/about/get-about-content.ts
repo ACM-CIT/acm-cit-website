@@ -63,6 +63,7 @@ export function parseAboutSection(fileContents: string, fileName: string): About
 export function getAboutSections(): AboutSection[] {
   assertDirectory(ABOUT_DIRECTORY, "src/content/about");
   return readdirSync(ABOUT_DIRECTORY, { withFileTypes: true })
+    .filter((entry) => entry.name !== "announcements.json")
     .map((entry) => {
       const source = `src/content/about/${entry.name}`;
       if (!ABOUT_FILE_NAME.test(entry.name)) {

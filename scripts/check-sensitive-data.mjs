@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -22,6 +23,8 @@ const PERSONAL_EMAIL = new RegExp(
 );
 const EMAIL_ADDRESS =
   /\b[A-Z0-9._%+-]+(?:@|%40|&#(?:0*64|x0*40);?|&commat;)([A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,})\b/gi;
+const LICENSE_NOTICE_PATH = "public/third-party-notices.txt";
+const LICENSE_NOTICE_SHA256 = "50538bb8eeb25835a11c5619104b9acf6d66d263320155e32efc83290f149439";
 const INDIAN_PHONE = /\b(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}\b/;
 const PRIVATE_KEY = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/;
 const CREDENTIAL_ASSIGNMENT =
@@ -64,14 +67,25 @@ function requiresInstitutionalEmail(fileName) {
 
 function contentViolations(contents, fileName) {
   const violations = [];
+  // The reviewed ISC text includes its author's published copyright contact.
+  // A byte change re-enables normal contact checks for the complete notice.
+  const reviewedNotice =
+    fileName === LICENSE_NOTICE_PATH &&
+    createHash("sha256").update(contents.replaceAll("\r\n", "\n")).digest("hex") ===
+      LICENSE_NOTICE_SHA256;
+  const contactContents = reviewedNotice
+    ? contents.replace(/^Copyright Eemeli Aro <[^>]+>/m, "Copyright Eemeli Aro")
+    : contents;
   if (PRIVATE_KEY.test(contents)) violations.push("private-key block");
   if (CREDENTIAL_ASSIGNMENT.test(contents)) violations.push("credential assignment");
   if (RAW_CREDENTIALS.some((pattern) => pattern.test(contents)))
     violations.push("raw credential format");
-  if (PERSONAL_EMAIL.test(contents)) violations.push("personal email address");
+  if (PERSONAL_EMAIL.test(contactContents)) violations.push("personal email address");
   if (
     requiresInstitutionalEmail(fileName) &&
-    [...contents.matchAll(EMAIL_ADDRESS)].some((match) => match[1].toLowerCase() !== "cit.edu.in")
+    [...contactContents.matchAll(EMAIL_ADDRESS)].some(
+      (match) => match[1].toLowerCase() !== "cit.edu.in",
+    )
   ) {
     violations.push("unauthorized email domain in publishable or migration content");
   }
@@ -142,8 +156,18 @@ function scanIndex(repositoryRoot) {
 function scanWorkingTree(repositoryRoot, fileNames) {
   const violations = [];
   let textFileCount = 0;
+  const untrackedFiles = execFileSync(
+    "git",
+    ["-C", repositoryRoot, "ls-files", "--others", "--exclude-standard", "-z"],
+    { encoding: "utf8" },
+  )
+    .split("\0")
+    .filter(Boolean);
+  fileNames = new Set([...fileNames, ...untrackedFiles]);
 
   for (const fileName of fileNames) {
+    for (const reason of pathViolations(fileName))
+      violations.push(fileName + " (working tree): " + reason);
     const filePath = path.join(repositoryRoot, fileName);
     if (!existsSync(filePath) || !lstatSync(filePath).isFile()) continue;
     const buffer = readFileSync(filePath);
@@ -161,6 +185,12 @@ function runSelfTests() {
     ["private key", `-----BEGIN ${"PRIVATE"} KEY-----`, "private-key block"],
     ["credential", `api_${"key"}="example-value"`, "credential assignment"],
     ["personal email", `student${"@"}gmail.com`, "personal email address"],
+    [
+      "changed third-party notice",
+      ["sample", "student.example"].join("@"),
+      "unauthorized email domain",
+      LICENSE_NOTICE_PATH,
+    ],
     ["phone", `+${"91"} ${["98765", "43210"].join(" ")}`, "Indian phone number"],
     ["GitHub token", ["ghp_", "Z".repeat(36)].join(""), "raw credential format"],
     ["AWS access identifier", ["AKIA", "Z".repeat(16)].join(""), "raw credential format"],
@@ -219,6 +249,11 @@ function runSelfTests() {
     if (workingResult.violations.length !== 0) {
       throw new Error("Sensitive-data self-test failed: clean working-tree divergence probe.");
     }
+    writeFileSync(path.join(probeRepository, "untracked.txt"), "api_" + 'key="untracked-example"');
+    const untrackedResult = scanWorkingTree(probeRepository, indexResult.fileNames);
+    if (!untrackedResult.violations.some((message) => message.startsWith("untracked.txt"))) {
+      throw new Error("Sensitive-data self-test failed: untracked candidate was not checked.");
+    }
   } finally {
     if (
       path.dirname(probeRepository) !== temporaryRoot ||
@@ -229,7 +264,7 @@ function runSelfTests() {
     rmSync(probeRepository, { recursive: true, force: true });
   }
 
-  return probes.length + 3;
+  return probes.length + 4;
 }
 
 const selfTestCount = runSelfTests();

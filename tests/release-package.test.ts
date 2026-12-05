@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 describe("deterministic release packaging", () => {
-  it("creates byte-identical verified ZIPs with hidden configuration and internal hashes", () => {
+  it("creates byte-identical verified ZIPs with hidden configuration and detached hashes", () => {
     const { outDirectory, releaseDirectory } = fixture();
     const first = createReleasePackage({ outDirectory, releaseDirectory });
     const firstBytes = readFileSync(first.packagePath);
@@ -56,11 +56,13 @@ describe("deterministic release packaging", () => {
     const archive = unzipSync(new Uint8Array(secondBytes));
     const paths = Object.keys(archive).sort();
     expect(paths).toContain(".htaccess");
-    expect(paths).toContain("release-manifest.json");
-    expect(paths).toContain("SHA256SUMS");
+    expect(paths).not.toContain("release-manifest.json");
+    expect(paths).not.toContain("SHA256SUMS");
     expect(paths).not.toContain("src/");
 
-    const manifest = JSON.parse(Buffer.from(archive["release-manifest.json"]!).toString("utf8"));
+    const manifest = JSON.parse(
+      readFileSync(path.join(releaseDirectory, "release-manifest.json"), "utf8"),
+    );
     expect(manifest.files.map((file: { path: string }) => file.path)).toEqual([
       ".htaccess",
       "_next/static/chunks/app.js",
@@ -77,9 +79,12 @@ describe("deterministic release packaging", () => {
     "src/source.ts",
     ".env",
     "diagnostics/report.txt",
+    "images/review-media/example.webp",
     "secret.json",
     "diagnostics/app.js.map",
     "archive.zip",
+    "release-manifest.json",
+    "SHA256SUMS",
   ])("rejects unexpected or sensitive export file %s", (relativePath) => {
     const { outDirectory } = fixture();
     write(outDirectory, relativePath, "forbidden");
@@ -93,6 +98,15 @@ describe("deterministic release packaging", () => {
     symlinkSync(target, path.join(outDirectory, "linked"), "junction");
 
     expect(() => collectExportFiles(outDirectory)).toThrow("Symbolic links are forbidden");
+  });
+
+  it("rejects an altered detached checksum inventory", () => {
+    const { outDirectory, releaseDirectory } = fixture();
+    createReleasePackage({ outDirectory, releaseDirectory });
+    writeFileSync(path.join(releaseDirectory, "SHA256SUMS"), "unexpected hash");
+    expect(() => verifyReleasePackage({ outDirectory, releaseDirectory })).toThrow(
+      "Detached SHA256SUMS",
+    );
   });
 
   it("detects package tampering through the external checksum", () => {

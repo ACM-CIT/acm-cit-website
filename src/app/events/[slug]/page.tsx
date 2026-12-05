@@ -15,7 +15,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const event = getEventBySlug((await params).slug);
-  return event ? { title: event.title, description: event.description } : {};
+  return event
+    ? {
+        title: event.title,
+        description: event.description,
+        alternates: { canonical: `/events/${event.slug}/` },
+      }
+    : {};
 }
 
 export default async function EventPage({ params }: EventPageProps) {

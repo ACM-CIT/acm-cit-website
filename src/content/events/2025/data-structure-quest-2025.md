@@ -11,4 +11,6 @@ tags:
 
 Data Structure Quest was held offline on 17 September 2025 from 4:00 PM to 5:30 PM, exclusively for third-year students. It challenged participants to implement efficient data structures under time pressure.
 
-Prizes were Rs. 2,000, Rs. 1,500 and Rs. 1,000 for the first three places.
+Prizes were ₹2,500, ₹1,500 and ₹1,000 for the first three places.
+
+Faculty coordinators were Dr. S. Sangeetha Mariammal, Dr. N. Geetha and Ms. S. Nithya. Student coordinators were Vishal S, Santhosh Narayanan R and Renuga S.

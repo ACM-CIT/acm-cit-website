@@ -8,12 +8,13 @@ const SOURCE_ROOT = path.join(REPOSITORY_ROOT, "src");
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 const RESOLUTION_EXTENSIONS = [...CODE_EXTENSIONS, ".json", ".md"];
 const SOURCE_DIRECTORIES = new Set(["app", "components", "content", "features", "lib", "types"]);
-const APPROVED_FEATURES = new Set(["events", "people", "about", "contact"]);
+const APPROVED_FEATURES = new Set(["events", "people", "about", "contact", "home"]);
 const FEATURE_CONTENT_ACCESS = new Map([
   ["events", "events"],
   ["people", "people"],
   ["about", "about"],
   ["contact", undefined],
+  ["home", undefined],
 ]);
 
 function toRepositoryPath(filePath) {
@@ -370,6 +371,22 @@ function runSelfTests() {
         "lib/read.ts": 'export * from "node:fs/promises";',
       },
       expected: "reachable from a Client Component",
+    },
+    {
+      name: "home feature must not import events feature",
+      sources: {
+        "features/home/probe.ts": 'import { getAllEvents } from "@/features/events/get-events";',
+        "features/events/get-events.ts": "export function getAllEvents() { return []; }",
+      },
+      expected: "forbidden boundary",
+    },
+    {
+      name: "home feature must not import content domain directly",
+      sources: {
+        "features/home/probe.ts": 'import aboutData from "@/content/about/chapter.md";',
+        "content/about/chapter.md": "# Chapter",
+      },
+      expected: "forbidden boundary",
     },
     {
       name: "server-only built-in and client type-only edge",

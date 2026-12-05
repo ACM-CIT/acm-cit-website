@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
-const BASE_URL = "http://127.0.0.1:4173";
+const PORT = process.env.PLAYWRIGHT_PORT ?? "4173";
+const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -14,7 +15,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "node scripts/serve-static-export.mjs",
+    command: `node scripts/serve-static-export.mjs`,
+    env: { PORT },
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 30_000,
