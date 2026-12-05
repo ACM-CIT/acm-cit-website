@@ -108,7 +108,6 @@ describe("deployment hardening candidate", () => {
     expect(htaccess).toMatch(/^ErrorDocument 404 \/404\.html$/m);
     expect(htaccess).toMatch(/^RewriteEngine On$/m);
     expect(htaccess).toMatch(/^RewriteCond %\{HTTPS\} !=on$/m);
-    expect(htaccess).toMatch(/^RewriteCond %\{REQUEST_URI\} !\^\/\\\.well-known\/acme-challenge\/$/m);
     expect(htaccess).toMatch(
       /^RewriteCond %\{REQUEST_URI\} !\^\/\\\.well-known\/acme-challenge\/$/m,
     );
