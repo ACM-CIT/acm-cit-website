@@ -51,7 +51,9 @@ Then run `npm run package:release` again and confirm `release/acm-cit-website.zi
 
 ## Browser coverage
 
-Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts`. They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), laptop/desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, Standard-first/no-overflow guarantees, axe WCAG A/AA, internal links, and HTTP/console errors. [Build and package](../DEPLOYMENT.md#build-and-package)
+Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts` (`94 passed, 20 viewport-scoped skipped`). They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), and desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, Standard-first/no-overflow guarantees, automated axe checks (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`), internal links, and HTTP/console errors.
+
+**Known verification boundaries:** live WebGL GPU lifecycle checks run on desktop (`1440x900`) only and are skipped (`20`) on mobile/tablet projects; physical mobile/tablet hardware, Safari/WebKit, and full manual WCAG 2.2 AA conformance remain outside headless Chromium coverage and must be verified on real devices during staging acceptance. [Build and package](../DEPLOYMENT.md#build-and-package)
 
 ## CI behavior
 
@@ -59,24 +61,28 @@ Playwright serves the Linux export on `127.0.0.1` using exact filenames and dire
 
 `validate:export` enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial route JavaScript per approved [`decisions/001-initial-release-amendment.md`](decisions/001-initial-release-amendment.md), while logging routes above `100,000 B` under `[OPTIMIZATION OBJECTIVE]`. Host-specific `.htaccess` execution still requires cPanel staging verification.
 
-## Deterministic release candidate
+## Deterministic ZIP packaging vs. build reproducibility
 
-`npm run package:release` creates ignored `release/acm-cit-website.zip` from deployable files in `out/` only. It uses sorted paths and fixed metadata, includes hidden `.htaccess`, writes detached verification metadata (`release/release-manifest.json` and `release/SHA256SUMS`) and `release/acm-cit-website.zip.sha256` outside the ZIP, and reopens the ZIP to verify paths, sizes and hashes. `npm run verify:release` repeats verification without recreating it.
+`npm run package:release` reads deployable files from `out/` only, uses sorted paths and fixed ZIP metadata, embeds hidden `.htaccess`, writes detached verification metadata (`release/release-manifest.json` and `release/SHA256SUMS`) alongside `release/acm-cit-website.zip.sha256` outside the ZIP, and reopens the archive to check every entry hash. Repeated runs over an **unchanged `out/` directory** are byte-deterministic; separate Next.js builds across machines are not claimed bit-identical, so promote one verified Linux `out/` + ZIP pair bound by commit SHA, tree SHA, lockfile hash, CI run, and `SHA256SUMS`.
 
-This is a candidate artifact, not a deployment. See `DEPLOYMENT.md` for the hidden-file warning, staging matrix, rollback plan and unresolved owners.
+Release tagging (`v1.0.0`) and production deployment remain held until authenticated cPanel staging passes in `DEPLOYMENT.md`.
 
-## Audit-hardening checkpoints
+## Audit-hardening checkpoints & indexed historical artifacts
 
-These local milestones build on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173e44f`:
+These milestones build cleanly on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173e44f`:
 
-| Milestone                    | Commit                                     | Established checks                                                              |
-| :--------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------ |
-| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a` | 44 Vitest tests; valid dependency tree; architecture/security gates             |
-| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4` | 50 Vitest tests; 25 records, 42 entry files + endpoint, initial asset inventory |
-| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef` | 50 Vitest and 36 Playwright tests                                               |
-| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be` | 61 Vitest tests; reproducible per-route compression evidence                    |
-| Deployment/release hardening | `7727cd0ce2098938a234de015509dd8064f6fcc5` | 75 Vitest and 36 Playwright tests; deterministic release package                |
-| Convergence documentation    | `f1e070d582b990b2d45c0ed28d0485b0108387f5` | Final reviewed content contracts and complete cross-feature gate                |
+| Milestone                    | Commit / Digest Reference                                                                                      | Established scope & evidence                                                                            |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| Architecture/content trust   | `5069818142bba48355464e059dae5b34c5e4b78a`                                                                     | 44 Vitest tests; valid dependency tree; architecture/security gates                                     |
+| Migration reconciliation     | `282285a27ee8954ecec212b88dd6174dfd678fe4`                                                                     | 50 Vitest tests; 25 records, 42 entry files + endpoint, initial asset inventory                         |
+| Browser/accessibility        | `493c1bca8b07cb440832481b7a7fe8154e3b18ef`                                                                     | 50 Vitest and 36 Playwright tests                                                                       |
+| Performance evidence         | `29436a42165b4731a6919201891432cac430d4be`                                                                     | 61 Vitest tests; build-time route gzip/Brotli compression evidence                                      |
+| Deployment/release hardening | `7727cd0ce2098938a234de015509dd8064f6fcc5`                                                                     | 75 Vitest and 36 Playwright tests; deterministic ZIP packaging                                          |
+| Convergence documentation    | `f1e070d582b990b2d45c0ed28d0485b0108387f5`                                                                     | Initial reviewed content contracts                                                                      |
+| Core branch prerequisites    | `23a670c41ae81c9012de4cbf001e82bff880750a` (`origin/feature/core-website` baseline)                            | Chromium system prerequisites and PR `#1` green baseline (`46907979022`)                                |
+| Pre-final-excellence backup  | `pre-final-excellence-20261205.zip` (preserved in `recovery-checkpoints/`)                                     | Snapshot prior to final visual/content consolidation (`experiment/creative-convergence` `fb15817`)      |
+| Pre-integration `v1` backup  | `pre-integration-v1-20261205.zip` (`sha256: 49870c6e36c8f2ac7d6d0440b9f02f4d287925c1cd30cfb601ddb5752f748b3d`) | `345`-file Linux-verified `v1.0.0` source snapshot prior to canonical integration (`4198` baseline)     |
+| Feature CI milestone         | `a3cd9e01db1025002c59de59086772ae69172a6c` (CI `47541720712`)                                                  | Sanctum stability fix, enforced `<150 KB`/`<130 KB` JS ceilings, `97` Vitest & `94/20` Playwright green |
 
 The verified legacy inventory contains **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. The parent governance file is counted separately. Check GitHub Actions against the exact candidate SHA when reporting CI status.
 

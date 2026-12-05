@@ -1,6 +1,6 @@
 # Historical media recovery & prioritized approval batch
 
-> **Status note:** This document preserves the initial DEU-04/DEU-05 intake triage inventory before media derivative publication. Subsequent chapter-authorized derivatives (`143` EXIF-stripped WebP files with approval references and SHA-256 checksums) are registered in `src/lib/approved-media.json` and validated against `public/images/approved/`. Excluded items (student portraits without term/consent confirmation and raw PDFs/archives) remain out of the static release.
+> **Status note:** This document preserves the initial DEU-04/DEU-05 intake triage inventory before media derivative publication. Subsequent chapter-authorized derivatives (`141` EXIF-stripped WebP files with approval references and SHA-256 checksums) are registered in `src/lib/approved-media.json` and validated against `public/images/approved/`. Excluded/withheld items (student portraits without term/consent confirmation, raw PDFs/archives, and the undated `"26th Sep"` `IT-213` Half-Yearly Meet invitation source SHA-256 `f7ace6e73413bd973a0c976989bdd8f914a40b7faa78840cea87025c1c38c234` detached from `2019-10-26`) remain out of the static release while preserving original evidence.
 
 `public_html` contains **142 image files (245.20 MB)** plus **4 PDFs** (`acmHackathon2025-26.pdf`, `CODING_CONTEST.pdf`, `Panel 1 screen shots.pdf`, and unreferenced `Panel 3.pdf`) and **2 unreferenced `.docx` archives**.
 

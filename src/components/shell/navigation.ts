@@ -10,7 +10,6 @@ export const SITE_NAME = "ACM CIT Student Chapter";
 export const EXTERNAL_LINKS: readonly NavItem[] = [
   { href: "https://www.acm.org/", label: "ACM" },
   { href: "https://github.com/ACM-CIT", label: "ACM CIT on GitHub" },
-  { href: "https://github.com/ACM-CIT/acm-cit-website", label: "Website repository" },
 ];
 
 export const NAV_ITEMS: readonly NavItem[] = [

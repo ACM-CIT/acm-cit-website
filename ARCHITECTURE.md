@@ -88,7 +88,7 @@ docs/
 
 **Directory creation policy:** a directory is created only when a concrete file goes into it. No empty folders, no folders for symmetry.
 
-**Continuous integration:** `.github/workflows/ci.yml` runs once for pull requests into `main` and on pushes to `main`; feature pushes do not create a duplicate run while a pull request is open. It has read-only repository permissions, SHA-pinned actions and no secrets or deployment job. In one serial job it installs exact dependencies, validates the dependency tree/audit, architecture and security boundaries, types/lint/format/Vitest, static build/export (`< 40 KB` HTML and `< 150 KB` gzip / `< 130 KB` Brotli enforced), Chromium browser coverage, and deterministic release packaging. The long-term `< 100 KB` objective diagnostic remains logged cleanly.
+**Continuous integration:** `.github/workflows/ci.yml` runs once for pull requests into `main` and on pushes to `main`; feature pushes do not create a duplicate run while a pull request is open. It has read-only repository permissions, SHA-pinned actions and no secrets or deployment job. In one serial job it installs exact dependencies, validates the dependency tree/audit, architecture and security boundaries, types/lint/format/Vitest, static build/export (`< 40 KB` HTML and `< 150 KB` gzip / `< 130 KB` Brotli enforced), Chromium browser coverage (with desktop-only WebGL lifecycle skips on mobile/tablet documented explicitly), and deterministic ZIP packaging over identical `out/` output. The long-term `< 100 KB` objective diagnostic remains logged cleanly.
 
 ## 3. Module ownership
 
@@ -164,9 +164,10 @@ Local review imagery uses an external manifest and pre-sized local WebP derivati
 
 ## 7. Open items
 
-- `[VERIFICATION REQUIRED]` All `.htaccess` HTTPS, redirect, header, cache, index, `.well-known/acme-challenge/`, and 404 behavior on LiteSpeed staging, including proxy and CSP compatibility.
-- `[DECISION REQUIRED]` Deployment operator/backup ownership and explicit production cutover authorization.
-- `[DECISION REQUIRED]` Future static-compatible contact form relay if replacing the `v1.0.0` `mailto:` draft composer, and confirmation of current student officer term.
-- `[DECISION REQUIRED]` Publication review for remaining excluded legacy student portraits/raw PDFs and legacy landline verification.
+- `[VERIFICATION REQUIRED]` All `.htaccess` HTTPS, redirect, header, cache, index, `.well-known/acme-challenge/`, compression, and 404 behavior on LiteSpeed staging, including proxy and CSP compatibility.
+- `[VERIFICATION REQUIRED]` Physical-device mobile/tablet testing and manual accessibility verification beyond headless desktop Chromium WebGL tests and automated axe checks.
+- `[DECISION REQUIRED]` Deployment operator/backup ownership, unresolved `www` DNS handling alongside canonical `cit.acm.org`, and explicit staging/cutover/tag authorization (`v1.0.0` tag held until staging acceptance).
+- `[DECISION REQUIRED]` Future static-compatible contact form relay if replacing the `v1.0.0` `mailto:` draft composer, confirmation of current student officer term, and post-`v1.0.0` decomposition of large WebGL scene modules (`MonumentScene.tsx`, `TopologyScene.tsx`, `SanctumScene.tsx`).
+- `[DECISION REQUIRED]` Publication review for remaining excluded legacy student portraits, raw PDFs, the detached undated `"26th Sep"` Half-Yearly Meet invitation, and legacy landline verification.
 
 The event/entry/asset evidence is executable in `docs/migration-manifest.json`; outstanding authorization records must not be interpreted as approval to publish assets.

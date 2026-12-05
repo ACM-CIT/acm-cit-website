@@ -202,7 +202,7 @@
       "src": "/images/approved/half-yearly-meet-2019-1.webp",
       "width": 1400,
       "height": 933,
-      "alt": "Students seated in auditorium for Half-Yearly Meet 2019",
+      "alt": "Presenter speaking at the wooden podium beside the CIT seal during Half-Yearly Meet 2019",
       "mediaKind": "photograph",
       "credit": "ACM CIT Student Chapter",
       "approvalRef": "deu09-delegated-institutional-publication",
@@ -232,7 +232,7 @@
       "src": "/images/approved/half-yearly-meet-2019-3.webp",
       "width": 1400,
       "height": 933,
-      "alt": "Full hall view at Half-Yearly Meet 2019",
+      "alt": "Speaker addressing attendees from the auditorium podium beside the CIT seal during Half-Yearly Meet 2019",
       "mediaKind": "photograph",
       "credit": "ACM CIT Student Chapter",
       "approvalRef": "deu09-delegated-institutional-publication",
@@ -242,21 +242,6 @@
       "smallSrc": "/images/approved/half-yearly-meet-2019-3-sm.webp",
       "smallWidth": 420,
       "smallSha256": "fcffd8597e62318f00387d8da8da277e80b33b40486d51dd3d4adf6acbf836cd"
-    },
-    {
-      "src": "/images/approved/ev-halfyearly-2019-poster.webp",
-      "width": 1200,
-      "height": 1697,
-      "alt": "Official Half-Yearly ACM Meet invitation poster for 28 September in IT-213",
-      "mediaKind": "poster",
-      "credit": "ACM CIT Student Chapter",
-      "approvalRef": "deu09-delegated-institutional-publication",
-      "sha256": "c1eaef4f124de05327dbd0b1cfdd5a0081f6b1c301bb925ca7a57bb4cc1b13de",
-      "sourceSha256": "f7ace6e73413bd973a0c976989bdd8f914a40b7faa78840cea87025c1c38c234",
-      "sourceId": "ev-halfyearly-2019-poster",
-      "smallSrc": "/images/approved/ev-halfyearly-2019-poster-sm.webp",
-      "smallWidth": 420,
-      "smallSha256": "af54e77edf87a3f2536cc2069142f027f899dd1cb5f5980c72efa2fd252dd32d"
     }
   ],
   "event/hour-of-code-contest-2020": [

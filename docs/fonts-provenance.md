@@ -1,4 +1,4 @@
-# Prototype Self-Hosted Font Provenance
+# Self-Hosted Font Provenance
 
 Fonts live locally under `src/app/fonts/` and are bundled at build time via `next/font/local`. Zero runtime CDN requests (`font-src 'self'` CSP intact).
 

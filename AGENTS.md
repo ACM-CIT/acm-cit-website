@@ -10,20 +10,20 @@ This is a **migration and modernization project**, not only a visual redesign. T
 
 ## 2. Current state
 
-| Area                                | State                                                                                                                                                                  |
-| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture                        | FROZEN (see `ARCHITECTURE.md`)                                                                                                                                         |
-| Implemented routes                  | Home, events, event detail, academic-year archive, chronicle exhibition, gallery & album routes, people, about, contact, custom 404, and static `archive-preview.json` |
-| Feature modules                     | `home`, `events`, `people`, `about`, and `contact`                                                                                                                     |
-| Historical coverage                 | 25 reconciled event records, seven academic-year archives and a migration manifest for events, entry points and asset URLs                                             |
-| Initial release budgets (`v1.0.0`)  | Approved `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial JS enforced in CI; `< 100,000 B` retained as optimization objective               |
-| Media & brand assets                | Authentic CIT crest and ACM emblem plus 143 approved WebP derivatives in `public/images/approved/`; unverified student portraits and raw PDFs withheld                 |
-| CI and browser validation           | Ubuntu CI runs quality checks and Chromium tests of the strict static export and browser navigation                                                                    |
-| Release packaging                   | Deterministic ZIP generation and verification over an unchanged Linux export                                                                                           |
-| PII scrubbing                       | Active migration gate (section 11)                                                                                                                                     |
-| Contact workflow                    | Truthful `mailto:` draft composer active for `v1.0.0`; static-safe remote form relay remains `[DECISION REQUIRED]` if desired later                                    |
-| `.htaccess` / host rewrite behavior | Requires staging verification (includes `.well-known/acme-challenge/` AutoSSL exemption)                                                                               |
-| Production cutover                  | Requires staging verification and explicit owner cutover approval (see `DEPLOYMENT.md`)                                                                                |
+| Area                                | State                                                                                                                                                                           |
+| :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Architecture                        | FROZEN (see `ARCHITECTURE.md`)                                                                                                                                                  |
+| Implemented routes                  | Home, events, event detail, academic-year archive, chronicle exhibition, gallery & album routes, people, about, contact, custom 404, and static `archive-preview.json`          |
+| Feature modules                     | `home`, `events`, `people`, `about`, and `contact`                                                                                                                              |
+| Historical coverage                 | 25 reconciled event records, seven academic-year archives and a migration manifest for events, entry points and asset URLs                                                      |
+| Initial release budgets (`v1.0.0`)  | Approved `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial JS enforced in CI; `< 100,000 B` retained as optimization objective                        |
+| Media & brand assets                | Authentic CIT crest and ACM emblem plus 141 approved WebP derivatives in `public/images/approved/`; unverified portraits, raw PDFs, and undated Half-Yearly invitation withheld |
+| CI and browser validation           | Ubuntu CI runs quality checks and Chromium tests of the strict static export and browser navigation (desktop WebGL lifecycle tests skip mobile/tablet)                          |
+| Release packaging                   | Deterministic ZIP packaging over an unchanged Linux `out/` tree (`package:release` / `verify:release`)                                                                          |
+| PII scrubbing                       | Active migration gate (section 11)                                                                                                                                              |
+| Contact workflow                    | Truthful `mailto:` draft composer active for `v1.0.0`; static-safe remote form relay remains `[DECISION REQUIRED]` if desired later                                             |
+| `.htaccess` / host rewrite behavior | Requires authenticated cPanel staging verification (includes `.well-known/acme-challenge/` AutoSSL exemption)                                                                   |
+| Release tag & cutover               | `git tag v1.0.0`, GitHub Release publication, and production cutover held until authenticated staging verification passes (see `DEPLOYMENT.md`)                                 |
 
 ## 3. Legacy protection rule
 

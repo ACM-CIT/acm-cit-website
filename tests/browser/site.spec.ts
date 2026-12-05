@@ -200,6 +200,7 @@ for (const route of ROUTES) {
     ).toEqual([]);
 
     await expectInternalLinksResolve(page);
+    await expect(page.locator('a[href*="ACM-CIT/acm-cit-website"]')).toHaveCount(0);
     expectCleanRuntime(problems);
   });
 }

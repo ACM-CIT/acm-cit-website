@@ -14,7 +14,7 @@ The website for the Association for Computing Machinery Student Chapter at Coimb
 - Find current and former faculty sponsors in the People directory. The chapter archive records year and programme from the same source used in the interactive views.
 - Browse the [Gallery](docs/handover.md#gallery-albums), including date and programme filters, event albums, and a keyboard- and touch-operable viewer.
 
-[ACM CIT GitHub organization](https://github.com/ACM-CIT) · [Website repository](https://github.com/ACM-CIT/acm-cit-website)
+[ACM CIT GitHub organization](https://github.com/ACM-CIT) · [Website repository (private)](https://github.com/ACM-CIT/acm-cit-website)
 
 ## Development
 
@@ -52,6 +52,6 @@ Use Linux and the pinned Playwright Chromium for export verification. Serve the 
 
 ## Release status
 
-Release baseline **`v1.0.0`**. Enforced release gates require raw HTML `< 40,000 B` and initial route JavaScript `< 150,000 B` gzip / `< 130,000 B` Brotli under [`docs/decisions/001-initial-release-amendment.md`](docs/decisions/001-initial-release-amendment.md) (`< 100,000 B` remains tracked as a long-term optimization objective). See [`RELEASE-READINESS.md`](RELEASE-READINESS.md) for pre-cutover cPanel staging verification, private repository visibility governance, and [Deployment](DEPLOYMENT.md) for upload and rollback procedures.
+Release preparation for **`v1.0.0`** builds from `main` cleanly (`git tag v1.0.0` and GitHub Release are held pending authenticated cPanel staging acceptance). Enforced release gates require raw HTML `< 40,000 B` and initial route JavaScript `< 150,000 B` gzip / `< 130,000 B` Brotli under [`docs/decisions/001-initial-release-amendment.md`](docs/decisions/001-initial-release-amendment.md) (`< 100,000 B` remains tracked as a long-term optimization objective). See [`RELEASE-READINESS.md`](RELEASE-READINESS.md) for pre-cutover cPanel staging verification, verification limitations, private repository visibility governance, and [Deployment](DEPLOYMENT.md) for backup rehearsal, staging, controlled cutover, and rollback procedures.
 
 Original authorized software is available under the [MIT License](LICENSE). Institutional marks, photographs and separately governed media are covered by the [asset and third-party notices](ASSET-NOTICES.md).

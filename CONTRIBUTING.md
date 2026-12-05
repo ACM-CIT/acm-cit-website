@@ -12,7 +12,7 @@ Run the static browser and packaging gates on Linux using a Linux filesystem. Wi
 
 ## Full contributor and release lifecycle
 
-`Clone -> install (npm ci) -> develop -> local tests & Linux export validation -> feature branch -> PR to main -> GitHub Actions CI -> squash merge to main -> clean Linux v1.0.0 build & deterministic ZIP package -> verify SHA256SUMS -> cPanel staging verification -> production cutover -> post-cutover verification -> rollback if needed`.
+`Clone -> install (npm ci) -> develop -> local tests & Linux export validation -> feature branch -> PR to main -> GitHub Actions CI -> squash merge to main -> clean Linux release build & deterministic ZIP package -> verify SHA256SUMS -> cPanel staging verification -> annotated tag vX.Y.Z & controlled cutover -> post-cutover verification -> immediate rollback if needed`.
 
 1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`.
 2. **Commit coherent milestones.** Use Conventional Commit messages, for example `feat(events): add year archive route`.
@@ -39,7 +39,7 @@ Run the static browser and packaging gates on Linux using a Linux filesystem. Wi
 5. **Push only validated feature checkpoints.** Never force push. The CI workflow runs once for each pull-request update and on pushes to `main`; feature pushes with an open PR do not create a second duplicate run.
 6. **Monitor CI.** Fix failures before continuing. A green CI job confirms build/budget/browser/packaging checks only and does not verify host-specific `.htaccess` execution on cPanel.
 7. **Use a pull request into `main`** for independent review. Owner approval is required before a squash merge.
-8. **Release tagging and deployment.** Cut the clean Linux `v1.0.0` / release ZIP strictly from the verified `main` commit (`git tag -a vX.Y.Z`), then complete the staging and cutover checklist in [`DEPLOYMENT.md`](DEPLOYMENT.md). Never deploy automatically from CI.
+8. **Release tagging and deployment.** Build the clean Linux release ZIP from the verified `main` commit, complete authenticated cPanel staging verification first ([`DEPLOYMENT.md`](DEPLOYMENT.md)), and **only after staging acceptance** create annotated release tag `vX.Y.Z` (`git tag -a vX.Y.Z`), record provenance, and execute controlled cutover. Never deploy automatically from CI.
 
 GitHub Free does not enforce branch protection or rulesets on private repositories, so review and squash-merge requirements remain team controls.
 

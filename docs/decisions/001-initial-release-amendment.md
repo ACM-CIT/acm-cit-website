@@ -17,11 +17,13 @@ Any exported route equal to or exceeding `40,000 B` raw HTML, `150,000 B` gzip i
 ## Measurement basis and CDP reconciliation
 
 - `[FACT]` The protected-core Decision 001 baseline measured `138,284 B` gzip and `118,218 B` Brotli. The latest static export candidate before canonical integration measured across `69` HTML files (`39,540 B` largest HTML on `index.html`; `493,162 B` raw / `147,286 B` gzip / `126,187 B` Brotli largest initial JavaScript on `chronicle/index.html`; `0` violations against `< 150,000 B` gzip and `< 130,000 B` Brotli).
-- `[FACT]` Measurements evaluate distinct modern non-`nomodule` external `<script src>` resources referenced by each route's emitted HTML, deduplicated per route.
-- `[FACT]` Chromium CDP cold-navigation network measurements against the uncompressed local static preview (`serve-static-export.mjs`, `Cache-Control` unset) recorded `7` initial scripts on `/chronicle/` totaling `494,597 B` wire bytes: exactly the `493,162 B` raw script bodies plus `1,435 B` (`7 * 205 B`) of HTTP response headers, with `0` extra hover/speculative prefetch requests. Over HTTPS gzip or Brotli on LiteSpeed/Apache, initial cold script transfer drops to the `< 150,000 B` gzip / `< 130,000 B` Brotli envelope.
+- `[FACT]` Measurements evaluate distinct modern non-`nomodule` external `<script src>` resources referenced by each route's emitted HTML, deduplicated per route, across three distinct measurement layers:
+  1. **Deterministic build-time export ceilings (`validate:export`):** evaluates static `gzipSync` and `brotliCompressSync` on the exact emitted JS files (`147,287 B` gzip / `126,185 B` Brotli max on `chronicle/index.html` in CI run `47541720712`, passing `< 150,000 B` gzip and `< 130,000 B` Brotli).
+  2. **Identity-encoded local HTTP CDP telemetry (`serve-static-export.mjs`):** local Node static preview serves uncompressed HTTP without response compression (`Cache-Control` unset), so Playwright CDP `encodedDataLength` reflects raw JS bodies plus ~`205 B`/response HTTP headers (e.g., pre-integration `final-excellence-release` export measured `494,597 B` CDP vs `493,162 B` raw payload across `7` scripts on `/chronicle/`, and `0` extra hover/speculative prefetch bursts).
+  3. **Live LiteSpeed/cPanel HTTPS wire transfers:** actual compressed over-the-wire transfer sizes (`br` or `gzip`) depend on live host compression settings and remain `[VERIFICATION REQUIRED]` during authenticated staging.
 
 ## Architecture and deferred loading
 
 Next.js App Router static export and existing domain ownership remain unchanged. The three WebGL engines (Monument on `/`, Topology on `/events/`, Sanctum on `/chronicle/`), Anime.js (Monument), and Motion lightbox viewer (album routes) load strictly after deliberate visitor activation. Speculative prefetching is disabled on interactive triggers (`prefetch={false}`), and Gallery pages emit bounded HTML slices. All post-activation chunk costs remain separately measured and tracked.
 
-Production staging verification on the target LiteSpeed/cPanel host and explicit owner cutover authorization remain mandatory operational gates in `DEPLOYMENT.md`.
+Production staging verification on the target LiteSpeed/cPanel host, `v1.0.0` release tagging after staging acceptance, and explicit owner cutover authorization remain mandatory operational gates in `DEPLOYMENT.md`.
