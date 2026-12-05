@@ -1,0 +1,1780 @@
+{
+  "schemaVersion": 1,
+  "sourceOfTruth": true,
+  "scope": {
+    "legacyEntryFiles": 42,
+    "additionalLegacyEndpoints": ["contactform/"],
+    "notes": "Sanitized structured evidence only. Asset bytes, raw reports, personal contacts, roll numbers, and student identifiers are excluded."
+  },
+  "events": [
+    {
+      "slug": "acm-dsp-talk-2024",
+      "title": "ACM Distinguished Speaker Talk: Conservative View of IoT",
+      "date": "2024-10-15",
+      "academicYear": "2024-2025",
+      "description": "An ACM Distinguished Speaker talk on the Internet of Things.",
+      "speakers": [
+        {
+          "name": "Dr. Prasant Misra",
+          "role": "Senior Scientist",
+          "organization": "Tata Consultancy Services Research"
+        }
+      ],
+      "contentPath": "src/content/events/2024/acm-dsp-talk-2024.md",
+      "sourcePaths": ["events_2024.html", "acm_dsp.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/acm-dsp-talk-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "algorithms-seminar-2025",
+      "title": "Seminar: Algorithms, What and Why",
+      "date": "2025-02-27",
+      "academicYear": "2024-2025",
+      "description": "A seminar on algorithms.",
+      "speakers": [
+        {
+          "name": "Dr. Venkatesh Raman",
+          "organization": "Institute of Mathematical Sciences"
+        }
+      ],
+      "contentPath": "src/content/events/2025/algorithms-seminar-2025.md",
+      "sourcePaths": ["events_2024.html", "seminar.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/algorithms-seminar-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "app-development-contest-2022",
+      "title": "App Development Contest",
+      "date": "2022-05-26",
+      "academicYear": "2021-2022",
+      "description": "A team contest for second- and third-year students to design an innovative app with social impact.",
+      "speakers": [],
+      "contentPath": "src/content/events/2022/app-development-contest-2022.md",
+      "sourcePaths": ["events_2021.html", "appdevelopment.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/app-development-contest-2022/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "asymptotic-analysis-webinar-2020",
+      "title": "Webinar: Asymptotic Analysis of Algorithms",
+      "date": "2020-07-08",
+      "academicYear": "2020-2021",
+      "description": "An online ACM webinar on the asymptotic analysis of algorithms.",
+      "speakers": [
+        {
+          "name": "Dr. P. Venkata Subba Reddy",
+          "role": "Assistant Professor, Department of CSE",
+          "organization": "NIT Warangal"
+        }
+      ],
+      "contentPath": "src/content/events/2020/asymptotic-analysis-webinar-2020.md",
+      "sourcePaths": ["events_2020.html", "webinar_july_8.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/asymptotic-analysis-webinar-2020/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "aws-workshop-2019",
+      "title": "AWS Workshop",
+      "date": "2019-08-08",
+      "academicYear": "2019-2020",
+      "description": "A session on Amazon Web Services for students.",
+      "speakers": [],
+      "contentPath": "src/content/events/2019/aws-workshop-2019.md",
+      "sourcePaths": ["events_2019.html", "aws_workshop.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/aws-workshop-2019/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The annual listing card titles AWS Workshop on 8 August 2019. The orphan detail page titles AWS Seminar on 13 September 2019 but copies Coding Contest prose. The listing title and date are retained; the conflict remains explicit."
+    },
+    {
+      "slug": "big-data-analytics-webinar-2021",
+      "title": "Webinar: Big Data Analytics",
+      "date": "2021-12-16",
+      "academicYear": "2021-2022",
+      "description": "An online ACM webinar on big data analytics.",
+      "speakers": [
+        {
+          "name": "Dr. G. R. Gangadharan",
+          "role": "Associate Professor, Department of Computer Applications",
+          "organization": "NIT Tiruchirappalli"
+        }
+      ],
+      "contentPath": "src/content/events/2021/big-data-analytics-webinar-2021.md",
+      "sourcePaths": ["events_2021.html", "webinar_dec_16.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/big-data-analytics-webinar-2021/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "code-arena-2024",
+      "title": "Code Arena",
+      "date": "2024-10-24",
+      "academicYear": "2024-2025",
+      "description": "A competitive coding event open to students across departments, with cash awards.",
+      "speakers": [],
+      "contentPath": "src/content/events/2024/code-arena-2024.md",
+      "sourcePaths": ["events_2024.html", "code_arena.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/code-arena-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "code-challengers-2025",
+      "title": "Code Challengers",
+      "date": "2025-09-18",
+      "academicYear": "2025-2026",
+      "description": "An offline algorithmic programming contest for second-year students.",
+      "speakers": [],
+      "contentPath": "src/content/events/2025/code-challengers-2025.md",
+      "sourcePaths": ["events_2025.html", "code_challengers.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/code-challengers-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "code-clash-2024",
+      "title": "Code Clash",
+      "date": "2024-05-14",
+      "academicYear": "2023-2024",
+      "description": "A competitive coding event open to students across departments.",
+      "speakers": [],
+      "contentPath": "src/content/events/2024/code-clash-2024.md",
+      "sourcePaths": ["events_2023.html", "codeclash2024.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/code-clash-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "coding-contest-2019",
+      "title": "Coding Contest",
+      "date": "2019-09-13",
+      "academicYear": "2019-2020",
+      "description": "A programming contest for second-year students to build their coding skills.",
+      "speakers": [],
+      "contentPath": "src/content/events/2019/coding-contest-2019.md",
+      "sourcePaths": ["events_2019.html", "coding_event.html", "coding_none.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/coding-contest-2019/",
+      "evidenceLabels": ["FACT"],
+      "evidence": "The unlinked coding_none.html duplicates the supported event and is retired as an entry point."
+    },
+    {
+      "slug": "data-structure-quest-2024",
+      "title": "Data Structure Quest",
+      "date": "2024-05-10",
+      "academicYear": "2023-2024",
+      "description": "A quiz competition on fundamental and advanced data structure concepts.",
+      "speakers": [],
+      "contentPath": "src/content/events/2024/data-structure-quest-2024.md",
+      "sourcePaths": ["events_2023.html", "dsaquest2024.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/data-structure-quest-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "data-structure-quest-2025",
+      "title": "Data Structure Quest",
+      "date": "2025-09-17",
+      "academicYear": "2025-2026",
+      "description": "An offline contest for third-year students on implementing efficient data structures.",
+      "speakers": [],
+      "contentPath": "src/content/events/2025/data-structure-quest-2025.md",
+      "sourcePaths": ["events_2025.html", "data_structure_quest.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/data-structure-quest-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "distinguished-speaker-program-2023",
+      "title": "ACM Distinguished Speaker Program: Exploring Blockchain Technology",
+      "date": "2023-05-25",
+      "academicYear": "2022-2023",
+      "description": "An ACM Distinguished Speaker talk on blockchain technology.",
+      "speakers": [
+        {
+          "name": "Dr. Aswani Kumar Cherukuri",
+          "role": "Professor, School of Information Technology and Engineering",
+          "organization": "Vellore Institute of Technology, Vellore"
+        }
+      ],
+      "contentPath": "src/content/events/2023/distinguished-speaker-program-2023.md",
+      "sourcePaths": ["event.html", "events_2022.html", "acmdsp.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/distinguished-speaker-program-2023/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "eminent-speaker-program-2020",
+      "title": "ACM Eminent Speaker Program: Security and Trust in Networks",
+      "date": "2020-03-06",
+      "academicYear": "2019-2020",
+      "description": "An ACM India Eminent Speaker talk on security and trust in networks.",
+      "speakers": [
+        {
+          "name": "Kaarthik Sivakumar",
+          "role": "Principal Engineer",
+          "organization": "Cisco"
+        }
+      ],
+      "contentPath": "src/content/events/2020/eminent-speaker-program-2020.md",
+      "sourcePaths": ["events_2019.html", "eminent_speaker.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/eminent-speaker-program-2020/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "eminent-speaker-program-2021",
+      "title": "ACM Eminent Speaker Program: Smart Healthcare System",
+      "date": "2021-04-22",
+      "academicYear": "2020-2021",
+      "description": "An ACM Eminent Speaker talk on smart healthcare systems with a special focus on the COVID pandemic.",
+      "speakers": [
+        {
+          "name": "Dr. Balamurugan Shanmugam",
+          "role": "Director, R&D",
+          "organization": "Intelligent Research Consultancy Services, Coimbatore"
+        }
+      ],
+      "contentPath": "src/content/events/2021/eminent-speaker-program-2021.md",
+      "sourcePaths": ["events_2020.html", "acmesp21.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/eminent-speaker-program-2021/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "hackblitz-2026",
+      "title": "HackBlitz '26",
+      "date": "2026-01-02",
+      "academicYear": "2025-2026",
+      "description": "A chapter hackathon with an online preliminary round and an offline grand finale at the CIT campus.",
+      "speakers": [],
+      "contentPath": "src/content/events/2026/hackblitz-2026.md",
+      "sourcePaths": ["events_2025.html", "hackblitz.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/hackblitz-2026/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The listing and primary event date are the online preliminary round on 2 January 2026. The offline grand finale is a second round on 9 January 2026, not a replacement for the listing date."
+    },
+    {
+      "slug": "half-yearly-meet-2019",
+      "title": "Half Yearly Meet",
+      "date": "2019-10-26",
+      "academicYear": "2019-2020",
+      "description": "The chapter's half-yearly meeting.",
+      "speakers": [],
+      "contentPath": "src/content/events/2019/half-yearly-meet-2019.md",
+      "sourcePaths": ["events_2019.html", "half_yearly.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/half-yearly-meet-2019/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The listing and detail heading support 26 October 2019. The detail body copies Coding Contest prose, so that prose is not evidence about the meeting."
+    },
+    {
+      "slug": "hour-of-code-contest-2020",
+      "title": "Hour of Code Contest",
+      "date": "2020-02-20",
+      "academicYear": "2019-2020",
+      "description": "A one-hour Java programming contest for second-year students.",
+      "speakers": [],
+      "contentPath": "src/content/events/2020/hour-of-code-contest-2020.md",
+      "sourcePaths": ["index.html", "check2.html", "events_2019.html", "2_event.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/hour-of-code-contest-2020/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The annual listing and detail page agree on 20 February 2020. Homepage announcements swap this date with the Problem Solving event, so the agreeing listing/detail evidence is retained."
+    },
+    {
+      "slug": "hour-of-coding-2023",
+      "title": "Hour of Coding",
+      "date": "2023-06-28",
+      "academicYear": "2022-2023",
+      "description": "A coding challenge event for second-year students.",
+      "speakers": [],
+      "contentPath": "src/content/events/2023/hour-of-coding-2023.md",
+      "sourcePaths": ["event.html", "events_2022.html", "hourofcoding.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/hour-of-coding-2023/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "ideathon-2021",
+      "title": "Ideathon",
+      "date": "2021-04-29",
+      "academicYear": "2020-2021",
+      "description": "An ideathon hosted during the 2020-2021 academic term.",
+      "speakers": [],
+      "contentPath": "src/content/events/2021/ideathon-2021.md",
+      "sourcePaths": ["events_2020.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/ideathon-2021/",
+      "evidenceLabels": ["FACT", "UNKNOWN"],
+      "evidence": "The annual listing supplies the title and date; no detail page or further description was observed."
+    },
+    {
+      "slug": "poster-making-contest-2019",
+      "title": "Poster Making Contest",
+      "date": "2019-09-06",
+      "academicYear": "2019-2020",
+      "description": "An overnight poster design contest for third-year students, themed on department symposium events.",
+      "speakers": [],
+      "contentPath": "src/content/events/2019/poster-making-contest-2019.md",
+      "sourcePaths": ["events_2019.html", "poster_making.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/poster-making-contest-2019/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "slug": "prayatna-2025",
+      "title": "Prayatna 2.0 National Hackathon",
+      "date": "2025-02-13",
+      "academicYear": "2024-2025",
+      "description": "A national-level, 36-hour online hackathon for second- and third-year engineering teams.",
+      "speakers": [],
+      "contentPath": "src/content/events/2025/prayatna-2025.md",
+      "sourcePaths": ["events_2024.html", "prayatna.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/prayatna-2025/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The annual listing and detail heading give 13 February 2025, while the narrative says only February 2025. The exact agreeing heading/listing date is retained without treating the narrative as contradictory day-level evidence."
+    },
+    {
+      "slug": "problem-solving-real-world-applications-2020",
+      "title": "Problem Solving on Real World Applications",
+      "date": "2020-02-27",
+      "academicYear": "2019-2020",
+      "description": "A long-programming contest for third-year students on applying data structures to practical problems.",
+      "speakers": [],
+      "contentPath": "src/content/events/2020/problem-solving-real-world-applications-2020.md",
+      "sourcePaths": ["index.html", "check2.html", "events_2019.html", "3_event.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/problem-solving-real-world-applications-2020/",
+      "evidenceLabels": ["FACT", "RISK"],
+      "evidence": "The annual listing and detail page agree on 27 February 2020. Homepage announcements swap this date with Hour of Code, so the agreeing listing/detail evidence is retained."
+    },
+    {
+      "slug": "resume-building-contest-2019",
+      "title": "Resume Building Contest",
+      "date": "2019-08-20",
+      "academicYear": "2019-2020",
+      "description": "A contest for final-year students on preparing clear, relevant resumes for placements.",
+      "speakers": [],
+      "contentPath": "src/content/events/2019/resume-building-contest-2019.md",
+      "sourcePaths": ["index.html", "check2.html", "resume_building.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/resume-building-contest-2019/",
+      "evidenceLabels": ["FACT", "INFERENCE"],
+      "evidence": "The homepage and detail page support the 20 August 2019 event. It is absent from annual listings; 2019-2020 membership is inferred from its date and the archive containing the earlier August event."
+    },
+    {
+      "slug": "reverse-coding-2022",
+      "title": "Reverse Coding",
+      "date": "2022-05-12",
+      "academicYear": "2021-2022",
+      "description": "A reverse coding contest for second-year students.",
+      "speakers": [],
+      "contentPath": "src/content/events/2022/reverse-coding-2022.md",
+      "sourcePaths": ["events_2021.html", "reversecoding.html"],
+      "classification": "MIGRATE",
+      "canonicalDestination": "/events/reverse-coding-2022/",
+      "evidenceLabels": ["FACT"]
+    }
+  ],
+  "entries": [
+    {
+      "sourcePaths": ["index.html"],
+      "classification": "REBUILD",
+      "urlAction": "serve-directly",
+      "canonicalDestination": "/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["contact.html"],
+      "classification": "REBUILD",
+      "urlAction": "redirect",
+      "canonicalDestination": "/contact/",
+      "evidenceLabels": ["FACT", "UNKNOWN"]
+    },
+    {
+      "sourcePaths": ["amtacm.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/about/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["amtcit.html"],
+      "classification": "CONSOLIDATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/about/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["Officers.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/people/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["officer-grid.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/people/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["event.html"],
+      "classification": "RETIRE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2019.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2019-2020/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2020.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2020-2021/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2021.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2021-2022/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2022.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2022-2023/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2023.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2023-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2024.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2024-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["events_2025.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/year/2025-2026/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["eminent_speaker.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/eminent-speaker-program-2020/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["half_yearly.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/half-yearly-meet-2019/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["2_event.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/hour-of-code-contest-2020/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["3_event.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/problem-solving-real-world-applications-2020/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["coding_event.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/coding-contest-2019/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["poster_making.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/poster-making-contest-2019/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["resume_building.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/resume-building-contest-2019/",
+      "evidenceLabels": ["FACT", "INFERENCE"]
+    },
+    {
+      "sourcePaths": ["aws_workshop.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/aws-workshop-2019/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["webinar_july_8.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/asymptotic-analysis-webinar-2020/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["acmesp21.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/eminent-speaker-program-2021/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["webinar_dec_16.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/big-data-analytics-webinar-2021/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["reversecoding.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/reverse-coding-2022/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["appdevelopment.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/app-development-contest-2022/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["acmdsp.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/distinguished-speaker-program-2023/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["hourofcoding.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/hour-of-coding-2023/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["codeclash2024.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/code-clash-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["dsaquest2024.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/data-structure-quest-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["code_arena.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/code-arena-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["acm_dsp.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/acm-dsp-talk-2024/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["seminar.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/algorithms-seminar-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["prayatna.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/prayatna-2025/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["code_challengers.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/code-challengers-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["data_structure_quest.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/data-structure-quest-2025/",
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["hackblitz.html"],
+      "classification": "MIGRATE",
+      "urlAction": "redirect",
+      "canonicalDestination": "/events/hackblitz-2026/",
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["coding_none.html"],
+      "classification": "RETIRE",
+      "urlAction": "retire",
+      "canonicalDestination": null,
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["check2.html"],
+      "classification": "RETIRE",
+      "urlAction": "retire",
+      "canonicalDestination": null,
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["img/event.html"],
+      "classification": "RETIRE",
+      "urlAction": "retire",
+      "canonicalDestination": null,
+      "evidenceLabels": ["FACT", "RISK"]
+    },
+    {
+      "sourcePaths": ["a2-default-index.php"],
+      "classification": "RETIRE",
+      "urlAction": "retire",
+      "canonicalDestination": null,
+      "evidenceLabels": ["FACT"]
+    },
+    {
+      "sourcePaths": ["contactform/"],
+      "classification": "RETIRE",
+      "urlAction": "retire",
+      "canonicalDestination": null,
+      "evidenceLabels": ["FACT", "UNKNOWN"]
+    }
+  ],
+  "assets": [
+    {
+      "url": "/files/acmHackathon2025-26.pdf",
+      "sourcePaths": ["hackblitz.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/files/CODING_CONTEST.pdf",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/files/ESP.pdf",
+      "sourcePaths": [
+        "acmdsp.html",
+        "appdevelopment.html",
+        "codeclash2024.html",
+        "dsaquest2024.html",
+        "eminent_speaker.html",
+        "hourofcoding.html",
+        "reversecoding.html",
+        "webinar_dec_16.html",
+        "webinar_july_8.html"
+      ],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/2_event/1.jpg",
+      "sourcePaths": ["3_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/10.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/11.jpg",
+      "sourcePaths": ["2_event.html", "events_2019.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/12.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/14.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/2.jpg",
+      "sourcePaths": ["3_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/3.jpg",
+      "sourcePaths": ["3_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/4.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/5.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/6.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/7.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2_event/8.jpg",
+      "sourcePaths": ["2_event.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/AppDevelopment/1.jpg",
+      "sourcePaths": ["appdevelopment.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/AppDevelopment/2.jpg",
+      "sourcePaths": ["appdevelopment.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/AppDevelopment/App Development.jpeg",
+      "sourcePaths": ["appdevelopment.html", "events_2021.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/AppDevelopment/runners.jpg",
+      "sourcePaths": ["appdevelopment.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/AppDevelopment/winners.jpg",
+      "sourcePaths": ["appdevelopment.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/reversecoding/1.jpeg",
+      "sourcePaths": ["reversecoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/reversecoding/2.jpeg",
+      "sourcePaths": ["reversecoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/reversecoding/Reverse coding.jpeg",
+      "sourcePaths": ["events_2021.html", "reversecoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/Webinar/1.jpg",
+      "sourcePaths": ["webinar_dec_16.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/Webinar/2.jpg",
+      "sourcePaths": ["webinar_dec_16.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2021/Webinar/webinar.jpg",
+      "sourcePaths": ["events_2021.html", "webinar_dec_16.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/ACM DSP/1.png",
+      "sourcePaths": ["acmdsp.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/ACM DSP/2.png",
+      "sourcePaths": ["acmdsp.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/ACM DSP/DSP_Poster.png",
+      "sourcePaths": ["acmdsp.html", "event.html", "events_2022.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/hourofcoding/1.jpg",
+      "sourcePaths": ["hourofcoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/hourofcoding/2.jpg",
+      "sourcePaths": ["hourofcoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2022/hourofcoding/HOC Event.png",
+      "sourcePaths": ["event.html", "events_2022.html", "hourofcoding.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/Code_Clash_Brochure.jpeg",
+      "sourcePaths": ["codeclash2024.html", "events_2023.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/CODECLASH/1.jpeg",
+      "sourcePaths": ["codeclash2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/CODECLASH/CodeClash_2.jpeg",
+      "sourcePaths": ["codeclash2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/DS_QUEST/DS_quest_1.jpeg",
+      "sourcePaths": ["dsaquest2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/DS_QUEST/DS_quest_2.jpeg",
+      "sourcePaths": ["dsaquest2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2023/DSA_Quest_Brochure.png",
+      "sourcePaths": ["dsaquest2024.html", "events_2023.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/acm_dsp/img1.jpg",
+      "sourcePaths": ["acm_dsp.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/acm_dsp/img2.jpg",
+      "sourcePaths": ["acm_dsp.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/acm_dsp/img3.jpg",
+      "sourcePaths": ["acm_dsp.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/acm_dsp/post_acm_dsp.png",
+      "sourcePaths": ["acm_dsp.html", "events_2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/code_arena/img01.JPG",
+      "sourcePaths": ["code_arena.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/code_arena/img02.JPG",
+      "sourcePaths": ["code_arena.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/code_arena/img1.JPG",
+      "sourcePaths": ["code_arena.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/code_arena/img2.JPG",
+      "sourcePaths": ["code_arena.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/code_arena/post_code_arena.PNG",
+      "sourcePaths": ["code_arena.html", "events_2024.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/hackathon/Panel 1 screen shots.pdf",
+      "sourcePaths": ["prayatna.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/hackathon/post_hackathon.jpg",
+      "sourcePaths": ["events_2024.html", "prayatna.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/seminar/img1.jpeg",
+      "sourcePaths": ["seminar.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/seminar/img2.jpeg",
+      "sourcePaths": ["seminar.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/seminar/img3.jpeg",
+      "sourcePaths": ["seminar.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/seminar/img4.jpeg",
+      "sourcePaths": ["seminar.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2024/seminar/post_seminar.png",
+      "sourcePaths": ["events_2024.html", "seminar.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2025/code_challengers/poster.jpeg",
+      "sourcePaths": ["events_2025.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/2025/data_structure_quest/poster.jpeg",
+      "sourcePaths": ["events_2025.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/acm.jpg",
+      "sourcePaths": ["amtacm.html", "check2.html", "index.html"],
+      "disposition": "replace",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Use an approved official chapter or institutional replacement rather than republishing this legacy image."
+    },
+    {
+      "url": "/img/apple-touch-icon.png",
+      "sourcePaths": [
+        "2_event.html",
+        "3_event.html",
+        "acm_dsp.html",
+        "acmdsp.html",
+        "acmesp21.html",
+        "amtacm.html",
+        "amtcit.html",
+        "appdevelopment.html",
+        "aws_workshop.html",
+        "check2.html",
+        "code_arena.html",
+        "code_challengers.html",
+        "codeclash2024.html",
+        "coding_event.html",
+        "coding_none.html",
+        "contact.html",
+        "data_structure_quest.html",
+        "dsaquest2024.html",
+        "eminent_speaker.html",
+        "event.html",
+        "events_2019.html",
+        "events_2020.html",
+        "events_2021.html",
+        "events_2022.html",
+        "events_2023.html",
+        "events_2024.html",
+        "events_2025.html",
+        "hackblitz.html",
+        "half_yearly.html",
+        "hourofcoding.html",
+        "index.html",
+        "officer-grid.html",
+        "Officers.html",
+        "poster_making.html",
+        "prayatna.html",
+        "resume_building.html",
+        "reversecoding.html",
+        "seminar.html",
+        "webinar_dec_16.html",
+        "webinar_july_8.html"
+      ],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/aws-seminar1.jpg",
+      "sourcePaths": ["aws_workshop.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/aws-seminar2.jpg",
+      "sourcePaths": ["aws_workshop.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/cit.jpg",
+      "sourcePaths": ["amtcit.html"],
+      "disposition": "replace",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Use an approved official chapter or institutional replacement rather than republishing this legacy image."
+    },
+    {
+      "url": "/img/cit1.jpg",
+      "sourcePaths": ["check2.html", "index.html"],
+      "disposition": "replace",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Use an approved official chapter or institutional replacement rather than republishing this legacy image."
+    },
+    {
+      "url": "/img/dr.sangeetha.jpg",
+      "sourcePaths": ["Officers.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/10.JPG",
+      "sourcePaths": ["eminent_speaker.html", "index.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/2.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/3.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/4.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/5.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/6.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/8.JPG",
+      "sourcePaths": ["eminent_speaker.html", "events_2019.html", "index.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/EMINENTSPEAKER/9.JPG",
+      "sourcePaths": ["eminent_speaker.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/event-1.jpg",
+      "sourcePaths": ["index.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-1.JPG"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
+      "url": "/img/event-2.JPG",
+      "sourcePaths": ["events_2019.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-3.jpg",
+      "sourcePaths": ["index.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-3.JPG"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
+      "url": "/img/event-4.jpg",
+      "sourcePaths": ["index.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding-w1.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w1.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
+      "url": "/img/event-coding-w1.jpg",
+      "sourcePaths": ["2_event.html", "aws_workshop.html", "coding_event.html", "coding_none.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding-w2.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w2.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
+      "url": "/img/event-coding-w2.jpg",
+      "sourcePaths": ["aws_workshop.html", "coding_event.html", "coding_none.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding-w3.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "case-mismatch",
+      "caseMatches": ["/img/event-coding-w3.jpg"],
+      "evidenceLabels": ["FACT", "RISK", "VERIFICATION REQUIRED"],
+      "reason": "No file matches the exact URL case. Verify host behavior on LiteSpeed staging."
+    },
+    {
+      "url": "/img/event-coding-w3.jpg",
+      "sourcePaths": ["aws_workshop.html", "coding_event.html", "coding_none.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding.jpg",
+      "sourcePaths": ["coding_event.html", "coding_none.html", "events_2019.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/event-coding1.jpg",
+      "sourcePaths": ["coding_event.html", "coding_none.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/favicon.png",
+      "sourcePaths": [
+        "2_event.html",
+        "3_event.html",
+        "acm_dsp.html",
+        "acmdsp.html",
+        "acmesp21.html",
+        "amtacm.html",
+        "amtcit.html",
+        "appdevelopment.html",
+        "aws_workshop.html",
+        "check2.html",
+        "code_arena.html",
+        "code_challengers.html",
+        "codeclash2024.html",
+        "coding_event.html",
+        "coding_none.html",
+        "contact.html",
+        "data_structure_quest.html",
+        "dsaquest2024.html",
+        "eminent_speaker.html",
+        "event.html",
+        "events_2019.html",
+        "events_2020.html",
+        "events_2021.html",
+        "events_2022.html",
+        "events_2023.html",
+        "events_2024.html",
+        "events_2025.html",
+        "hackblitz.html",
+        "half_yearly.html",
+        "hourofcoding.html",
+        "index.html",
+        "officer-grid.html",
+        "Officers.html",
+        "poster_making.html",
+        "prayatna.html",
+        "resume_building.html",
+        "reversecoding.html",
+        "seminar.html",
+        "webinar_dec_16.html",
+        "webinar_july_8.html"
+      ],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/geetha.jpg",
+      "sourcePaths": ["Officers.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/hackblitz_poster.jpg",
+      "sourcePaths": ["events_2025.html", "hackblitz.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/1.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/10.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/11.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/12.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/13.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/14.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/15.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/2.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/3.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/4.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/5.JPG",
+      "sourcePaths": ["events_2019.html", "half_yearly.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/half_yearly/6.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/half_yearly/7.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/half_yearly/8.JPG",
+      "sourcePaths": ["half_yearly.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/ideathon/ideathon.jpeg",
+      "sourcePaths": ["events_2020.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/img/2_event/11.jpg",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/apple-touch-icon.png",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/EMINENTSPEAKER/8.JPG",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/event-2.JPG",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/event-coding.jpg",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/favicon.png",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/half_yearly/5.JPG",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/poster3.png",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/img/resume.jpg",
+      "sourcePaths": ["img/event.html"],
+      "disposition": "retire",
+      "legacyStatus": "missing",
+      "evidenceLabels": ["FACT", "RISK"],
+      "reason": "Observed URL is already broken in the immutable legacy tree."
+    },
+    {
+      "url": "/img/office_bearers/adhithya.jpg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/office_bearers/faizan.jpg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/office_bearers/fateen.jpeg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/office_bearers/harish.jpg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/office_bearers/jefrina.jpg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/office_bearers/radesh.jpg",
+      "sourcePaths": ["officer-grid.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/poster-making1.jpg",
+      "sourcePaths": ["poster_making.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/poster-making2.jpg",
+      "sourcePaths": ["poster_making.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/poster.jpg",
+      "sourcePaths": ["poster_making.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/poster2.jpg",
+      "sourcePaths": ["poster_making.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/poster3.png",
+      "sourcePaths": ["events_2019.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/resume.jpg",
+      "sourcePaths": ["resume_building.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/speaker_22_apr/poster.jpg",
+      "sourcePaths": ["acmesp21.html", "events_2020.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    },
+    {
+      "url": "/img/webinar_july_8/asymptotic_poster.jpg",
+      "sourcePaths": ["events_2020.html", "webinar_july_8.html"],
+      "disposition": "authorization-required",
+      "legacyStatus": "present",
+      "evidenceLabels": ["FACT", "DECISION REQUIRED"],
+      "reason": "Review ownership, personal data, consent, visible text, and metadata before any migration."
+    }
+  ]
+}

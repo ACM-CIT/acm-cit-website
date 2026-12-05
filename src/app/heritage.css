@@ -1,0 +1,400 @@
+/* Heritage opening, archive consoles, and photographic editorial layouts. */
+.hero-sec .hero-grid-shell {
+  display: grid;
+  grid-template-areas: "copy" "stage" "console";
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(2rem, 4.5vw, 4.5rem) 2rem;
+  gap: 1.5rem;
+}
+.monument-copy {
+  grid-area: copy;
+  align-self: center;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+}
+.monument-copy .hero-h1 {
+  font-size: clamp(2.8rem, 5.4vw, 5.5rem);
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+  margin-block: 0.24em 0.2em;
+  text-wrap: balance;
+}
+.monument-copy .hero-lead {
+  max-width: 34ch;
+}
+.hero-sec .hero-stage {
+  grid-area: stage;
+  position: relative;
+  top: auto;
+  align-self: stretch;
+  height: auto;
+  max-height: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  isolation: isolate;
+}
+.hero-sec .hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 2% 3% 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse at 55% 57%,
+    transparent 0 36px,
+    #faba7d12 36px 37px,
+    transparent 37px 60px
+  );
+  mask-image: radial-gradient(ellipse at center, #000, transparent 74%);
+}
+.hero-sec .monument-standard .stage-still-img {
+  object-fit: contain;
+  filter: brightness(1.06);
+  mix-blend-mode: lighten;
+}
+.monument-console {
+  grid-area: console;
+  display: grid;
+  min-width: 0;
+  gap: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+.monument-console-mode {
+  padding-top: 0.15rem;
+}
+.heritage-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 0.3rem;
+}
+.heritage-index .yr-btn {
+  border: 0;
+  border-top: 1px solid var(--color-line-strong);
+  display: flex;
+  justify-content: space-between;
+  min-height: 44px;
+  min-width: 0;
+  position: relative;
+}
+.heritage-index .yr-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 2px;
+  height: 0.4rem;
+  background: var(--color-border-interactive);
+}
+.heritage-index .yr-btn[aria-pressed="true"] {
+  color: var(--color-amber-signal);
+  border-top-color: currentColor;
+}
+.heritage-index .yr-btn[aria-pressed="true"]::before {
+  background: currentColor;
+}
+.monument-year-index .review-photo-strip {
+  max-width: 56rem;
+}
+
+.topo-sec {
+  background: radial-gradient(ellipse at 31% 55%, #121317, var(--color-black) 64%);
+}
+.topo-sec .topo-shell {
+  grid-template-areas: "intro" "stage" "inspector";
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.topo-intro {
+  grid-area: intro;
+  display: grid;
+  gap: 0.8rem;
+  align-items: end;
+}
+.topo-intro h1 {
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+.topo-mode {
+  align-self: center;
+}
+.topo-sec .topo-stage {
+  grid-area: stage;
+  position: relative;
+  top: auto;
+  max-height: none;
+  aspect-ratio: 1.5;
+  background-color: transparent;
+}
+.topo-inspector {
+  grid-area: inspector;
+  border-top: 1px solid var(--color-line-strong);
+  padding-block: 0.8rem 1rem;
+  min-width: 0;
+}
+.topo-inspector .topology-event-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
+  gap: 0.45rem 0.9rem;
+  margin-block: 0.65rem;
+}
+.topo-inspector .topology-event-picker > li {
+  min-width: 0;
+}
+.topo-inspector .topology-event-picker .t-btn {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  height: auto;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+.topo-inspector .topology-event-picker .t-btn[aria-pressed="true"] {
+  background: #ff981a11;
+}
+.topo-track-description {
+  max-width: 46ch;
+  font-size: 0.84rem;
+  color: var(--color-ink-muted);
+}
+
+.chronicle-masthead {
+  background: linear-gradient(124deg, #151313, var(--color-black) 62%);
+}
+.chronicle-masthead h1 {
+  font-size: clamp(2.15rem, 4.3vw, 3.65rem);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.chronicle-masthead .chronicle-waypoints {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.chronicle-dossier .review-photo-strip {
+  margin-block-start: 1.4rem;
+}
+.chronicle-dossier .review-photo-strip figure:first-child img {
+  max-height: 22rem;
+}
+
+.people-directory {
+  display: grid;
+  gap: clamp(3rem, 7vw, 6rem);
+}
+.faculty-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: clamp(0.9rem, 2.5vw, 2.5rem);
+  margin-top: 1.5rem;
+}
+.faculty-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: var(--color-carbon);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.faculty-entry .faculty-portrait {
+  width: 100%;
+  height: 100%;
+  min-height: 9rem;
+  max-height: 17.5rem;
+  object-fit: cover;
+  object-position: 50% 29%;
+  aspect-ratio: 4/5;
+}
+.faculty-caption {
+  display: grid;
+  gap: 0.35rem;
+  align-content: center;
+  min-width: 0;
+  padding: clamp(0.6rem, 3vw, 2rem);
+}
+.faculty-caption h3,
+.people-ledger h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.4vw, 1.8rem);
+}
+.faculty-caption p,
+.faculty-history-note {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+.faculty-caption a {
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+.faculty-grid-archive .faculty-entry {
+  background: transparent;
+}
+.faculty-history-note {
+  margin-block-start: 0.6rem;
+}
+.people-ledger {
+  display: grid;
+  margin-top: 1.4rem;
+}
+.people-ledger li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr) minmax(4.6rem, 1fr);
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--color-line);
+}
+.people-ledger li p {
+  color: var(--color-ink-muted);
+  font-size: 0.82rem;
+}
+.people-ledger li h3 {
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+.gallery-covers .gallery-cover-label {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 0.45rem;
+  padding-block: 0.9rem 1.25rem;
+}
+.gallery-cover-label h2 {
+  margin: 0;
+  font-size: clamp(1.22rem, 1.85vw, 1.8rem);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.gallery-cover-label > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-filmstrip-shell {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 0.33rem;
+}
+.gallery-filmstrip {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.42rem;
+  justify-content: flex-start;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.gallery-filmstrip button {
+  flex: 0 0 clamp(3.5rem, 9vw, 5.4rem);
+  padding: 0;
+  scroll-snap-align: center;
+  aspect-ratio: 4/3;
+  opacity: 0.7;
+}
+.gallery-filmstrip button[aria-current] {
+  opacity: 1;
+  border-color: var(--color-amber-signal);
+}
+.gallery-filmstrip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-filmstrip-progress {
+  height: 2px;
+  transform-origin: left;
+  background: var(--color-amber-signal);
+}
+.gallery-viewer-navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.inquiry-slip {
+  background: var(--color-carbon);
+  border-inline-start: 2px solid var(--color-amber-signal);
+  padding: 1rem;
+  animation: draft-arrival 200ms var(--ease-out) both;
+}
+@keyframes draft-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 767px) {
+  .hero-sec .hero-stage:has([data-standard-stage]),
+  .topo-sec .topo-stage:has([data-standard-stage]) {
+    aspect-ratio: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 560px) {
+  .chronicle-masthead .chronicle-waypoints {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .gallery-viewer-navigation {
+    grid-template-rows: auto auto;
+    grid-template-columns: 1fr 1fr;
+  }
+  .gallery-filmstrip-shell {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .gallery-viewer-navigation button:last-child {
+    justify-self: end;
+  }
+}
+@media (min-width: 1000px) {
+  .hero-sec .hero-grid-shell {
+    grid-template-areas: "copy stage" "console console";
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: 1.25rem 2.25rem;
+  }
+  .hero-sec .hero-stage {
+    width: 100%;
+    aspect-ratio: 1.58;
+  }
+  .monument-console {
+    grid-template-columns: minmax(15rem, 0.68fr) minmax(0, 1.32fr);
+    gap: 2.4rem;
+  }
+  .topo-sec .topo-shell {
+    grid-template-areas: "intro intro" "stage inspector";
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 1.4rem 2.5rem;
+  }
+  .topo-intro {
+    grid-template-columns: 1fr 1.25fr auto;
+  }
+  .topo-intro > p {
+    margin-inline: 0.4rem;
+  }
+  .topo-mode {
+    padding-block: 0.65rem;
+  }
+  .topo-inspector {
+    padding-top: 1rem;
+  }
+  .gallery-covers li:nth-child(6n + 3) .gallery-cover-picture,
+  .gallery-covers li:nth-child(6n + 4) .gallery-cover-picture {
+    height: clamp(14rem, 21vw, 20rem);
+  }
+  .gallery-covers li:nth-child(6n + 5) .gallery-cover-picture,
+  .gallery-covers li:nth-child(6n + 6) .gallery-cover-picture {
+    height: clamp(18rem, 29vw, 27rem);
+  }
+}

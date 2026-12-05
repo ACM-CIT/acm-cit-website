@@ -1,0 +1,1 @@
+The exact upstream notices for runtime software and fonts are listed in public/third-party-notices.txt, which is included in the static website export. The site-specific license scope is documented in ASSET-NOTICES.md.

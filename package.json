@@ -1,32 +1,63 @@
 {
   "name": "acm-cit-website",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Statically exported website for the ACM CIT Student Chapter, Coimbatore Institute of Technology.",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.22.3",
+    "npm": "12.2.3"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.22.3",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "12.2.3",
+      "onFail": "error"
+    }
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "validate:export": "node scripts/validate-static-export.mjs",
+    "package:release": "node scripts/package-release.mjs",
+    "verify:release": "node scripts/package-release.mjs --verify",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:security": "node scripts/check-sensitive-data.mjs",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
+    "test:browser": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "animejs": "5.0.0",
+    "motion": "15.0.1",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "three": "0.187.0",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@fontsource-variable/space-grotesk": "5.3.0",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "eslint": "10.16.0",
+    "@types/three": "0.187.0",
+    "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "fflate": "0.8.3",
     "prettier": "3.10.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

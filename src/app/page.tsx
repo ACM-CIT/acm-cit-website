@@ -1,37 +1,44 @@
+import type { Metadata } from "next";
+import { getAnnouncements } from "@/features/about/get-announcements";
+import { ReviewPhoto } from "@/components/ui/ReviewPhoto";
+import { getEventMedia, getPhotos } from "@/lib/review-media";
+import { getAboutSections } from "@/features/about/get-about-content";
+import { getAllEvents, getEventAcademicYears } from "@/features/events/get-events";
+import { HomePageSections } from "@/features/home/components/HomePageSections";
+import { prepareHomeContent } from "@/features/home/home-content";
+import { getPeople } from "@/features/people/get-people";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function HomePage() {
+  const events = getAllEvents();
+  const spotlightSlug = events.some((event) => event.slug === "prayatna-2025")
+    ? "prayatna-2025"
+    : undefined;
+  const home = prepareHomeContent(
+    events,
+    getEventAcademicYears(),
+    getAboutSections()[0]?.body ?? "",
+    spotlightSlug,
+  );
+  const people = getPeople();
+  const spotlightImage = home.activitySpotlight
+    ? getEventMedia([home.activitySpotlight.slug])[home.activitySpotlight.slug]?.[0]
+    : undefined;
+  const activityPhoto = getPhotos("institution/activity")[0];
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-8 px-6 py-16">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-semibold tracking-wide text-acm-blue-strong uppercase">
-          Association for Computing Machinery
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">ACM CIT Student Chapter</h1>
-        <p className="text-lg text-ink-muted">
-          The ACM Student Chapter of Coimbatore Institute of Technology.
-        </p>
-      </header>
-
-      <section
-        aria-labelledby="site-status"
-        className="rounded-lg border-l-4 border-acm-blue bg-surface-muted p-6"
-      >
-        <h2 id="site-status" className="text-lg font-semibold">
-          This website is being rebuilt
-        </h2>
-        <p className="mt-2 text-ink-muted">
-          The chapter website is moving to a new platform. Event archives, chapter people and
-          contact details will return here as they are migrated.
-        </p>
-      </section>
-
-      <footer className="text-sm text-ink-muted">
-        <a
-          href="https://www.acm.org/"
-          className="font-medium text-acm-blue-strong underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acm-blue-strong"
-        >
-          About ACM (acm.org)
-        </a>
-      </footer>
-    </main>
+    <HomePageSections
+      {...home}
+      announcements={getAnnouncements()}
+      facultySponsors={people.facultySponsors}
+      officeBearersTerm={people.officeBearers.term}
+      spotlightImage={spotlightImage}
+      activityMediaSlot={
+        activityPhoto ? (
+          <ReviewPhoto image={activityPhoto} className="home-activity-photo" />
+        ) : undefined
+      }
+    />
   );
 }

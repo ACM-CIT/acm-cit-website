@@ -5,11 +5,14 @@
 /.next/
 /out/
 /build/
+/release/
 next-env.d.ts
 *.tsbuildinfo
 
 # Testing
 /coverage
+/playwright-report/
+/test-results/
 
 # Environment files (never commit secrets)
 .env
