@@ -17,7 +17,7 @@ This document records the frozen architecture for the ACM CIT website. It is ada
   - Chronicle (`/chronicle/`, permanent exhibition route) — **Spatial Sanctum** (`src/features/events/sanctum/`, reading solely from `features/events/`)
 - **Content dependencies:** `yaml` parses frontmatter (`src/lib/frontmatter.ts`). `react-markdown` renders Markdown bodies at build time in a Server Component with raw HTML skipped (`src/components/ui/Markdown.tsx`), so no Markdown code ships to the browser and no `dangerouslySetInnerHTML` is used.
 - **Event archives** follow the legacy academic-year grouping. Each record has an explicit `academicYear` (for example `"2019-2020"`) separate from its chronological `date`, and `/events/year/[year]/` is generated per academic year. Narrow schema amendment to v2.2: `academicYear` is required, and `date` may be `YYYY-MM` when the source gives no day. Storage stays `src/content/events/{calendar year of date}/{slug}.md`.
-- **Legacy redirects and host hardening** are deployment configuration in `public/.htaccess`, copied to `out/.htaccess` by the build and kept out of `src/`. The candidate has 37 explicit mappings plus HTTPS, security-header, cache, directory-index and 404 intent. Source tests validate the manifest/configuration contract; every Apache/LiteSpeed directive remains [VERIFICATION REQUIRED] on staging.
+- **Legacy redirects and host hardening** live in `public/.htaccess`, which the build copies to `out/.htaccess`. The production package carries 37 explicit mappings plus HTTPS, security and cache headers, directory index settings and custom 404 behavior. Source tests validate the manifest contract. [Release readiness](RELEASE-READINESS.md) records live acceptance, and [deployment](DEPLOYMENT.md) defines host checks for future releases.
 - **Release boundary:** `scripts/package-release.mjs` reads allowed deployable files from `out/` only, rejects symlinks and non-deployable paths, and writes an ignored deterministic ZIP with internal and external SHA-256 evidence. This build-time tool does not change the production architecture or authorize deployment.
 - **Performance (`v1.0.0`):** the HTML budget (`< 40,000 B`) and the approved `v1.0.0` initial route JavaScript ceilings (`< 150,000 B` gzip and `< 130,000 B` Brotli, per [`docs/decisions/001-initial-release-amendment.md`](docs/decisions/001-initial-release-amendment.md)) are enforced blocking gates in CI. The original `< 100,000 B` threshold remains visible as an optimization objective (`docs/decisions/001-route-javascript-budget.md`).
 
@@ -43,7 +43,7 @@ ACM-CIT-Website/
 │   ├── content/         events/{year}/*.md, people/people.json, about/*.md, about/announcements.json
 │   └── lib/             frontmatter.ts, format-date.ts, approved-media.json, review-media.ts, experience-capabilities.ts, three-studio.ts
 ├── docs/                migration evidence, decisions, parity matrices and handover
-├── public/              .htaccess (deployment candidate), robots.txt, third-party-notices.txt, images/
+├── public/              .htaccess (packaged hosting rules), robots.txt, third-party-notices.txt, images/
 ├── scripts/             architecture/security/export/server/package/media build-time tools
 ├── tests/               cross-cutting migration, export, deployment, package and browser tests
 ├── playwright.config.ts localhost-only browser test configuration
@@ -164,9 +164,9 @@ Local review imagery uses an external manifest and pre-sized local WebP derivati
 
 ## 7. Open items
 
-- `[VERIFICATION REQUIRED]` All `.htaccess` HTTPS, redirect, header, cache, index, `.well-known/acme-challenge/`, compression, and 404 behavior on LiteSpeed staging, including proxy and CSP compatibility.
+- `[VERIFICATION REQUIRED]` Repeat the relevant host checks after changes to LiteSpeed, proxies, TLS, or `.htaccess`. Track actual certificate renewal and remaining device coverage separately from the completed v1.0.0 checks.
 - `[VERIFICATION REQUIRED]` Physical-device mobile/tablet testing and manual accessibility verification beyond headless desktop Chromium WebGL tests and automated axe checks.
-- `[DECISION REQUIRED]` Deployment operator/backup ownership, unresolved `www` DNS handling alongside canonical `cit.acm.org`, and explicit staging/cutover/tag authorization (`v1.0.0` tag held until staging acceptance).
+- `[DECISION REQUIRED]` Confirm operational ownership, staging and backup retention, and unresolved `www` DNS alongside canonical `cit.acm.org`. [Operational handover](docs/handover.md#operational-handover)
 - `[DECISION REQUIRED]` Future static-compatible contact form relay if replacing the `v1.0.0` `mailto:` draft composer, confirmation of current student officer term, and post-`v1.0.0` decomposition of large WebGL scene modules (`MonumentScene.tsx`, `TopologyScene.tsx`, `SanctumScene.tsx`).
 - `[DECISION REQUIRED]` Publication review for remaining excluded legacy student portraits, raw PDFs, the detached undated `"26th Sep"` Half-Yearly Meet invitation, and legacy landline verification.
 

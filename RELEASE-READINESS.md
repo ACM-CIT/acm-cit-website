@@ -1,25 +1,29 @@
-# Release Readiness (`v1.0.0` Release Candidate)
+# Release Readiness
 
-This checklist prepares the modernized ACM CIT Student Chapter static website from verified chapter records as of 5 December 2026 (`25` historical events from `2019–2026`, `2` current faculty sponsors + `2` historical former sponsors, scrubbed office-bearer roster, local `mailto:` inquiry composer, Standard-first Monument/Topology/Sanctum 3D experiences, and Gallery).
+The ACM CIT website went live on **6 December 2026** at [cit.acm.org](https://cit.acm.org/). [ACM CIT Website v1.0.0](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) is the immutable release in the private repository.
 
-## Verified engineering & compliance state
+| Released item          | Verified identity                                                  |
+| ---------------------- | ------------------------------------------------------------------ |
+| Application commit     | `f7ee9a1f582da48fbb61ed1cfcdc30d707835971`                         |
+| Git tree               | `7e4608f254059e61a76a2c16234bede8adad5077`                         |
+| Annotated tag object   | `8bee6d4ab35feaacfe5bbbbb158e1e9febb955dd`                         |
+| Deployment ZIP SHA-256 | `6af3f6172584e2e092d75a704589ff40905a948d4b202edf181b123a10037b61` |
 
-- **Approved initial-release budgets (`v1.0.0`):** [`docs/decisions/001-initial-release-amendment.md`](docs/decisions/001-initial-release-amendment.md) is **approved**, enforcing `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial external route JavaScript in `npm run validate:export` and GitHub Actions CI. The original `< 100,000 B` threshold stays tracked in [`docs/decisions/001-route-javascript-budget.md`](docs/decisions/001-route-javascript-budget.md) as a long-term `[OPTIMIZATION OBJECTIVE]`.
-- **Three distinct performance layers:** Build-time export compression checks (`gzip`/`Brotli` in `validate:export`), local identity-encoded `serve-static-export.mjs` CDP wire bytes (raw bodies + HTTP headers), and live LiteSpeed/cPanel compressed wire transfer (`[VERIFICATION REQUIRED]` on staging) are tracked separately without conflation.
-- **Release provenance vs. packaging determinism:** `npm run package:release` guarantees deterministic ZIP output across repeated invocations over identical `out/` files, not independent cross-machine build reproducibility. Final provenance binds the exact `main` commit SHA, Git tree SHA, `package-lock.json` SHA-256, toolchain (`Node 24.22.3`, `npm 12.2.3`, Ubuntu Linux), CI run, `release-manifest.json`, `SHA256SUMS`, and final ZIP SHA-256 together.
-- **Media intake, institutional marks & historical accuracy:** Official CIT crest and ACM emblem are approved in authentic colors (`public/images/brand/`). The production media registry (`src/lib/approved-media.json`) registers `141` EXIF-stripped verified WebP derivatives in `public/images/approved/` verified by SHA-256 at export validation. An undated `"26th Sep"` `IT-213` Half-Yearly Meet invitation (`ev-halfyearly-2019-poster`, previously carrying incorrect `28 September` alt text under `2019-10-26`) has been detached and withheld while preserving source evidence (`f7ace6e73413bd973a0c976989bdd8f914a40b7faa78840cea87025c1c38c234`). Unverified student portraits and raw legacy PDFs remain withheld outside the repository.
-- **Security, private repo hygiene & modularity:** Secret/PII checks (`npm run check:security`), ESLint module boundaries + AST graph verification (`npm run check:architecture`), and exclusion of private GitHub repository links from public navigation (`src/components/shell/navigation.ts`) keep the public export clean. Large 3D scene-module decomposition (`MonumentScene.tsx`, `TopologyScene.tsx`, `SanctumScene.tsx`) is explicitly deferred to post-`v1.0.0` maintenance.
+The release contains the exact 512-file ZIP, its checksum sidecar, and detached `SHA256SUMS`. The tag, downloaded assets, and release attestation were verified. Build provenance separately binds the export to the pinned Linux toolchain, lockfile and manifests. Documentation-only changes do not alter the deployed application.
 
-## Verification limitations (`[VERIFICATION REQUIRED]`)
+## Technical and browser acceptance
 
-Automated CI checks pass on Ubuntu headless Chromium, which **does not cover**:
+- The staging qualifier recorded `PASS=17 OBSERVATION=1 FAIL=2 SKIP=0 NOT_VERIFIED=1`. The two ACME failures were reconciled through direct, unauthenticated HTTP 200 and exact-body checks with extensionless token paths on both staging hostnames. Independent WSL checks verified complete input consumption and decoded SHA-256 parity on all 11 Brotli chunks. Preserve the original qualifier exit status and the follow-up evidence separately.
+- The owner recorded successful inode-preserving activation, 54 external production smoke requests across both hostnames, and successful HTTP-01 challenge delivery and probe cleanup. Keep exact hosting paths, terminal transcripts, and recovery details in restricted operational records.
+- DEPLOY-05C recorded **PASS WITH OBSERVATIONS** across 12 production URLs and 23 page-viewport audits. Headless Chrome and SwiftShader WebGL2 exercised all three immersive experiences. The sampled scope showed zero runtime JavaScript errors, CSP violations, broken images after scrolling, or horizontal overflow. Gallery keyboard controls and focus restoration and the contact draft workflow were also verified.
+- Three non-blocking P3 observations remain. Chrome’s automatic `/favicon.ico` request returns 404. Chronicle’s first **Next exhibit** click from overview selects the exhibit already shown before another click advances it. The emulated mobile drawer shows faint background text through the panel.
 
-1. **Mobile/tablet live WebGL lifecycle tests:** Playwright skips the desktop `WebGL Immersive 3D lifecycle` suite on mobile (`360x800`) and tablet (`768x1024`) viewports (`20 skipped` of `114` total browser cases).
-2. **Physical hardware & Safari/iOS WebKit:** Headless SwiftShader Chromium cannot substitute for real mobile/tablet touch, WebGL context limits, and Safari/WebKit testing on physical devices.
-3. **Full WCAG 2.2 AA conformance:** `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) verifies automated rules on tested views; it does **not** prove full manual WCAG 2.2 AA compliance (screen-reader narration, focus/reflow with dynamic states, cognitive checks).
+Desktop, tablet and mobile-size viewports were checked in Chrome. Physical mobile/tablet hardware, Safari/iOS WebKit, device-native email handoff and full manual WCAG 2.2 AA conformance remain outside the evidence. The frozen Linux browser suite recorded 94 passes and 20 viewport-scoped skips.
 
-## Held promotion, staging & institutional confirmations
+## Release policy and follow-up
 
-- **Held until staging acceptance:** Git tag `v1.0.0`, GitHub Release creation, public repository visibility change (kept `PRIVATE`), and production cutover on `cit.acm.org` (`www.cit.acm.org` DNS treated separately).
-- **Pre-cutover staging & operational checks:** Complete every row of [`DEPLOYMENT.md`](DEPLOYMENT.md) (read-only preflight, backup + SHA-256 + restoration rehearsal, authenticated LiteSpeed staging, header collisions, AutoSSL `.well-known/acme-challenge/`, compression, exclusions, controlled non-atomic cutover, rollback readiness).
-- **Institutional confirmations remaining:** Confirm current student office-bearer term (`term: null`), assign backup/deployment/rollback owners, optionally choose a static-compatible remote contact relay later beyond the shipped `mailto:` composer, and decide future disposition of withheld student portraits, raw PDFs, legacy landline, and the detached undated `"26th Sep"` Half-Yearly invitation. See [`ASSET-NOTICES.md`](ASSET-NOTICES.md).
+- The [Decision 001 amendment](docs/decisions/001-initial-release-amendment.md) enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli for initial external route JavaScript. Verified release maxima were 39,425 B, 147,264 B, and 126,162 B respectively. Dynamic LiteSpeed Brotli transfer and the longer-term `< 100,000 B` objective remain separate optimization work.
+- Keep [Dependabot #1](SECURITY.md#development-dependency-triage) open for a separate development dependency update.
+- Keep the repository private. Public visibility requires separate history, evidence, and asset-distribution review under the [asset notices](ASSET-NOTICES.md). Verification of current officer terms, withheld media and legacy contact ownership remains institutional work.
+- Track actual certificate renewal separately from successful ACME challenge delivery. Check `www.cit.acm.org` DNS and TLS independently from the canonical URL and hosting alias.
+- Use the [deployment guide](DEPLOYMENT.md) and [handover](docs/handover.md) for owner assignments, monitoring, restoration rehearsals and retained recovery evidence.

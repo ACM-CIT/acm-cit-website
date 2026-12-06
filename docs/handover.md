@@ -1,6 +1,6 @@
 # Handover guide (`v1.0.0`)
 
-Release status: **`v1.0.0` software and initial-release performance gates approved.** Production cutover on `cit.acm.org` remains subject to LiteSpeed/cPanel staging verification and owner cutover sign-off in `DEPLOYMENT.md`.
+The [immutable v1.0.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) is live at [cit.acm.org](https://cit.acm.org/). [Release readiness](../RELEASE-READINESS.md) records the deployed source and acceptance scope.
 
 ## Local setup
 
@@ -53,19 +53,19 @@ Then run `npm run package:release` again and confirm `release/acm-cit-website.zi
 
 Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts` (`94 passed, 20 viewport-scoped skipped`). They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), and desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, Standard-first/no-overflow guarantees, automated axe checks (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`), internal links, and HTTP/console errors.
 
-**Known verification boundaries:** live WebGL GPU lifecycle checks run on desktop (`1440x900`) only and are skipped (`20`) on mobile/tablet projects; physical mobile/tablet hardware, Safari/WebKit, and full manual WCAG 2.2 AA conformance remain outside headless Chromium coverage and must be verified on real devices during staging acceptance. [Build and package](../DEPLOYMENT.md#build-and-package)
+**Known verification boundaries:** live WebGL GPU lifecycle checks run on desktop (`1440x900`) only and are skipped (`20`) on mobile/tablet projects; physical mobile/tablet hardware, Safari/WebKit, and full manual WCAG 2.2 AA conformance remain outside the completed headless and emulated checks. [Build and package](../DEPLOYMENT.md#build-and-package)
 
 ## CI behavior
 
 `.github/workflows/ci.yml` runs once for pull requests into `main` and for pushes to `main`. The job has read-only permissions and SHA-pinned actions. It verifies Node.js 24.22.3 and npm 12.2.3 before dependency installation, then runs dependency-tree/audit, architecture/security, type/lint/format/Vitest, build/export, Chromium browser and release-package checks.
 
-`validate:export` enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial route JavaScript per approved [`decisions/001-initial-release-amendment.md`](decisions/001-initial-release-amendment.md), while logging routes above `100,000 B` under `[OPTIMIZATION OBJECTIVE]`. Host-specific `.htaccess` execution still requires cPanel staging verification.
+`validate:export` enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli initial route JavaScript per approved [`decisions/001-initial-release-amendment.md`](decisions/001-initial-release-amendment.md), while logging routes above `100,000 B` under `[OPTIMIZATION OBJECTIVE]`. Future host or deployment changes require renewed cPanel verification.
 
 ## Deterministic ZIP packaging vs. build reproducibility
 
 `npm run package:release` reads deployable files from `out/` only, uses sorted paths and fixed ZIP metadata, embeds hidden `.htaccess`, writes detached verification metadata (`release/release-manifest.json` and `release/SHA256SUMS`) alongside `release/acm-cit-website.zip.sha256` outside the ZIP, and reopens the archive to check every entry hash. Repeated runs over an **unchanged `out/` directory** are byte-deterministic; separate Next.js builds across machines are not claimed bit-identical, so promote one verified Linux `out/` + ZIP pair bound by commit SHA, tree SHA, lockfile hash, CI run, and `SHA256SUMS`.
 
-Release tagging (`v1.0.0`) and production deployment remain held until authenticated cPanel staging passes in `DEPLOYMENT.md`.
+Promote the verified export and package together. Keep the immutable tag at the deployed application commit when documentation is updated separately.
 
 ## Audit-hardening checkpoints & indexed historical artifacts
 
@@ -86,12 +86,13 @@ These milestones build cleanly on baseline `ba2bf40cdacc707d9b5d0d61ebfff42bf173
 
 The verified legacy inventory contains **266 files**, 297,948,153 bytes and inventory hash `2265befec2d025fd4727023941a12006a898daa36ed24b016b1ded25d20971a8`. The parent governance file is counted separately. Check GitHub Actions against the exact candidate SHA when reporting CI status.
 
-## Before production cutover
+## Operational handover
 
-- **[VERIFICATION REQUIRED]** Complete every LiteSpeed staging row in `DEPLOYMENT.md`, including redirects, wrong-case probes, HTTPS/proxy behavior, `.well-known/acme-challenge/`, header-collision checks, caching, CSP compatibility, 404, directory indexing and hidden-file extraction.
-- **[DECISION REQUIRED]** Assign deployment operator, backup owner, rollback approver, and explicit cutover sign-off.
-- **[DECISION REQUIRED]** Future optional remote contact relay beyond `v1.0.0` `mailto:` composer, current officer term confirmation, excluded student portraits/raw PDFs, and legacy landline ownership.
-- **[FACT]** Decision 001 Amendment (`< 150,000 B` gzip / `< 130,000 B` Brotli) is approved and enforced for `v1.0.0`; long-term optimization toward `< 100,000 B` remains tracked in [`decisions/001-route-javascript-budget.md`](decisions/001-route-javascript-budget.md).
+- The institutional owner assigns the deployment operator, backup custodian, rollback approver, incident contact and student maintainer roles. Use role-scoped access and an institutional credential vault.
+- The operator retains the verified release, current and previous recovery material, and the approved operational runbook off-webroot. Confirm hashes and restore rehearsal before depending on a backup. Set retention for staging, backups and recovery directories with the owner before any cleanup.
+- After a deployment, monitor HTTPS, representative routes and assets, redirect and header behavior, and certificate expiry. Record actual AutoSSL renewal separately from challenge delivery. For an incident, preserve the evidence, notify the operator and owner, and follow the [rollback procedure](../DEPLOYMENT.md#rollback-and-interruption).
+- Student maintainers use the content paths above and submit a reviewed PR with approved data and media. Content maintenance does not need hosting credentials.
+- Confirm officer terms, permissions for withheld media, and legacy contact ownership through the institutional owner. Track device coverage and release polish in [Release readiness](../RELEASE-READINESS.md).
 
 ## Git and release safety
 

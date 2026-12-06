@@ -22,6 +22,10 @@ Do not open a public issue for security problems. Contact the chapter's faculty 
 - Dependencies are exact in `package-lock.json`. Release gates run `npm ls --all` and `npm audit --audit-level=high` after `npm ci`.
 - GitHub Actions has read-only repository permission, SHA-pinned third-party actions, no deployment job and no secrets.
 
+## Development dependency triage
+
+[Dependabot alert #1](https://github.com/ACM-CIT/acm-cit-website/security/dependabot/1) covers minimatch 11.0.9 ([GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), CVE-2026-141514, Low). The affected version resolves through the development-only ESLint toolchain, and the review found no evidence of it in the shipped client bundles. Keep the alert open and prefer a separate, compatible Dependabot security PR to 11.0.10 or a later fixed 11.x version. Verify the lockfile resolution and CI before merging. The finding does not require replacement of the deployed static artifact.
+
 ## Release package boundary
 
 `npm run package:release` reads `out/` only. It rejects symbolic links, hidden files other than `.htaccess`, source/development/raw-legacy/diagnostic directories, key/environment/log/source/archive file types and unexpected extensions. It creates a deterministic ZIP with internal path/size/SHA-256 evidence and an external checksum, then reopens and verifies it. `release/`, `out/` and browser diagnostics remain ignored and must never be committed.
@@ -30,7 +34,7 @@ Review the ZIP entry list before staging. The hidden `.htaccess` is mandatory; t
 
 ## Deployment-header limitations
 
-`public/.htaccess` is a **candidate**. `[VERIFICATION REQUIRED]` LiteSpeed staging must prove module/override support, HTTPS behavior behind any proxy, redirect and 404 semantics, headers and caching. The CSP currently allows inline scripts and inline styles because the static Next.js output requires them. Header tests confirm source intent only and do not claim host execution or production readiness.
+The v1.0.0 package includes `public/.htaccess` as deployed hosting policy. [Release readiness](RELEASE-READINESS.md) records the sampled live checks. Verify module and override support, HTTPS, redirects, headers, cache and AutoSSL behavior after relevant host changes. The CSP allows inline scripts and styles required by the static export.
 
 No security product, runtime service, deploy credential or contact provider has been introduced.
 
