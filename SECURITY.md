@@ -42,4 +42,4 @@ No security product, runtime service, deploy credential or contact provider has 
 
 The static export validator compares every published derivative to the approved registry, including optional clip and caption files. Keep approval evidence outside the repository and use only non-sensitive approval references. The software license is separate from institutional and asset permissions.
 
-Before public visibility verify the complete Git history and attached artifacts using the separately owned history review. Keep review exports and original media outside the repository. The image registry requires approval references and matching checksums. The packager rejects review-media paths.
+Public-disclosure review verified the complete Git history and immutable `v1.0.0` release artifacts, and GitHub secret scanning, push protection, and Dependabot alerts and security updates are active. Keep review exports, operational records and original media outside the repository. The image registry requires approval references and matching checksums. The packager rejects review-media paths.

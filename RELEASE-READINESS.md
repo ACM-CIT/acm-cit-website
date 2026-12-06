@@ -1,6 +1,6 @@
 # Release Readiness
 
-The ACM CIT website went live on **6 December 2026** at [cit.acm.org](https://cit.acm.org/). [ACM CIT Website v1.0.0](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) is the immutable release in the private repository.
+The ACM CIT website went live on **6 December 2026** at [cit.acm.org](https://cit.acm.org/). [ACM CIT Website v1.0.0](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) is the immutable release in this public repository.
 
 | Released item          | Verified identity                                                  |
 | ---------------------- | ------------------------------------------------------------------ |
@@ -24,6 +24,6 @@ Desktop, tablet and mobile-size viewports were checked in Chrome. Physical mobil
 
 - The [Decision 001 amendment](docs/decisions/001-initial-release-amendment.md) enforces `< 40,000 B` raw HTML and `< 150,000 B` gzip / `< 130,000 B` Brotli for initial external route JavaScript. Verified release maxima were 39,425 B, 147,264 B, and 126,162 B respectively. Dynamic LiteSpeed Brotli transfer and the longer-term `< 100,000 B` objective remain separate optimization work.
 - Keep [Dependabot #1](SECURITY.md#development-dependency-triage) open for a separate development dependency update.
-- Keep the repository private. Public visibility requires separate history, evidence, and asset-distribution review under the [asset notices](ASSET-NOTICES.md). Verification of current officer terms, withheld media and legacy contact ownership remains institutional work.
+- The repository is public with institutional authorization under the [asset notices](ASSET-NOTICES.md), while GitHub secret scanning, push protection, Dependabot security updates, and `main` branch protection (requiring pull requests and CI) are active. Verification of current officer terms, withheld media and legacy contact ownership remains institutional work.
 - Track actual certificate renewal separately from successful ACME challenge delivery. Check `www.cit.acm.org` DNS and TLS independently from the canonical URL and hosting alias.
 - Use the [deployment guide](DEPLOYMENT.md) and [handover](docs/handover.md) for owner assignments, monitoring, restoration rehearsals and retained recovery evidence.
