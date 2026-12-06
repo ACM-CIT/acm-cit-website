@@ -12,7 +12,7 @@ Run the static browser and packaging gates on Linux using a Linux filesystem. Wi
 
 ## Full contributor and release lifecycle
 
-`Clone -> install (npm ci) -> develop -> local tests & Linux export validation -> feature branch -> PR to main -> GitHub Actions CI -> squash merge to main -> clean Linux release build & deterministic ZIP package -> verify SHA256SUMS -> cPanel staging verification -> annotated tag vX.Y.Z & controlled cutover -> post-cutover verification -> immediate rollback if needed`.
+For application releases, follow reviewed PR and CI checks with a pinned Linux export, verified packaging, authenticated staging, owner-approved cutover, and production acceptance. Publish the exact deployed application tag and reviewed release artifacts after acceptance. [Deployment](DEPLOYMENT.md)
 
 1. **Work on a feature branch.** Branch from the latest `main` as `feature/<topic>`, for example `feature/events-archive`.
 2. **Commit coherent milestones.** Use Conventional Commit messages, for example `feat(events): add year archive route`.
@@ -39,7 +39,7 @@ Run the static browser and packaging gates on Linux using a Linux filesystem. Wi
 5. **Push only validated feature checkpoints.** Never force push. The CI workflow runs once for each pull-request update and on pushes to `main`; feature pushes with an open PR do not create a second duplicate run.
 6. **Monitor CI.** Fix failures before continuing. A green CI job confirms build/budget/browser/packaging checks only and does not verify host-specific `.htaccess` execution on cPanel.
 7. **Use a pull request into `main`** for independent review. Owner approval is required before a squash merge.
-8. **Release tagging and deployment.** Build the clean Linux release ZIP from the verified `main` commit, complete authenticated cPanel staging verification first ([`DEPLOYMENT.md`](DEPLOYMENT.md)), and **only after staging acceptance** create annotated release tag `vX.Y.Z` (`git tag -a vX.Y.Z`), record provenance, and execute controlled cutover. Never deploy automatically from CI.
+8. **Release tagging and deployment.** Bind the release ZIP to its exact verified application commit. After approved cutover and production acceptance, tag that commit and publish the verified assets. Later documentation-only PRs use normal review and CI. They do not move the application tag or trigger deployment.
 
 GitHub Free does not enforce branch protection or rulesets on private repositories, so review and squash-merge requirements remain team controls.
 
