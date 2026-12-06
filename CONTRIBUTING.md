@@ -41,7 +41,7 @@ For application releases, follow reviewed PR and CI checks with a pinned Linux e
 7. **Use a pull request into `main`** for independent review. Owner approval is required before a squash merge.
 8. **Release tagging and deployment.** Bind the release ZIP to its exact verified application commit. After approved cutover and production acceptance, tag that commit and publish the verified assets. Later documentation-only PRs use normal review and CI. They do not move the application tag or trigger deployment.
 
-GitHub Free does not enforce branch protection or rulesets on private repositories, so review and squash-merge requirements remain team controls.
+`main` branch protection enforces pull requests, passing `Verify static release candidate` CI checks, linear history (squash merge only), and blocks force pushes and deletions. Review requirements remain a team and institutional control.
 
 ## Naming conventions
 

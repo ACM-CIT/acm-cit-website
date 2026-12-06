@@ -20,7 +20,7 @@ Next.js App Router, React, strict TypeScript, and Tailwind CSS render pages from
 
 ## Develop locally
 
-Use **Node.js 24.22.3** and **npm 12.2.3** from an authorized clone of this private repository.
+Use **Node.js 24.22.3** and **npm 12.2.3** from a local clone of this repository.
 
 ```sh
 npm ci
