@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Prepared on branch `maintenance/faculty-update-20261221` targeting `v1.1.0` (not yet merged, tagged, or deployed; [cit.acm.org](https://cit.acm.org/) continues serving immutable `v1.0.0` until cutover).
+
+### Added
+
+- Light-first warm alabaster editorial theme paired with persistent Black & Amber dark mode (`public/theme-init.js` pre-paint bootstrap and `ThemeToggle` with `aria-label="Dark theme"` / `aria-pressed`).
+- Homepage institutional narrative (`About the chapter`, `About CIT`, `About ACM`), approved CIT entrance arch hero/section photography (`campus-cit-gate-sm.webp`, `campus-cit-gate.webp`), verified chapter statistics (`2008`, `25`, `7` separated from identifier `Group ID 65644`), `Join ACM` CTA, and `MembershipSection` with official ACM India/global registration links accurately distinguishing ACM India student Digital Library Premium inclusion versus global optional add-on.
+- Native direct-3D architecture decision (`docs/decisions/002-native-direct-3d.md`), shared `useCanvasGestures` direct-manipulation controller (drag, swipe, pinch, focused/ctrl-wheel zoom, keyboard arrows/`+`/`-`/`0`), projected screen-space HTML annotations/cluster pins, Sanctum HUD caption, and `public/favicon.ico`.
+- Self-hosted **Inter Variable** (`src/app/fonts/inter-latin-wght-normal.woff2`, OFL-1.1) paired with **Space Grotesk Variable** (`docs/fonts-provenance.md`), with a strict `12px` UI/SVG typography floor.
+
+### Changed
+
+- Converted Computational Monument (`/`), Events Topology (`/events/`), and Spatial Sanctum (`/chronicle/`) to direct lazy WebGL2 initialization post-hydration with `frameloop="demand"` after damped settle and automatic technical fallbacks (`Save-Data`, missing WebGL2, chunk failure, render error, context loss + `Retry 3D`).
+- Calibrated daylight studio palettes for Monument and Topology while preserving the cinematic dark Sanctum corridor; switched Monument stage to normal document scroll flow (preventing desktop overlap with the archive index bar).
+- Reconciled `/events/` (single-row desktop filter tabs, visible filtered count + `Show all 25`, duplicate `Data Structure Quest` year disambiguation, preview above picker, reduced dais bump moiré, brightened selected dark beacon), `/chronicle/` (clean museum plate copy, word-wrapped plaques, `2025–26` framing, bordered exhibit controls, `390px` waypoint grid, first `Next exhibit` step), `/about/` (sharp auditorium hero `ev-seminar-2025-1.webp`), `/contact/` (rerouted SVG schematic with `≥12px` labels and opaque backing rects, single coordinate row, named email CTA, single-row compact map/copy buttons), `/people/` (softened dark-mode portrait filter), `/events/year/[year]/`, mobile drawer borders/active highlight, and footer metadata (`641014`, `© 2026`, external `↗` links).
+- Updated `public/third-party-notices.txt` and pinned its reviewed LF SHA-256 strictly in `scripts/check-sensitive-data.mjs`; synced `ARCHITECTURE.md`, `DESIGN.md`, `SECURITY.md`, and `ASSET-NOTICES.md`.
+- Updated `package.json` and `package-lock.json` package version from `1.0.0` to `1.1.0` without changing dependency specifications, and patched transitive dev dependencies `minimatch` (`11.0.9 → 11.0.20`, `GHSA-3924-r96c-gp9w`) and `@isaacs/nonrecursive-glob-match` (`1.1.0 → 1.1.9`).
+
+### Removed
+
+- User-facing dual-mode selectors and camera toolbars (`src/components/ui/ExperienceSelector.tsx`, `src/components/ui/CameraControlBar.tsx`).
+- Bundled `src/app/fonts/plus-jakarta-sans-latin-wght-normal.woff2` asset (superseded by Inter Variable; unused `devDependency` entry retained untouched in lockfile for separate follow-up cleanup).
+
 ## [1.0.0] - 2026-12-06
 
 The initial static export went live at [cit.acm.org](https://cit.acm.org/) and was published as the immutable [v1.0.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0). [Release readiness](RELEASE-READINESS.md) records the deployed source, verified package, and browser acceptance scope.

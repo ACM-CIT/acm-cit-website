@@ -8,44 +8,44 @@ import type { TopologyClusterSpec } from "@/features/events/topology/geometry-to
 import type { ResolvedRenderMode } from "@/lib/experience-capabilities";
 
 export interface TopologyCameraRigProps {
-  mode: Exclude<ResolvedRenderMode, "standard">;
-  paused: boolean;
+  mode: Exclude<ResolvedRenderMode, "fallback">;
   reducedMotion: boolean;
   resetSignal: number;
   clusters: readonly TopologyClusterSpec[];
   activeTrackIndex: number | null;
   activeEvent?: THREE.Vector3;
-  manualYaw: number;
   zoomLevel: number;
-  pointerRef: MutableRefObject<{ x: number; y: number }>;
   orbitDeltaRef: MutableRefObject<{ yaw: number; pitch: number }>;
 }
 
-const DEFAULT_POS = new THREE.Vector3(0.0, 5.55, 6.45);
-const DEFAULT_TARGET = new THREE.Vector3(0.0, -0.05, 0.12);
+const DEFAULT_POS = new THREE.Vector3(0.0, 5.75, 6.35);
+const DEFAULT_TARGET = new THREE.Vector3(0.0, -0.05, 0.1);
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
+/**
+ * Direct-manipulation Topology camera rig:
+ * - Tighter occupancy now that miniature 3D sprites are replaced by crisp projected HTML pins
+ * - Smooth damped transitions settling to idle under frameloop="demand"
+ * - Gentle focus zoom keeping neighboring clusters visible in context
+ */
 export function TopologyCameraRig({
   mode,
-  paused,
   reducedMotion,
   resetSignal,
   clusters,
   activeTrackIndex,
   activeEvent,
-  manualYaw,
   zoomLevel,
-  pointerRef,
   orbitDeltaRef,
 }: TopologyCameraRigProps) {
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const currentPos = useRef(DEFAULT_POS.clone());
   const currentTarget = useRef(DEFAULT_TARGET.clone());
   const desiredPos = useRef(new THREE.Vector3());
   const desiredTarget = useRef(new THREE.Vector3());
   const tempOffset = useRef(new THREE.Vector3());
-  const driftPhase = useRef(0);
   const prevReset = useRef(resetSignal);
+  const mountedRef = useRef(false);
 
   const sectorPositions = useMemo(
     () =>
@@ -61,61 +61,64 @@ export function TopologyCameraRig({
     prevReset.current = resetSignal;
     orbitDeltaRef.current.yaw = 0;
     orbitDeltaRef.current.pitch = 0;
-    driftPhase.current = 0;
-  }, [orbitDeltaRef, resetSignal]);
+    invalidate();
+  }, [invalidate, orbitDeltaRef, resetSignal]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
-    const motionEnabled = !paused && !reducedMotion;
-    if (motionEnabled) {
-      driftPhase.current += dt * 0.2;
-    }
-
     const activeCluster =
       activeTrackIndex !== null ? (sectorPositions[activeTrackIndex] ?? null) : null;
     const isNarrow = mode === "compact" || size.width < 640;
-    const baseZoomScale = isNarrow ? 1.3 : 1;
-    const aspectScale = Math.max(1, 1.18 / (size.width / Math.max(size.height, 1)));
+    const aspect = size.width / Math.max(size.height, 1);
+    const baseZoomScale = isNarrow ? 1.18 : 1;
+    const aspectScale = Math.max(1, 1.2 / aspect);
     const zoomScale =
       (baseZoomScale * aspectScale) /
-      THREE.MathUtils.clamp(zoomLevel, 0.7, activeCluster ? 1.36 : 1.15);
+      THREE.MathUtils.clamp(zoomLevel, 0.72, activeCluster ? 1.45 : 1.35);
 
     if (activeCluster) {
       desiredPos.current.copy(activeCluster.cam);
       desiredTarget.current.copy(activeCluster.target);
-      if (activeEvent) desiredTarget.current.lerp(activeEvent, 0.4);
+      if (activeEvent) desiredTarget.current.lerp(activeEvent, 0.36);
     } else {
       desiredPos.current.copy(DEFAULT_POS);
       desiredTarget.current.copy(DEFAULT_TARGET);
     }
 
-    // Apply explicit rotate/zoom, pointer drag orbit, and subtle breathing sway
-    const swayYaw = motionEnabled ? Math.sin(driftPhase.current) * 0.06 : 0;
-    const pointerYaw = motionEnabled ? pointerRef.current.x * 0.08 : 0;
-    const pointerPitch = motionEnabled ? pointerRef.current.y * 0.04 : 0;
-
-    const totalYaw = orbitDeltaRef.current.yaw + manualYaw + swayYaw + pointerYaw;
+    const totalYaw = orbitDeltaRef.current.yaw;
     tempOffset.current
       .copy(desiredPos.current)
       .sub(desiredTarget.current)
-      .multiplyScalar(zoomScale * (activeCluster ? 1.36 : 1));
+      .multiplyScalar(zoomScale * (activeCluster ? 1.48 : 1));
     tempOffset.current.applyAxisAngle(UP_AXIS, totalYaw);
     tempOffset.current.y = THREE.MathUtils.clamp(
-      tempOffset.current.y + (orbitDeltaRef.current.pitch - pointerPitch) * 2.1,
-      1.5,
-      11.2,
+      tempOffset.current.y + orbitDeltaRef.current.pitch * 2.2,
+      1.6,
+      11.5,
     );
 
-    // Keep the selected event and neighbouring clusters in view at the default zoom.
-    if (activeCluster) desiredTarget.current.lerp(DEFAULT_TARGET, 0.38);
+    if (activeCluster) desiredTarget.current.lerp(DEFAULT_TARGET, 0.55);
     desiredPos.current.copy(desiredTarget.current).add(tempOffset.current);
 
-    const alpha = paused || reducedMotion ? 1 : 1 - Math.exp(-5.0 * dt);
+    const alpha = !mountedRef.current || reducedMotion ? 1 : 1 - Math.exp(-8.0 * dt);
+    mountedRef.current = true;
     currentPos.current.lerp(desiredPos.current, alpha);
     currentTarget.current.lerp(desiredTarget.current, alpha);
 
     camera.position.copy(currentPos.current);
     camera.lookAt(currentTarget.current);
+
+    if (
+      currentPos.current.distanceTo(desiredPos.current) > 0.0025 ||
+      currentTarget.current.distanceTo(desiredTarget.current) > 0.0025
+    ) {
+      invalidate();
+    } else {
+      currentPos.current.copy(desiredPos.current);
+      currentTarget.current.copy(desiredTarget.current);
+      camera.position.copy(currentPos.current);
+      camera.lookAt(currentTarget.current);
+    }
   });
 
   return null;

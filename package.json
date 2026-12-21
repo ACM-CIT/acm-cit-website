@@ -1,6 +1,6 @@
 {
   "name": "acm-cit-website",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Statically exported website for the ACM CIT Student Chapter, Coimbatore Institute of Technology.",
   "engines": {

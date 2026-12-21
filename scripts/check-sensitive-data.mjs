@@ -24,7 +24,7 @@ const PERSONAL_EMAIL = new RegExp(
 const EMAIL_ADDRESS =
   /\b[A-Z0-9._%+-]+(?:@|%40|&#(?:0*64|x0*40);?|&commat;)([A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,})\b/gi;
 const LICENSE_NOTICE_PATH = "public/third-party-notices.txt";
-const LICENSE_NOTICE_SHA256 = "50538bb8eeb25835a11c5619104b9acf6d66d263320155e32efc83290f149439";
+const LICENSE_NOTICE_SHA256 = "a04fb5f0307159ef641981b386e77a556c5490b662778caae38d5aee34f7db0b";
 const INDIAN_PHONE = /\b(?:\+?91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}\b/;
 const PRIVATE_KEY = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/;
 const CREDENTIAL_ASSIGNMENT =

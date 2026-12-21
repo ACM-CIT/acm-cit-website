@@ -16,7 +16,7 @@ review overlay has its own release guard and remains outside the public source.
 The runtime uses packages under their upstream terms. Preserve their included
 license notices when redistributing them. Motion, Framer Motion, motion-dom,
 motion-utils and Anime.js are MIT. The application also uses the Open Font
-License releases of Space Grotesk and Plus Jakarta Sans. See the exact
+License releases of Space Grotesk and Inter. See the exact
 dependency versions in the lockfile and the upstream license files distributed
 with those packages. [Runtime and font notices](public/third-party-notices.txt)
 

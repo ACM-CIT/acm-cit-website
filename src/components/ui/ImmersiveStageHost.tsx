@@ -1,12 +1,11 @@
 "use client";
 
-import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";
+import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { RendererBoundary } from "@/components/ui/RendererBoundary";
 import {
   FAILURE_NOTICES,
   probeRuntimeCapabilities,
   resolveExperienceMode,
-  type ExperiencePreference,
   type RendererFailure,
   type ResolvedRenderMode,
   type RuntimeCapabilities,
@@ -14,8 +13,7 @@ import {
 } from "@/lib/experience-capabilities";
 
 export interface SceneLifecycleProps {
-  mode: Exclude<ResolvedRenderMode, "standard">;
-  paused: boolean;
+  mode: Exclude<ResolvedRenderMode, "fallback">;
   resetSignal: number;
   onContextLost: () => void;
   onRenderError: () => void;
@@ -23,20 +21,16 @@ export interface SceneLifecycleProps {
 }
 
 export interface ExperienceLifecycleState {
-  preference: ExperiencePreference;
   renderMode: ResolvedRenderMode;
   shouldRender: boolean;
   live: boolean;
-  paused: boolean;
   reducedMotion: boolean;
   failure: RendererFailure | null;
-  status: "idle" | "loading" | "ready" | RendererFailure;
+  status: "idle" | "loading" | "ready" | "fallback" | RendererFailure;
   notice?: string;
   metrics: StageMetrics | null;
   resetSignal: number;
   attemptKey: number;
-  selectPreference: (next: ExperiencePreference) => void;
-  togglePaused: () => void;
   triggerReset: () => void;
   retry: () => void;
   reportFailure: (reason: RendererFailure) => void;
@@ -44,15 +38,13 @@ export interface ExperienceLifecycleState {
 }
 
 /**
- * Shared Standard-first WebGL lifecycle controller reused by Monument, Topology, and Sanctum.
- * Guarantees zero WebGL contexts or downloads until explicit Immersive 3D opt-in.
+ * Native direct-3D lifecycle controller shared by Monument, Topology, and Sanctum.
+ * Automatically mounts the lazy-loaded WebGL2 scene after hydration without blocking
+ * SSR or first paint, falling back transparently to static semantic content if WebGL2
+ * is unavailable, Save-Data is active, loading fails, or the GPU context is lost.
  */
 export function useExperienceLifecycle(): ExperienceLifecycleState {
-  const preferenceRef = useRef<ExperiencePreference>("standard");
-  const [preference, setPreference] = useState<ExperiencePreference>("standard");
   const [capabilities, setCapabilities] = useState<RuntimeCapabilities | null>(null);
-  const [pausedByUser, setPausedByUser] = useState(false);
-  const [motionConsent, setMotionConsent] = useState(false);
   const [failure, setFailure] = useState<RendererFailure | null>(null);
   const [metrics, setMetrics] = useState<StageMetrics | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
@@ -60,41 +52,23 @@ export function useExperienceLifecycle(): ExperienceLifecycleState {
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPassive = () => {
-      setCapabilities(probeRuntimeCapabilities(preferenceRef.current === "immersive"));
-    };
-    const onMotionChange = () => {
-      setMotionConsent(false);
-      if (media.matches) setPausedByUser(false);
-      syncPassive();
-    };
-    const tid = window.setTimeout(syncPassive, 0);
-    media.addEventListener("change", onMotionChange);
+    const sync = () => setCapabilities(probeRuntimeCapabilities(true));
+    // Defer WebGL2 probe off the synchronous mount frame so HTML paints immediately.
+    const tid = window.setTimeout(sync, 0);
+    media.addEventListener("change", sync);
     return () => {
       window.clearTimeout(tid);
-      media.removeEventListener("change", onMotionChange);
+      media.removeEventListener("change", sync);
     };
   }, []);
 
   const resolution = capabilities
-    ? resolveExperienceMode(preference, capabilities)
-    : { mode: "standard" as const };
-  const renderMode = failure ? "standard" : resolution.mode;
-  const shouldRender = renderMode !== "standard";
+    ? resolveExperienceMode(capabilities)
+    : { mode: "fallback" as const };
+  const renderMode: ResolvedRenderMode = failure ? "fallback" : resolution.mode;
+  const shouldRender = renderMode !== "fallback";
   const live = shouldRender && metrics !== null;
   const reducedMotion = capabilities?.prefersReducedMotion ?? false;
-  const paused = pausedByUser || (reducedMotion && !motionConsent);
-
-  const selectPreference = useCallback((next: ExperiencePreference) => {
-    preferenceRef.current = next;
-    setPreference(next);
-    setFailure(null);
-    setMetrics(null);
-    setPausedByUser(false);
-    setMotionConsent(false);
-    setAttemptKey((k) => k + 1);
-    setCapabilities(probeRuntimeCapabilities(next === "immersive"));
-  }, []);
 
   const reportFailure = useCallback((reason: RendererFailure) => {
     setFailure(reason);
@@ -105,31 +79,32 @@ export function useExperienceLifecycle(): ExperienceLifecycleState {
     setMetrics(sample);
   }, []);
 
-  const togglePaused = useCallback(() => {
-    setPausedByUser((prev) => {
-      const currentlyPaused = prev || (reducedMotion && !motionConsent);
-      setMotionConsent(currentlyPaused && reducedMotion);
-      return !currentlyPaused;
-    });
-  }, [motionConsent, reducedMotion]);
-
   const triggerReset = useCallback(() => {
     setResetSignal((n) => n + 1);
   }, []);
 
   const retry = useCallback(() => {
-    selectPreference("immersive");
-  }, [selectPreference]);
+    setFailure(null);
+    setMetrics(null);
+    setAttemptKey((k) => k + 1);
+    setCapabilities(probeRuntimeCapabilities(true));
+  }, []);
 
-  const status = failure ?? (live ? "ready" : shouldRender ? "loading" : "idle");
-  const notice = failure ? FAILURE_NOTICES[failure] : resolution.notice;
+  const status: ExperienceLifecycleState["status"] = failure
+    ? failure
+    : live
+      ? "ready"
+      : shouldRender
+        ? "loading"
+        : capabilities
+          ? "fallback"
+          : "idle";
+  const notice = failure ? FAILURE_NOTICES[failure] : capabilities ? resolution.notice : undefined;
 
   return {
-    preference,
     renderMode,
     shouldRender,
     live,
-    paused,
     reducedMotion,
     failure,
     status,
@@ -137,8 +112,6 @@ export function useExperienceLifecycle(): ExperienceLifecycleState {
     metrics,
     resetSignal,
     attemptKey,
-    selectPreference,
-    togglePaused,
     triggerReset,
     retry,
     reportFailure,
@@ -185,7 +158,7 @@ function ImmersiveStageLoader<TSceneProps extends SceneLifecycleProps>({
   } as TSceneProps;
 
   return (
-    <div className={className} data-ready={ready} aria-hidden="true">
+    <div className={className} data-ready={ready}>
       <RendererBoundary onFailure={() => onFailure("renderer")}>
         <Scene {...fullProps} />
       </RendererBoundary>
@@ -194,7 +167,7 @@ function ImmersiveStageLoader<TSceneProps extends SceneLifecycleProps>({
 }
 
 /**
- * Lazy-mounts at most one dynamically imported 3D scene component when `active` is true,
+ * Lazy-mounts the dynamically imported 3D scene directly after hydration,
  * isolating chunk fetch errors, runtime exceptions, and WebGL context loss cleanly.
  */
 export function ImmersiveStageHost<TSceneProps extends SceneLifecycleProps>({

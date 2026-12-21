@@ -39,6 +39,23 @@ test("all Monument strata and Sanctum waypoints show their real event links", as
   await expect(page.locator('[data-chronicle-selection="2025-2026"]')).toBeVisible();
 });
 
+test("Chronicle first Next exhibit click from overview advances immediately to the second term", async ({
+  page,
+}) => {
+  await page.goto("/chronicle/", { waitUntil: "networkidle" });
+  const stageRoot = page.locator("[data-active-bay]");
+  await expect(stageRoot).toHaveAttribute("data-active-bay", "overview");
+  await expect(page.locator('[data-chronicle-selection="2019-2020"]')).toBeVisible();
+
+  await page.getByRole("button", { name: "Next exhibit" }).click();
+  await expect(stageRoot).toHaveAttribute("data-active-bay", "1");
+  await expect(page.locator('[data-chronicle-selection="2020-2021"]')).toBeVisible();
+
+  await page.getByRole("button", { name: "Previous exhibit" }).click();
+  await expect(stageRoot).toHaveAttribute("data-active-bay", "0");
+  await expect(page.locator('[data-chronicle-selection="2019-2020"]')).toBeVisible();
+});
+
 test("all Topology controls and event nodes share the authoritative event catalogue", async ({
   page,
   request,
@@ -61,8 +78,9 @@ test("all Topology controls and event nodes share the authoritative event catalo
     for (let n = 0; n < count; n++) {
       const event = events.nth(n);
       const title = (await event.innerText()).trim();
+      const baseTitle = title.replace(/\s*\(\d{4}\)$/, "");
       await event.click();
-      const selected = page.locator("[data-selected-event]").getByRole("link", { name: title });
+      const selected = page.locator("[data-selected-event]").getByRole("link", { name: baseTitle });
       await expect(selected).toBeVisible();
       const href = await selected.getAttribute("href");
       expect(href).toMatch(/^\/events\/[a-z0-9-]+\/$/);

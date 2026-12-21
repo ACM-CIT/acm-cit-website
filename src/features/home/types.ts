@@ -43,6 +43,12 @@ export interface ChapterAnnouncementItem {
   ctaLabel?: string;
 }
 
+export interface InstitutionalPillar {
+  id: string;
+  title: string;
+  summary: string;
+}
+
 export interface HomeFacultySponsor {
   name: string;
   designation: string;

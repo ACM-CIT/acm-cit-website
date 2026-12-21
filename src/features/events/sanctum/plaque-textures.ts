@@ -9,7 +9,7 @@ function getFontFamily(kind: "display" | "sans"): string {
   const raw =
     kind === "display"
       ? styles.getPropertyValue("--font-space-grotesk")
-      : styles.getPropertyValue("--font-plus-jakarta-sans");
+      : styles.getPropertyValue("--font-inter");
   const clean = raw.trim();
   return clean.length > 0 ? `${clean}, system-ui, sans-serif` : "system-ui, sans-serif";
 }
@@ -54,20 +54,28 @@ function drawPlaqueToCanvas(
   ctx.fillStyle = "#27272a";
   ctx.fillRect(28, 252, w - 56, 2);
 
-  ctx.fillStyle = "#d4d4d8";
+  ctx.fillStyle = "#e4e4e7";
   ctx.font = `500 24px ${sansFont}`;
   const words = chapter.featuredEvent.title.split(" ");
-  let line1 = "";
-  let line2 = "";
+  const lines: string[] = [];
+  let current = "";
   for (const word of words) {
-    if ((line1 + " " + word).trim().length <= 22 && line2.length === 0) {
-      line1 = `${line1} ${word}`.trim();
-    } else if ((line2 + " " + word).trim().length <= 22) {
-      line2 = `${line2} ${word}`.trim();
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= w - 60) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length === 2) break;
     }
   }
-  ctx.fillText(line1, 28, 276);
-  if (line2) ctx.fillText(line2, 28, 310);
+  if (current && lines.length < 2) lines.push(current);
+  else if (current && lines.length === 2) {
+    lines[1] = `${lines[1]} ${current}`.slice(0, 26) + "…";
+  }
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, 28, 272 + idx * 32);
+  });
 
   ctx.fillStyle = "#94949c";
   ctx.font = `500 18px ${displayFont}`;

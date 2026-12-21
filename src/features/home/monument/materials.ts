@@ -6,6 +6,8 @@ import {
   createRadialShadowMap,
 } from "@/lib/three-studio";
 
+export type MonumentTheme = "light" | "dark";
+
 export interface MonumentMaterialBundle {
   microMaps: BrushedMicroMaps;
   shadowTexture: THREE.DataTexture;
@@ -20,8 +22,9 @@ export interface MonumentMaterialBundle {
   zenithPrismMat: THREE.MeshPhysicalMaterial;
   titaniumArcMat: THREE.MeshStandardMaterial;
   arcStopMat: THREE.MeshStandardMaterial;
-  stratumMats: THREE.MeshStandardMaterial[];
+  stratumMats: THREE.MeshPhysicalMaterial[];
   seamMats: THREE.MeshStandardMaterial[];
+  applyTheme: (theme: MonumentTheme) => void;
   dispose: () => void;
 }
 
@@ -35,16 +38,16 @@ function createDatumDialTexture(): THREE.CanvasTexture | null {
   if (!ctx) return null;
 
   const c = size / 2;
-  ctx.fillStyle = "#14161c";
+  ctx.fillStyle = "#1c1f28";
   ctx.fillRect(0, 0, size, size);
 
   ctx.strokeStyle = "#ea7c00";
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.arc(c, c, 488, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(255, 152, 26, 0.38)";
+  ctx.strokeStyle = "rgba(255, 152, 26, 0.45)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(c, c, 412, 0, Math.PI * 2);
@@ -55,8 +58,8 @@ function createDatumDialTexture(): THREE.CanvasTexture | null {
     const major = i % 5 === 0;
     const r0 = major ? 426 : 444;
     const r1 = 474;
-    ctx.strokeStyle = major ? "#ff981a" : "rgba(244, 244, 247, 0.35)";
-    ctx.lineWidth = major ? 3 : 1.5;
+    ctx.strokeStyle = major ? "#ff981a" : "rgba(244, 244, 247, 0.42)";
+    ctx.lineWidth = major ? 3.5 : 1.5;
     ctx.beginPath();
     ctx.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
     ctx.lineTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1);
@@ -64,7 +67,7 @@ function createDatumDialTexture(): THREE.CanvasTexture | null {
   }
 
   const labels = ["2019", "05", "10", "15", "20", "25", "2026", "65644"];
-  ctx.fillStyle = "#ffbf7a";
+  ctx.fillStyle = "#ffca85";
   ctx.font = "600 22px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -107,9 +110,9 @@ function createFloorAlphaMap(size = 128): THREE.DataTexture {
 }
 
 /**
- * Calibrated Black & Amber PBR materials built around NeutralToneMapping:
- * - roughness = 1.0 when roughnessMap is attached so linear roughness [0.44..0.68] reads accurately.
- * - zero EdgesGeometry wireframe clutter; architectural edges rely on chamfer reflections & seam light.
+ * Dual-theme calibrated Monument PBR materials built for NeutralToneMapping:
+ * - Light mode: daylight architectural studio (slate/limestone strata, warm amber bronze seams, soft contact shadow)
+ * - Dark mode: preserved Black & Amber obsidian basalt identity
  */
 export function createMonumentMaterials(strataCount: number): MonumentMaterialBundle {
   const microMaps = createBrushedMicroMaps(2008_65644, 2);
@@ -123,12 +126,14 @@ export function createMonumentMaterials(strataCount: number): MonumentMaterialBu
     roughness: 0.72,
     alphaMap: floorAlphaTexture,
     transparent: true,
+    opacity: 0.9,
     depthWrite: false,
     envMapIntensity: 0.75,
   });
 
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTexture,
+    color: "#000000",
     transparent: true,
     opacity: 0.9,
     depthWrite: false,
@@ -204,11 +209,10 @@ export function createMonumentMaterials(strataCount: number): MonumentMaterialBu
   });
 
   const safeCount = Math.max(strataCount, 1);
-  const stratumMats: THREE.MeshStandardMaterial[] = [];
+  const stratumMats: THREE.MeshPhysicalMaterial[] = [];
   const seamMats: THREE.MeshStandardMaterial[] = [];
 
   for (let i = 0; i < safeCount; i += 1) {
-    // Alternate subtly across obsidian & carbon dark slate so adjacent tiers read physically distinct
     const baseHex = i % 2 === 0 ? "#252935" : "#343947";
     stratumMats.push(
       new THREE.MeshPhysicalMaterial({
@@ -238,6 +242,59 @@ export function createMonumentMaterials(strataCount: number): MonumentMaterialBu
     );
   }
 
+  const applyTheme = (theme: MonumentTheme) => {
+    const isLight = theme === "light";
+    floorMat.color.set(isLight ? "#dfd7c9" : "#0b0c10");
+    floorMat.metalness = isLight ? 0.04 : 0.22;
+    floorMat.roughness = isLight ? 0.92 : 0.72;
+    floorMat.opacity = isLight ? 0.46 : 0.9;
+    floorMat.envMapIntensity = isLight ? 0.55 : 0.75;
+
+    shadowMat.color.set(isLight ? "#4d4133" : "#000000");
+    shadowMat.opacity = isLight ? 0.26 : 0.9;
+
+    plinthMat.color.set(isLight ? "#363c49" : "#15171e");
+    plinthMat.metalness = isLight ? 0.34 : 0.3;
+    plinthMat.envMapIntensity = isLight ? 1.15 : 1.22;
+
+    datumRingMat.emissiveIntensity = isLight
+      ? datumDialTexture
+        ? 0.14
+        : 0.24
+      : datumDialTexture
+        ? 0.38
+        : 0.48;
+
+    azimuthPinMat.color.set(isLight ? "#c2410c" : HERITAGE_PALETTE.amberSignalHex);
+    azimuthPinMat.emissive.set(isLight ? "#9a3412" : HERITAGE_PALETTE.amberDeepHex);
+    azimuthPinMat.emissiveIntensity = isLight ? 0.22 : 0.42;
+
+    crownSocketMat.color.set(isLight ? "#525866" : "#697080");
+    titaniumArcMat.color.set(isLight ? "#5a6272" : "#7c8191");
+    titaniumArcMat.envMapIntensity = isLight ? 1.38 : 1.55;
+
+    arcStopMat.color.set(isLight ? "#b45309" : HERITAGE_PALETTE.amberCoreHex);
+    arcStopMat.emissiveIntensity = isLight ? 0.22 : 0.48;
+
+    zenithPrismMat.color.set(isLight ? "#c2410c" : HERITAGE_PALETTE.amberCoreHex);
+    zenithPrismMat.emissive.set(isLight ? "#b45309" : HERITAGE_PALETTE.amberCoreHex);
+    zenithPrismMat.emissiveIntensity = isLight ? 0.42 : 0.68;
+
+    stratumMats.forEach((mat, i) => {
+      mat.color.set(
+        isLight ? (i % 2 === 0 ? "#313744" : "#495163") : i % 2 === 0 ? "#252935" : "#343947",
+      );
+      mat.metalness = isLight ? 0.38 : 0.44;
+      mat.clearcoat = isLight ? 0.24 : 0.32;
+      mat.envMapIntensity = isLight ? 1.3 : 1.56;
+    });
+
+    seamMats.forEach((mat) => {
+      mat.color.set(isLight ? "#c2410c" : HERITAGE_PALETTE.amberCoreHex);
+      mat.emissive.set(isLight ? "#b45309" : HERITAGE_PALETTE.amberCoreHex);
+    });
+  };
+
   return {
     microMaps,
     shadowTexture,
@@ -254,6 +311,7 @@ export function createMonumentMaterials(strataCount: number): MonumentMaterialBu
     arcStopMat,
     stratumMats,
     seamMats,
+    applyTheme,
     dispose: () => {
       microMaps.dispose();
       shadowTexture.dispose();

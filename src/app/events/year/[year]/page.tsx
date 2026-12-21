@@ -44,8 +44,8 @@ export default async function EventYearPage({ params }: YearPageProps) {
           <section aria-label={`Events recorded in ${year}`} className="year-archive-intro">
             <p className="eyebrow-label">A year in chapter life</p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              Browse source event records in date order. Archival photographs and posters appear
-              with each individual event record where verified media is available.
+              Events listed from newest to oldest. Open any record for full details and available
+              photographs.
             </p>
           </section>
           <EventList events={events} headingLevel={2} />

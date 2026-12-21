@@ -17,7 +17,7 @@
 }
 .monument-copy .hero-h1 {
   font-size: clamp(2.8rem, 5.4vw, 5.5rem);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.038em;
   line-height: 0.96;
   margin-block: 0.24em 0.2em;
   text-wrap: balance;
@@ -33,8 +33,8 @@
   height: auto;
   max-height: none;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  min-height: 0;
+  aspect-ratio: 1 / 0.92;
+  min-height: 290px;
   isolation: isolate;
 }
 .hero-sec .hero-stage::before {
@@ -46,7 +46,7 @@
   background: repeating-radial-gradient(
     ellipse at 55% 57%,
     transparent 0 36px,
-    #faba7d12 36px 37px,
+    var(--ring-stroke) 36px 37px,
     transparent 37px 60px
   );
   mask-image: radial-gradient(ellipse at center, #000, transparent 74%);
@@ -64,9 +64,6 @@
   padding-top: 1rem;
   border-top: 1px solid var(--color-line-strong);
 }
-.monument-console-mode {
-  padding-top: 0.15rem;
-}
 .heritage-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
@@ -76,9 +73,11 @@
   border: 0;
   border-top: 1px solid var(--color-line-strong);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 0.45rem;
   min-height: 44px;
   min-width: 0;
+  overflow: hidden;
   position: relative;
 }
 .heritage-index .yr-btn::before {
@@ -102,7 +101,7 @@
 }
 
 .topo-sec {
-  background: radial-gradient(ellipse at 31% 55%, #121317, var(--color-black) 64%);
+  background: radial-gradient(ellipse at 31% 55%, var(--topo-radial), var(--color-black) 64%);
 }
 .topo-sec .topo-shell {
   grid-template-areas: "intro" "stage" "inspector";
@@ -120,15 +119,13 @@
   line-height: 0.94;
   letter-spacing: -0.05em;
 }
-.topo-mode {
-  align-self: center;
-}
 .topo-sec .topo-stage {
   grid-area: stage;
   position: relative;
   top: auto;
   max-height: none;
-  aspect-ratio: 1.5;
+  aspect-ratio: 1.06;
+  min-height: 285px;
   background-color: transparent;
 }
 .topo-inspector {
@@ -136,6 +133,13 @@
   border-top: 1px solid var(--color-line-strong);
   padding-block: 0.8rem 1rem;
   min-width: 0;
+}
+.topo-inspector [role="group"] {
+  gap: 0.25rem;
+}
+.topo-inspector [role="group"] > .t-btn {
+  padding-inline: 0.38rem;
+  font-size: 0.78rem;
 }
 .topo-inspector .topology-event-picker {
   display: grid;
@@ -159,7 +163,7 @@
   line-height: 1.3;
 }
 .topo-inspector .topology-event-picker .t-btn[aria-pressed="true"] {
-  background: #ff981a11;
+  background: var(--accent-tint);
 }
 .topo-track-description {
   max-width: 46ch;
@@ -168,7 +172,7 @@
 }
 
 .chronicle-masthead {
-  background: linear-gradient(124deg, #151313, var(--color-black) 62%);
+  background: linear-gradient(124deg, var(--chronicle-grad-start), var(--color-black) 62%);
 }
 .chronicle-masthead h1 {
   font-size: clamp(2.15rem, 4.3vw, 3.65rem);
@@ -210,6 +214,9 @@
   object-fit: cover;
   object-position: 50% 29%;
   aspect-ratio: 4/5;
+}
+:root[data-theme="dark"] .faculty-portrait {
+  filter: brightness(0.86) contrast(1.06);
 }
 .faculty-caption {
   display: grid;
@@ -344,7 +351,10 @@
 
 @media (max-width: 560px) {
   .chronicle-masthead .chronicle-waypoints {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(5.65rem, 1fr));
+  }
+  .chronicle-masthead .chronicle-waypoints .yr-btn {
+    white-space: nowrap;
   }
   .gallery-viewer-navigation {
     grid-template-rows: auto auto;
@@ -366,25 +376,27 @@
   }
   .hero-sec .hero-stage {
     width: 100%;
-    aspect-ratio: 1.58;
+    aspect-ratio: 1.52;
+    min-height: 360px;
   }
   .monument-console {
-    grid-template-columns: minmax(15rem, 0.68fr) minmax(0, 1.32fr);
-    gap: 2.4rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
   }
   .topo-sec .topo-shell {
     grid-template-areas: "intro intro" "stage inspector";
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: 1.4rem 2.5rem;
   }
+  .topo-sec .topo-stage {
+    aspect-ratio: 1.42;
+    min-height: 360px;
+  }
   .topo-intro {
-    grid-template-columns: 1fr 1.25fr auto;
+    grid-template-columns: 0.85fr 1.15fr;
   }
   .topo-intro > p {
     margin-inline: 0.4rem;
-  }
-  .topo-mode {
-    padding-block: 0.65rem;
   }
   .topo-inspector {
     padding-top: 1rem;

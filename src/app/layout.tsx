@@ -13,10 +13,10 @@ const spaceGrotesk = localFont({
   display: "swap",
 });
 
-const plusJakartaSans = localFont({
-  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
-  variable: "--font-plus-jakarta-sans",
-  weight: "400 800",
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -27,11 +27,22 @@ export const metadata: Metadata = {
     template: "%s | ACM CIT Student Chapter",
   },
   description: "ACM Student Chapter of Coimbatore Institute of Technology.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${plusJakartaSans.variable}`}>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- Tiny synchronous theme bootstrap prevents flash of wrong theme without dangerouslySetInnerHTML. */}
+        <script src="/theme-init.js" />
+      </head>
       <body className="bg-obsidian text-ink flex min-h-screen flex-col">
         <SiteHeader />
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">

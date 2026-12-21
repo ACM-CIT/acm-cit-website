@@ -79,7 +79,7 @@ export function buildTopologyTracks(events: readonly EventRecord[]): TopologyTra
       label: "Coding Contests",
       shortLabel: "Contests",
       summary:
-        "Algorithmic problem-solving challenges, reverse coding, quizzes, and competitive rounds.",
+        "Algorithmic challenges, app development, ideathons, quizzes, and competitive design rounds.",
       eventCount: buckets.contests.length,
       exampleSlug: buckets.contests[0]?.slug ?? "",
       exampleTitle: buckets.contests[0]?.title ?? "",
