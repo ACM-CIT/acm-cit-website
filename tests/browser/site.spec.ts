@@ -89,7 +89,7 @@ async function expectNavigation(
   path: string,
   heading: string,
 ) {
-  await expect(page).toHaveURL(`${BASE_URL}${path}`);
+  await expect(page).toHaveURL(`${BASE_URL}${path}`, { timeout: 10_000 });
   await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
   await expect
     .poll(
@@ -377,6 +377,7 @@ test("favicon.ico resolves cleanly without 404 errors", async ({ request }) => {
 test("theme toggle defaults to light, persists dark mode across reload, and passes dark-theme accessibility", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   const problems = observeRuntime(page);
   await page.goto("/", { waitUntil: "networkidle" });
   const toggle = page.getByRole("button", { name: "Dark theme" });

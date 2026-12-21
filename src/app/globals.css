@@ -158,7 +158,7 @@
 }
 .gallery-lightbox {
   padding: 0;
-  background: transparent;
+  background: var(--lightbox-backdrop);
   border: 0;
   position: fixed;
   inset: 0;

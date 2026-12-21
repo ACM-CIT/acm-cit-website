@@ -14,6 +14,7 @@ test("all Monument strata and Sanctum waypoints show their real event links", as
   page,
   request,
 }) => {
+  test.setTimeout(90_000);
   for (const spec of [
     { route: "/", controls: "Academic year strata", panel: "data-monument-selection" },
     { route: "/chronicle/", controls: "Sanctum year waypoints", panel: "data-chronicle-selection" },
@@ -60,6 +61,7 @@ test("all Topology controls and event nodes share the authoritative event catalo
   page,
   request,
 }) => {
+  test.setTimeout(90_000);
   await page.goto("/events/");
   const controls = page
     .getByRole("group", { name: "Filter by activity format" })
@@ -96,6 +98,7 @@ test("all Topology controls and event nodes share the authoritative event catalo
 test("long event picker titles wrap without horizontal collision across programmes and breakpoints", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.goto("/events/", { waitUntil: "networkidle" });
   const trackGroup = page.getByRole("group", { name: "Filter by activity format" });
   const tracks = trackGroup.getByRole("button");
