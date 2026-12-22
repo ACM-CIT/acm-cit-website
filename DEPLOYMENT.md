@@ -8,7 +8,7 @@ Production serves the Linux static export on cPanel/LiteSpeed using the packaged
 
 ## Build and package
 
-For future application releases, use the verified source commit, Node.js 24.22.3 and npm 12.2.3 on Ubuntu Linux x64 and a case-sensitive filesystem. The frozen v1.0.0 package is already built and published.
+For future application releases, use the verified source commit, Node.js 24.22.3 and npm 12.2.3 on Ubuntu Linux x64 and a case-sensitive filesystem. The frozen v1.1.0 package is already built and published.
 
 ```bash
 npm ci
@@ -30,14 +30,14 @@ The [approved budget amendment](docs/decisions/001-initial-release-amendment.md)
 
 1. Record approved release hashes and the live root device, inode, ownership, mode, alias targets, quota, and permissions. Check available storage and reconcile the live file inventory and bytes against a fresh verified backup of the actual hosted state.
 2. Keep the backup outside the webroots, retain a verified offline copy, and rehearse restoration in a private location. Assign the operator and rollback approver, then agree on a low-traffic window and publishing freeze.
-3. Stage only the approved package. Verify exact files, authentication boundaries, redirect and case-sensitive route behavior, HTTP/TLS, MIME, security headers, CSP, gzip and Brotli, directory-index policy and custom 404s. Check keyboard navigation, Standard mode, optional WebGL and gallery images. Record actual device coverage.
+3. Stage only the approved package. Verify exact files, authentication boundaries, redirect and case-sensitive route behavior, HTTP/TLS, MIME, security headers, CSP, gzip and Brotli, directory-index policy and custom 404s. Check keyboard navigation, direct-3D experiences, automatic fallbacks and gallery images. Record actual device coverage.
 4. For HTTP-01, create a temporary base64url-compatible extensionless file. From outside the host, require a direct port-80 GET with HTTP 200 and exact body bytes on both approved hostnames, then remove the exact file. A `WWW-Authenticate` header on a successful unauthenticated ACME response did not block delivery. Check actual certificate renewal separately.
 
 The 37 legacy redirects, HTTPS rewrite, ACME exemption, cache policy, security headers, 404 and index settings come from the packaged `.htaccess`. Host changes require live verification. Keep staging access controls, staging noindex settings and operational files out of the production payload.
 
 ## In-place cutover
 
-This is the mechanism used for v1.0.0. It preserves the live root inode, ownership, mode and filesystem alias. Provider entries such as `.well-known` and `cgi-bin` stay in place.
+This is the mechanism used for v1.0.0 and v1.1.0. It preserves the live root inode, ownership, mode and filesystem alias. Provider entries such as `.well-known` and `cgi-bin` stay in place.
 
 1. Prepare the exact manifest-listed incoming files in a private directory on the same filesystem. Verify their hashes and no-clobber rename support.
 2. Before touching served files, create private recovery locations for displaced legacy and quarantined release entries. Save and verify the recovery plan with the original and incoming top-level identities.

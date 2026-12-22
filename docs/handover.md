@@ -51,9 +51,9 @@ Then run `npm run package:release` again and confirm `release/acm-cit-website.zi
 
 ## Browser coverage
 
-Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts` (`94 passed, 20 viewport-scoped skipped`). They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), and desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, Standard-first/no-overflow guarantees, automated axe checks (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`), internal links, and HTTP/console errors.
+Playwright serves the Linux export on `127.0.0.1` using exact filenames and directory indexes across `home-experience.spec.ts`, `archive-interaction.spec.ts`, `gallery.spec.ts`, and `site.spec.ts` (`103 passed, 14 viewport-scoped skipped` in post-merge CI run `51138898705`). They cover home, events, event detail, academic-year archives, chronicle, gallery & paginated albums, people, about, contact, and custom 404 across mobile (`360x800`), tablet (`768x1024`), and desktop (`1440x900`) viewports, plus keyboard/skip links, reduced motion, direct-3D initialization with automatic fallback and no-overflow guarantees, automated axe checks (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`), internal links, and HTTP/console errors.
 
-**Known verification boundaries:** live WebGL GPU lifecycle checks run on desktop (`1440x900`) only and are skipped (`20`) on mobile/tablet projects; physical mobile/tablet hardware, Safari/WebKit, and full manual WCAG 2.2 AA conformance remain outside the completed headless and emulated checks. [Build and package](../DEPLOYMENT.md#build-and-package)
+**Known verification boundaries:** live WebGL GPU lifecycle checks run on desktop (`1440x900`) only and are skipped (`14`) on mobile/tablet projects; physical mobile/tablet hardware, Safari/WebKit, and full manual WCAG 2.2 AA conformance remain outside the completed headless and emulated checks. [Build and package](../DEPLOYMENT.md#build-and-package)
 
 ## CI behavior
 
