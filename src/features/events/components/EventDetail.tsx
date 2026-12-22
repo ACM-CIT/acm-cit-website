@@ -113,7 +113,7 @@ export function EventDetail({ event }: { event: EventRecord }) {
                   href="/events/"
                   className="block text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
                 >
-                  Back to all documented events →
+                  ← Back to all documented events
                 </Link>
               </div>
             </aside>

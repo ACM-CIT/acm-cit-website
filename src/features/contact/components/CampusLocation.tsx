@@ -34,8 +34,7 @@ export function CampusLocation({ campusMediaSlot }: { campusMediaSlot?: ReactNod
             {CAMPUS_LOCATION.department}, {CAMPUS_LOCATION.institution}, {CAMPUS_LOCATION.locality}.
           </p>
           <p className="mt-3 max-w-prose text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            {CAMPUS_LOCATION.coordinatePurpose} Use the map provider&apos;s access directions for
-            arrival.
+            {CAMPUS_LOCATION.coordinatePurpose}
           </p>
 
           <dl className="mt-5 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)] text-sm">
@@ -51,24 +50,28 @@ export function CampusLocation({ campusMediaSlot }: { campusMediaSlot?: ReactNod
             </div>
           </dl>
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          <div className="mt-6 flex flex-wrap gap-2">
             <a
               href={CAMPUS_LOCATION.googleMapsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-btn h-btn-p"
+              className="h-btn h-btn-p h-btn-compact"
             >
-              Open in Google Maps
+              Google Maps
             </a>
             <a
               href={CAMPUS_LOCATION.openStreetMapHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-btn h-btn-s"
+              className="h-btn h-btn-s h-btn-compact"
             >
               OpenStreetMap
             </a>
-            <button type="button" onClick={handleCopyLocation} className="h-btn h-btn-s">
+            <button
+              type="button"
+              onClick={handleCopyLocation}
+              className="h-btn h-btn-s h-btn-compact"
+            >
               Copy address
             </button>
           </div>
@@ -86,57 +89,89 @@ export function CampusLocation({ campusMediaSlot }: { campusMediaSlot?: ReactNod
           {campusMediaSlot ? <div className="contact-campus-media">{campusMediaSlot}</div> : null}
           <div className="border border-[var(--color-line)] bg-[var(--color-black)] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-subtle)]">
-              <span>Campus marker schematic. Open a map for directions.</span>
-              <span className="tabular-nums text-[var(--color-amber-signal)]">
-                {CAMPUS_LOCATION.coordinatesLabel}
-              </span>
+              <span>Campus marker schematic · open a map link for turn-by-turn directions.</span>
             </div>
 
             <svg
-              viewBox="0 0 640 260"
+              viewBox="0 0 640 280"
               className="h-auto w-full border border-[var(--color-line)] bg-[var(--color-obsidian)]"
               role="img"
               aria-label="Campus-centre coordinate pin diagram for Coimbatore Institute of Technology near Civil Aerodrome"
             >
-              <g stroke="#23252e" strokeWidth="1">
-                <line x1="0" y1="65" x2="640" y2="65" />
-                <line x1="0" y1="130" x2="640" y2="130" />
-                <line x1="0" y1="195" x2="640" y2="195" />
-                <line x1="160" y1="0" x2="160" y2="260" />
-                <line x1="320" y1="0" x2="320" y2="260" />
-                <line x1="480" y1="0" x2="480" y2="260" />
+              <g stroke="var(--color-line)" strokeWidth="1">
+                <line x1="0" y1="70" x2="640" y2="70" />
+                <line x1="0" y1="140" x2="640" y2="140" />
+                <line x1="0" y1="210" x2="640" y2="210" />
+                <line x1="160" y1="0" x2="160" y2="280" />
+                <line x1="320" y1="0" x2="320" y2="280" />
+                <line x1="480" y1="0" x2="480" y2="280" />
               </g>
-              <line x1="0" y1="215" x2="640" y2="165" stroke="#363945" strokeWidth="6" />
-              <line x1="470" y1="0" x2="495" y2="260" stroke="#363945" strokeWidth="4" />
+              {/* Road corridors routed clear of all text callouts */}
+              <line
+                x1="0"
+                y1="234"
+                x2="640"
+                y2="216"
+                stroke="var(--color-line-strong)"
+                strokeWidth="7"
+              />
+              <line
+                x1="504"
+                y1="0"
+                x2="518"
+                y2="280"
+                stroke="var(--color-line-strong)"
+                strokeWidth="5"
+              />
               <rect
-                x="230"
-                y="78"
-                width="180"
-                height="92"
-                fill="#111216"
-                stroke="#5e6272"
+                x="220"
+                y="74"
+                width="200"
+                height="96"
+                fill="var(--color-carbon)"
+                stroke="var(--color-border-interactive)"
                 strokeWidth="1.5"
               />
-              <circle cx="320" cy="124" r="28" fill="none" stroke="#ea7c00" strokeOpacity="0.45" />
-              <circle cx="320" cy="124" r="14" fill="#ea7c00" fillOpacity="0.22" stroke="#ff981a" />
-              <circle cx="320" cy="124" r="5" fill="#ff981a" />
+              <circle
+                cx="320"
+                cy="122"
+                r="28"
+                fill="none"
+                stroke="var(--color-amber-core)"
+                strokeOpacity="0.45"
+              />
+              <circle
+                cx="320"
+                cy="122"
+                r="14"
+                fill="var(--color-amber-core)"
+                fillOpacity="0.22"
+                stroke="var(--color-amber-signal)"
+              />
+              <circle cx="320" cy="122" r="5" fill="var(--color-amber-signal)" />
               <text
                 x="320"
-                y="62"
+                y="54"
                 textAnchor="middle"
-                fill="#f4f4f7"
+                fill="var(--color-ink)"
                 fontSize="13"
                 fontWeight="600"
               >
                 COIMBATORE INSTITUTE OF TECHNOLOGY
               </text>
-              <text x="320" y="198" textAnchor="middle" fill="#c2c4ce" fontSize="11">
+              <rect x="212" y="180" width="216" height="24" fill="var(--color-obsidian)" />
+              <text
+                x="320"
+                y="196"
+                textAnchor="middle"
+                fill="var(--color-ink-muted)"
+                fontSize="12"
+                fontWeight="500"
+              >
                 CAMPUS CENTRE · CSE &amp; IT
               </text>
-              <text x="20" y="24" fill="#9497a3" fontSize="11">
-                11.02752 N / 77.02724 E
-              </text>
-              <text x="620" y="244" textAnchor="end" fill="#9497a3" fontSize="10">
+              <rect x="330" y="242" width="290" height="24" fill="var(--color-obsidian)" />
+              <text x="612" y="258" textAnchor="end" fill="var(--color-ink-subtle)" fontSize="12">
                 AVINASHI RD / AERODROME CORRIDOR
               </text>
             </svg>

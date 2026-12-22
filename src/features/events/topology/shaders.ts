@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { HERITAGE_PALETTE } from "@/lib/three-studio";
 
 /**
- * Calibrated obsidian measurement floor shader with subtle radial datum arcs fading into #050507.
+ * Dual-theme measurement floor shader with radial datum rings fading into background.
  */
 export function createTopologyFloorMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -32,19 +32,17 @@ export function createTopologyFloorMaterial(): THREE.ShaderMaterial {
         float dist = length(vWorldPos.xz);
         float outerMask = 1.0 - smoothstep(2.9, 4.35, dist);
 
-        // Delicate radial rings around central core (r = 1.15, 2.25, 3.15)
-        float r1 = smoothstep(0.018, 0.0, abs(dist - 1.15));
-        float r2 = smoothstep(0.018, 0.0, abs(dist - 2.25));
-        float r3 = smoothstep(0.016, 0.0, abs(dist - 3.15));
+        float r1 = smoothstep(0.02, 0.0, abs(dist - 1.15));
+        float r2 = smoothstep(0.02, 0.0, abs(dist - 2.25));
+        float r3 = smoothstep(0.018, 0.0, abs(dist - 3.15));
         float ringMask = clamp(r1 + r2 + r3, 0.0, 1.0);
 
-        // Orthogonal compass axes
-        float axisX = smoothstep(0.012, 0.0, abs(vWorldPos.z)) * smoothstep(0.85, 1.2, dist);
-        float axisZ = smoothstep(0.012, 0.0, abs(vWorldPos.x)) * smoothstep(0.85, 1.2, dist);
+        float axisX = smoothstep(0.014, 0.0, abs(vWorldPos.z)) * smoothstep(0.85, 1.2, dist);
+        float axisZ = smoothstep(0.014, 0.0, abs(vWorldPos.x)) * smoothstep(0.85, 1.2, dist);
         float gridMask = clamp((axisX + axisZ) * 0.45, 0.0, 1.0);
 
-        vec3 color = mix(uLine, uAmber, ringMask * 0.58);
-        float alpha = outerMask * (ringMask * 0.34 + gridMask * 0.16);
+        vec3 color = mix(uLine, uAmber, ringMask * 0.6);
+        float alpha = outerMask * (ringMask * 0.38 + gridMask * 0.2);
         gl_FragColor = vec4(color, alpha);
       }
     `,
@@ -52,7 +50,7 @@ export function createTopologyFloorMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * Conduit trace shader carrying animated amber energy packets outward from Chapter core to each cluster dais.
+ * Conduit trace shader linking Chapter core to each cluster dais.
  */
 export function createConduitBusMaterial(initialMix = 0.35): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -83,7 +81,7 @@ export function createConduitBusMaterial(initialMix = 0.35): THREE.ShaderMateria
         float phase = fract(vUv.x * 2.2 - uTime * 0.42);
         float pulse = smoothstep(0.0, 0.25, phase) * (1.0 - smoothstep(0.25, 0.72, phase));
         vec3 base = mix(uBaseColor, uAmberColor, clamp(uHighlight * 0.78 + 0.16, 0.0, 1.0));
-        vec3 col = mix(base, uSignalColor, pulse * (0.35 + uHighlight * 0.65));
+        vec3 col = mix(base, uSignalColor, pulse * (0.28 + uHighlight * 0.62));
         gl_FragColor = vec4(col, 1.0);
       }
     `,

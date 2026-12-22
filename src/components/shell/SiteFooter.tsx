@@ -14,10 +14,11 @@ export function SiteFooter() {
             <ChapterBrandLockup variant="footer" />
             <p className="text-ink-muted max-w-md text-sm leading-relaxed">
               Department of Computer Science and Engineering &amp; Information Technology,
-              Coimbatore Institute of Technology, Civil Aerodrome, Coimbatore. ACM Student Chapter
-              Group <span className="tabular-nums">65644</span>, established{" "}
-              <span className="tabular-nums">2008</span>.
+              Coimbatore Institute of Technology, Civil Aerodrome, Coimbatore 641014. ACM Student
+              Chapter Group <span className="tabular-nums">65644</span> (est.{" "}
+              <span className="tabular-nums">2008</span>).
             </p>
+            <p className="text-ink-subtle text-xs">© 2026 ACM CIT Student Chapter</p>
           </div>
 
           <div className="flex flex-col gap-4 lg:items-end">
@@ -41,8 +42,13 @@ export function SiteFooter() {
               >
                 {EXTERNAL_LINKS.map(({ href, label }) => (
                   <li key={href}>
-                    <a href={href} className="amber-link font-normal">
-                      {label}
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="amber-link font-normal"
+                    >
+                      {label} ↗
                     </a>
                   </li>
                 ))}

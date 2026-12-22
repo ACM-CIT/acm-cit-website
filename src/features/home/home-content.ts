@@ -2,21 +2,56 @@ import type {
   ActivityTrackSummary,
   HomeEventSummary,
   HomeYearSummary,
+  InstitutionalPillar,
   MonumentStratumSummary,
 } from "@/features/home/types";
 import { formatDate } from "@/lib/format-date";
+
+interface AboutSectionSource {
+  id: string;
+  title: string;
+  body: string;
+}
 
 type EventSource = Pick<
   HomeEventSummary,
   "slug" | "title" | "date" | "academicYear" | "description" | "tags" | "speakers"
 >;
 
-function chapterExcerpt(markdown: string) {
-  return markdown
+function stripMarkdownLinks(text: string): string {
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+}
+
+export function firstSentence(markdown: string): string {
+  const first = markdown
     .split(/\n\s*\n/)
-    .slice(0, 2)
-    .map((paragraph) => paragraph.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1").trim())
-    .filter(Boolean);
+    .map((paragraph) => stripMarkdownLinks(paragraph))
+    .find(Boolean);
+  if (!first) return "";
+  const abbrevPattern = /\b(?:Dr|Prof|Mr|Mrs|Ms|St|Jr|Sr|e\.g|i\.e|vs|etc|No|Fig|Dept)$/i;
+  let start = 0;
+  while (start < first.length) {
+    const dot = first.indexOf(".", start);
+    if (dot === -1) return first;
+    const before = first.slice(0, dot);
+    const nextChar = first[dot + 1] ?? "";
+    const isWhitespaceOrEnd = nextChar === "" || /\s/.test(nextChar);
+    const isSingleInitial = /(?:^|[\s(])[A-Z]$/.test(before);
+    const isAbbrev = abbrevPattern.test(before);
+    if (isWhitespaceOrEnd && !isSingleInitial && !isAbbrev) {
+      return first.slice(0, dot + 1).trim();
+    }
+    start = dot + 1;
+  }
+  return first;
+}
+
+function buildInstitutionalPillars(sections: readonly AboutSectionSource[]): InstitutionalPillar[] {
+  return sections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    summary: firstSentence(section.body),
+  }));
 }
 
 function classifyTrack(tags: readonly string[]): ActivityTrackSummary["id"] {
@@ -37,7 +72,7 @@ function shortYearLabel(academicYear: string): string {
 export function prepareHomeContent(
   allEvents: readonly EventSource[],
   years: readonly string[],
-  chapterBody: string,
+  aboutSections: readonly AboutSectionSource[],
   spotlightSlug?: string,
 ) {
   const toFullSummary = (event: (typeof allEvents)[number]): HomeEventSummary => ({
@@ -62,8 +97,7 @@ export function prepareHomeContent(
     {
       id: "hackathons",
       label: "Hackathons",
-      summary:
-        "Two-round campus and national engineering sprints solving real problem statements in teams.",
+      summary: "Team engineering sprints on real problem statements.",
       eventCount: byTrack.hackathons.length,
       exampleSlug: byTrack.hackathons[0]?.slug ?? "hackblitz-2026",
       exampleTitle: byTrack.hackathons[0]?.title ?? "HackBlitz '26",
@@ -72,7 +106,7 @@ export function prepareHomeContent(
       id: "contests",
       label: "Coding Contests",
       summary:
-        "Algorithmic problem-solving challenges, reverse coding, quizzes, and competitive rounds.",
+        "Algorithmic challenges, app development, ideathons, quizzes, and competitive rounds.",
       eventCount: byTrack.contests.length,
       exampleSlug: byTrack.contests[0]?.slug ?? "code-challengers-2025",
       exampleTitle: byTrack.contests[0]?.title ?? "Code Challengers",
@@ -80,8 +114,7 @@ export function prepareHomeContent(
     {
       id: "workshops",
       label: "Workshops & Webinars",
-      summary:
-        "Hands-on technical sessions and webinars covering cloud infrastructure, data, and algorithms.",
+      summary: "Hands-on labs in cloud, data and algorithms.",
       eventCount: byTrack.workshops.length,
       exampleSlug: byTrack.workshops[0]?.slug ?? "aws-workshop-2019",
       exampleTitle: byTrack.workshops[0]?.title ?? "AWS Workshop",
@@ -89,8 +122,7 @@ export function prepareHomeContent(
     {
       id: "speakers",
       label: "ACM Speaker Programmes",
-      summary:
-        "Distinguished Speaker, Eminent Speaker talks, and chapter meets connecting students with researchers.",
+      summary: "Distinguished and Eminent Speaker talks.",
       eventCount: byTrack.speakers.length,
       exampleSlug: byTrack.speakers[0]?.slug ?? "algorithms-seminar-2025",
       exampleTitle: byTrack.speakers[0]?.title ?? "Seminar: Algorithms, What and Why",
@@ -128,7 +160,7 @@ export function prepareHomeContent(
   const yearRangeLabel = `${earliest} through ${latest}`;
 
   return {
-    chapterParagraphs: chapterExcerpt(chapterBody),
+    institutionalPillars: buildInstitutionalPillars(aboutSections),
     tracks,
     leadEvent,
     activitySpotlight,

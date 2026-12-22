@@ -9,7 +9,7 @@ export function AcademicYearExplorer({
   return (
     <section
       aria-labelledby="year-index-heading"
-      className="hb-section hb-section-compact bg-obsidian"
+      className="hb-section hb-section-compact bg-black"
     >
       <div className="hb-wrap">
         <div className="hb-row">
@@ -21,13 +21,13 @@ export function AcademicYearExplorer({
           </Link>
         </div>
 
-        <nav aria-label="Academic year archive index" className="mt-7">
+        <nav aria-label="Academic year archive index" className="mt-6">
           <ul className="pill-nav">
             {yearSummaries.map((year) => (
               <li key={year.academicYear}>
-                <Link prefetch={false} href={`/events/year/${year.academicYear}/`}>
+                <a href={`/events/year/${year.academicYear}/`}>
                   {year.academicYear} ({year.eventCount})
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

@@ -1,10 +1,8 @@
-export type ExperiencePreference = "standard" | "immersive";
-
-export type ResolvedRenderMode = "standard" | "compact" | "full";
+export type ResolvedRenderMode = "fallback" | "compact" | "full";
 
 export type RendererFailure = "chunk" | "renderer" | "context";
 
-export type RendererLifecycleStatus = "idle" | "loading" | "ready" | RendererFailure;
+export type RendererLifecycleStatus = "idle" | "loading" | "ready" | "fallback" | RendererFailure;
 
 export interface RuntimeCapabilities {
   webgl2Supported: boolean;
@@ -32,9 +30,9 @@ export interface StageMetrics {
 }
 
 export const FAILURE_NOTICES: Record<RendererFailure, string> = {
-  chunk: "The 3D scene could not download. The standard view remains active.",
-  renderer: "The 3D scene could not start on this device. The standard view remains active.",
-  context: "The graphics context was interrupted. The standard view has been restored.",
+  chunk: "The interactive 3D view could not load. Showing the static overview instead.",
+  renderer: "Interactive 3D could not start on this device. Showing the static overview instead.",
+  context: "The graphics context was interrupted. Showing the static overview instead.",
 };
 
 interface NavigatorConnection {
@@ -61,11 +59,8 @@ export function detectWebGL2Support(): boolean {
   }
 }
 
-/**
- * Probes device capabilities without ever allocating a WebGL context while in Standard mode.
- * WebGL2 detection runs only after explicit user opt-in to Immersive 3D (`probeWebgl = true`).
- */
-export function probeRuntimeCapabilities(probeWebgl = false): RuntimeCapabilities {
+/** Probes browser runtime capabilities for automatic direct-3D activation or safe fallback. */
+export function probeRuntimeCapabilities(probeWebgl = true): RuntimeCapabilities {
   if (typeof window === "undefined") {
     return {
       webgl2Supported: false,
@@ -83,7 +78,7 @@ export function probeRuntimeCapabilities(probeWebgl = false): RuntimeCapabilitie
   const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 1440;
 
   return {
-    webgl2Supported: probeWebgl ? detectWebGL2Support() : false,
+    webgl2Supported: probeWebgl && !saveData ? detectWebGL2Support() : false,
     prefersReducedMotion,
     saveData,
     coarsePointer,
@@ -92,41 +87,31 @@ export function probeRuntimeCapabilities(probeWebgl = false): RuntimeCapabilitie
 }
 
 /**
- * Resolves the rendering mode under the strict Standard-first contract:
- * - "standard" performs zero WebGL checks and downloads zero 3D scripts.
- * - "immersive" activates only upon explicit choice, degrades safely if WebGL2 is absent,
- *   and starts ambient motion paused under reduced-motion preferences.
+ * Resolves the rendering mode under the native direct-3D contract:
+ * - Eligible WebGL2 devices enter interactive 3D automatically after hydration.
+ * - Data Saver or missing WebGL2 automatically falls back to the static overview
+ *   (technical safeguard, not a user-selectable presentation mode).
  */
 export function resolveExperienceMode(
-  preference: ExperiencePreference,
   caps: RuntimeCapabilities,
   explicitWebglCheck?: boolean,
 ): ExperienceResolution {
-  if (preference === "standard") {
+  if (caps.saveData) {
     return {
-      mode: "standard",
-      notice: caps.saveData
-        ? "Data Saver is active. Showing the standard view; choose Immersive 3D only to stream the scene."
-        : undefined,
+      mode: "fallback",
+      notice: "Data Saver is active. Showing the static overview to conserve bandwidth.",
     };
   }
 
   const webglAvailable = explicitWebglCheck ?? caps.webgl2Supported;
   if (!webglAvailable) {
     return {
-      mode: "standard",
-      notice:
-        "WebGL2 graphics are unavailable in this browser session. Remaining on the standard view.",
+      mode: "fallback",
+      notice: "WebGL2 graphics are unavailable in this browser. Showing the static overview.",
     };
   }
 
-  const targetTier = caps.viewportWidth < 768 || caps.coarsePointer ? "compact" : "full";
-  if (caps.prefersReducedMotion) {
-    return {
-      mode: targetTier,
-      notice:
-        "Reduced motion is active: 3D view starts paused. Use Resume motion to animate or return to Standard anytime.",
-    };
-  }
+  const targetTier: ResolvedRenderMode =
+    caps.viewportWidth < 768 || caps.coarsePointer ? "compact" : "full";
   return { mode: targetTier };
 }

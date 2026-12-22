@@ -2,11 +2,11 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import type { SceneLifecycleProps } from "@/components/ui/ImmersiveStageHost";
+import { useCanvasGestures } from "@/components/ui/useCanvasGestures";
 import type { ChronicleYearChapter } from "@/features/events/event-taxonomy";
-import type { EventMedia } from "@/lib/archive-preview";
 import { SanctumCameraRig } from "@/features/events/sanctum/camera-rig";
 import {
   buildSanctumWorldGeometries,
@@ -22,13 +22,14 @@ import {
   createObsidianFloorShaderMaterial,
   createVolumetricShaftMaterial,
 } from "@/features/events/sanctum/shaders";
+import type { EventMedia } from "@/lib/archive-preview";
 import type { ResolvedRenderMode } from "@/lib/experience-capabilities";
 import {
   type BrushedMicroMaps,
+  HERITAGE_PALETTE,
   createBrushedMicroMaps,
   createNeutralStudioEnvironment,
   getUniformNumber,
-  HERITAGE_PALETTE,
   sampleWebGLMetrics,
   setUniformNumber,
 } from "@/lib/three-studio";
@@ -80,19 +81,23 @@ function createTypographicExhibitPlate(chapter: ChronicleYearChapter): ExhibitPh
   ctx.font = "600 22px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(`BAY ${chapter.bayCode} · DOCUMENTED RECORD`, 384, 148);
+  ctx.fillText(`BAY ${chapter.bayCode} · ARCHIVE RECORD`, 384, 152);
 
   ctx.fillStyle = "#f4f4f7";
-  ctx.font = "700 54px sans-serif";
-  ctx.fillText(chapter.academicYear, 384, 226);
+  ctx.font = "700 58px sans-serif";
+  ctx.fillText(chapter.academicYear, 384, 232);
 
-  ctx.fillStyle = "#c2c4ce";
-  ctx.font = "500 26px sans-serif";
-  ctx.fillText(chapter.featuredEvent.title, 384, 304, 640);
+  ctx.fillStyle = "#d4d4d8";
+  ctx.font = "500 28px sans-serif";
+  ctx.fillText(chapter.featuredEvent.title, 384, 308, 640);
 
-  ctx.fillStyle = "#9497a3";
-  ctx.font = "500 20px sans-serif";
-  ctx.fillText("Archival photography awaiting chapter publication approval", 384, 368);
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "500 22px sans-serif";
+  ctx.fillText(
+    `${chapter.eventCount} documented ${chapter.eventCount === 1 ? "event" : "events"}`,
+    384,
+    368,
+  );
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -107,7 +112,7 @@ function createTypographicExhibitPlate(chapter: ChronicleYearChapter): ExhibitPh
   };
 }
 
-function createExhibitPhoto(src: string): ExhibitPhotoResource {
+function createExhibitPhoto(src: string, onLoaded: () => void): ExhibitPhotoResource {
   const canvas = document.createElement("canvas");
   canvas.width = 768;
   canvas.height = 512;
@@ -134,6 +139,7 @@ function createExhibitPhoto(src: string): ExhibitPhotoResource {
     ctx.fillRect(6, 6, canvas.width - 12, canvas.height - 12);
     ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     texture.needsUpdate = true;
+    onLoaded();
   };
   image.onerror = () => {
     if (!disposed) console.error("Could not load Spatial Sanctum archive image:", src);
@@ -157,7 +163,8 @@ function createExhibitPhoto(src: string): ExhibitPhotoResource {
 function createWorldRuntimeAssets(
   chapters: readonly ChronicleYearChapter[],
   media: EventMedia,
-  mode: Exclude<ResolvedRenderMode, "standard">,
+  mode: Exclude<ResolvedRenderMode, "fallback">,
+  onTextureReady: () => void,
 ): WorldRuntimeAssets {
   const world = buildSanctumWorldGeometries(chapters, mode);
   const microMaps = createBrushedMicroMaps(65644_2008, 4);
@@ -180,11 +187,13 @@ function createWorldRuntimeAssets(
     const chosen =
       mediaList.find((image) => image.mediaKind === "photograph") ??
       mediaList.find((image) => image.mediaKind === "poster" || image.mediaKind === "graphic");
-    return chosen ? createExhibitPhoto(chosen.src) : createTypographicExhibitPlate(chapter);
+    return chosen
+      ? createExhibitPhoto(chosen.src, onTextureReady)
+      : createTypographicExhibitPlate(chapter);
   });
 
   const archStone = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#1d202b"),
+    color: new THREE.Color("#222633"),
     metalness: 0.34,
     roughness: 1.0,
     roughnessMap: microMaps.roughnessMap,
@@ -192,11 +201,11 @@ function createWorldRuntimeAssets(
     bumpScale: 0.012,
     clearcoat: 0.22,
     clearcoatRoughness: 0.3,
-    envMapIntensity: 1.55,
+    envMapIntensity: 1.65,
   });
 
   const pylonBody = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#272b38"),
+    color: new THREE.Color("#2d3242"),
     metalness: 0.38,
     roughness: 1.0,
     roughnessMap: microMaps.roughnessMap,
@@ -204,15 +213,15 @@ function createWorldRuntimeAssets(
     bumpScale: 0.01,
     clearcoat: 0.28,
     clearcoatRoughness: 0.24,
-    envMapIntensity: 1.62,
+    envMapIntensity: 1.72,
   });
 
   const chromeRing = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#686d7d"),
+    color: new THREE.Color("#787f91"),
     metalness: 0.86,
     roughness: 0.28,
     clearcoat: 0.32,
-    envMapIntensity: 1.5,
+    envMapIntensity: 1.55,
   });
 
   const smokedLens = new THREE.MeshPhysicalMaterial({
@@ -227,7 +236,7 @@ function createWorldRuntimeAssets(
   const amberSlit = new THREE.MeshBasicMaterial({
     color: "#ea7c00",
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.78,
   });
 
   return {
@@ -272,12 +281,11 @@ function createWorldRuntimeAssets(
 interface SanctumWorldProps extends SceneLifecycleProps {
   chapters: readonly ChronicleYearChapter[];
   media: EventMedia;
+  reducedMotion: boolean;
   activeYearIndex: number | null;
   hoveredYearIndex: number | null;
   corridorDepth: number;
-  manualYaw: number;
   zoomLevel: number;
-  pointerRef: MutableRefObject<{ x: number; y: number }>;
   orbitDeltaRef: MutableRefObject<{ yaw: number; pitch: number }>;
   invalidateRef: MutableRefObject<(() => void) | null>;
   onSelectYear: (index: number) => void;
@@ -290,14 +298,12 @@ function SanctumWorld({
   chapters,
   media,
   mode,
-  paused,
+  reducedMotion,
   resetSignal,
   activeYearIndex,
   hoveredYearIndex,
   corridorDepth,
-  manualYaw,
   zoomLevel,
-  pointerRef,
   orbitDeltaRef,
   invalidateRef,
   onSelectYear,
@@ -317,11 +323,10 @@ function SanctumWorld({
   const bridgeRef = useRef<THREE.Mesh>(null);
   const pylonGroupRefs = useRef<(THREE.Group | null)[]>([]);
 
-  const elapsedRef = useRef(0);
   const frameDurationsRef = useRef<number[]>([]);
-  const lastSampleRef = useRef(0);
   const initRecordedRef = useRef<number | null>(null);
   const initStartRef = useRef(0);
+  const sampleCounterRef = useRef(0);
   const compact = mode === "compact";
 
   useEffect(() => {
@@ -338,18 +343,19 @@ function SanctumWorld({
   useEffect(() => {
     let env: ReturnType<typeof createNeutralStudioEnvironment> | null = null;
     const raf = window.requestAnimationFrame(() => {
-      env = createNeutralStudioEnvironment(gl, 1.15);
+      env = createNeutralStudioEnvironment(gl, 1.2);
       setEnvTex(env.texture);
+      invalidate();
     });
     return () => {
       window.cancelAnimationFrame(raf);
       setEnvTex(null);
       env?.dispose();
     };
-  }, [gl]);
+  }, [gl, invalidate]);
 
   useEffect(() => {
-    const built = createWorldRuntimeAssets(chapters, media, mode);
+    const built = createWorldRuntimeAssets(chapters, media, mode, () => invalidate());
     assetsRef.current = built;
     const tid = window.setTimeout(() => {
       setAssets(built);
@@ -380,29 +386,36 @@ function SanctumWorld({
 
   useEffect(() => {
     invalidate();
-  }, [corridorDepth, invalidate, manualYaw, resetSignal, zoomLevel]);
+  }, [corridorDepth, invalidate, resetSignal, zoomLevel]);
 
   useFrame(({ camera, scene }, rawDelta) => {
     const rt = assetsRef.current;
     if (!rt || rt !== assets) return;
 
     const dt = Math.min(rawDelta, 0.05);
-    if (!paused) elapsedRef.current += dt;
-    const t = elapsedRef.current;
+    const lerpRate = reducedMotion ? 1 : 1 - Math.exp(-dt * 8.5);
+    let stillAnimating = false;
+    const phase = 0.4 + corridorDepth * 2.4;
 
-    setUniformNumber(rt.volumetricMat, "uTime", t);
-    setUniformNumber(rt.floorMat, "uTime", t);
-    setUniformNumber(rt.coreFilamentMat, "uTime", t);
-    setUniformNumber(rt.coreFilamentMat, "uFocusMix", activeYearIndex !== null ? 0.94 : 0.56);
-    setUniformNumber(rt.bridgeMat, "uTime", t * 1.4);
+    setUniformNumber(rt.volumetricMat, "uTime", phase);
+    setUniformNumber(rt.floorMat, "uTime", phase);
+    setUniformNumber(rt.coreFilamentMat, "uTime", phase);
+    setUniformNumber(rt.coreFilamentMat, "uFocusMix", activeYearIndex !== null ? 0.94 : 0.58);
+    setUniformNumber(rt.bridgeMat, "uTime", phase * 1.4);
 
     if (outerRingRef.current) {
-      outerRingRef.current.rotation.z = t * 0.16;
-      outerRingRef.current.rotation.x = Math.sin(t * 0.25) * 0.18 + 0.12;
+      const targetZ = corridorDepth * 1.1 + (activeYearIndex ?? 0) * 0.25;
+      const next = THREE.MathUtils.lerp(outerRingRef.current.rotation.z, targetZ, lerpRate);
+      if (Math.abs(next - targetZ) > 0.004) stillAnimating = true;
+      outerRingRef.current.rotation.z = next;
+      outerRingRef.current.rotation.x = 0.14;
     }
     if (innerRingRef.current) {
-      innerRingRef.current.rotation.z = -t * 0.24;
-      innerRingRef.current.rotation.y = Math.cos(t * 0.22) * 0.22;
+      const targetZ = -corridorDepth * 1.5 - (activeYearIndex ?? 0) * 0.35;
+      const next = THREE.MathUtils.lerp(innerRingRef.current.rotation.z, targetZ, lerpRate);
+      if (Math.abs(next - targetZ) > 0.004) stillAnimating = true;
+      innerRingRef.current.rotation.z = next;
+      innerRingRef.current.rotation.y = 0.18;
     }
 
     rt.pylonResources.forEach((res, idx) => {
@@ -410,22 +423,22 @@ function SanctumWorld({
       const hovered = idx === hoveredYearIndex;
       const targetMix = selected ? 1.0 : hovered ? 0.72 : 0.26;
       const currentMix = getUniformNumber(res.seamMat, "uFocusMix");
-      setUniformNumber(res.seamMat, "uTime", t + idx * 0.6);
+      const nextMix = THREE.MathUtils.lerp(currentMix, targetMix, lerpRate);
+      if (Math.abs(nextMix - targetMix) > 0.006) stillAnimating = true;
+      setUniformNumber(res.seamMat, "uTime", phase + idx * 0.5);
       setUniformNumber(
         res.seamMat,
         "uFocusMix",
-        THREE.MathUtils.lerp(currentMix, targetMix, paused ? 1 : 1 - Math.exp(-dt * 8)),
+        Math.abs(nextMix - targetMix) <= 0.006 ? targetMix : nextMix,
       );
 
       const group = pylonGroupRefs.current[idx];
       const spec = rt.world.pylons[idx];
       if (group && spec) {
         const liftY = selected ? -1.66 : hovered ? -1.74 : -1.8;
-        group.position.y = THREE.MathUtils.lerp(
-          group.position.y,
-          liftY,
-          paused ? 1 : 1 - Math.exp(-dt * 7),
-        );
+        const nextY = THREE.MathUtils.lerp(group.position.y, liftY, lerpRate);
+        if (Math.abs(nextY - liftY) > 0.003) stillAnimating = true;
+        group.position.y = Math.abs(nextY - liftY) <= 0.003 ? liftY : nextY;
       }
     });
 
@@ -452,13 +465,10 @@ function SanctumWorld({
     }
     if (gl.getContext().isContextLost() || gl.info.render.calls === 0) return;
 
-    if (!paused) {
-      frameDurationsRef.current.push(rawDelta * 1000);
-      if (frameDurationsRef.current.length > 90) frameDurationsRef.current.shift();
-    }
-    const now = performance.now();
-    if (initRecordedRef.current === null || (!paused && now - lastSampleRef.current > 850)) {
-      lastSampleRef.current = now;
+    frameDurationsRef.current.push(Math.max(rawDelta * 1000, 0.5));
+    if (frameDurationsRef.current.length > 90) frameDurationsRef.current.shift();
+    sampleCounterRef.current += 1;
+    if (initRecordedRef.current === null || sampleCounterRef.current % 12 === 0) {
       const sampled = sampleWebGLMetrics(
         gl,
         frameDurationsRef.current,
@@ -471,32 +481,34 @@ function SanctumWorld({
       }
       onMetricsSample(sampled.metrics);
     }
+
+    if (stillAnimating) invalidate();
   }, 1);
 
   return (
     <>
       <color attach="background" args={["#040406"]} />
-      <fogExp2 attach="fog" args={["#040406", compact ? 0.017 : 0.014]} />
-      <hemisphereLight args={["#6c738a", "#0c0d13", 1.05]} />
-      <directionalLight position={[4.5, 9, 8]} intensity={2.65} color="#fff4e8" />
-      <directionalLight position={[-4.5, 6, -3]} intensity={2.05} color="#f4eeea" />
+      <fogExp2 attach="fog" args={["#040406", compact ? 0.015 : 0.013]} />
+      <hemisphereLight args={["#757d96", "#0e0f15", 1.15]} />
+      <directionalLight position={[4.5, 9, 8]} intensity={2.75} color="#fff4e8" />
+      <directionalLight position={[-4.5, 6, -3]} intensity={2.15} color="#f4eeea" />
       <pointLight
         position={[0, 1.4, -18.5]}
-        intensity={activeYearIndex !== null ? 4.4 : 3.2}
+        intensity={activeYearIndex !== null ? 4.5 : 3.4}
         distance={28}
         decay={1.5}
         color={HERITAGE_PALETTE.amberCoreHex}
       />
       <pointLight
         position={[0, 2.6, 8.5]}
-        intensity={2.1}
+        intensity={2.3}
         distance={22}
         decay={1.7}
         color="#f5ede4"
       />
       <pointLight
         position={[0, 3.2, -3.5]}
-        intensity={1.9}
+        intensity={2.1}
         distance={24}
         decay={1.7}
         color="#eae4dc"
@@ -508,7 +520,7 @@ function SanctumWorld({
             1.4,
             assets.world.pylons[activeYearIndex].position[2] + 3.2,
           ]}
-          intensity={3.6}
+          intensity={3.9}
           distance={12}
           decay={1.8}
           color="#ff981a"
@@ -520,14 +532,12 @@ function SanctumWorld({
         <>
           <SanctumCameraRig
             mode={mode}
+            reducedMotion={reducedMotion}
             corridorDepth={corridorDepth}
-            manualYaw={manualYaw}
             zoomLevel={zoomLevel}
-            pointerRef={pointerRef}
             orbitDeltaRef={orbitDeltaRef}
             pylons={assets.world.pylons}
             activeYearIndex={activeYearIndex}
-            paused={paused}
             resetSignal={resetSignal}
           />
 
@@ -665,8 +675,10 @@ export interface SanctumSceneProps extends SceneLifecycleProps {
   activeYearIndex: number | null;
   hoveredYearIndex: number | null;
   corridorDepth: number;
-  manualYaw: number;
   zoomLevel: number;
+  onScrubCorridor: (deltaDepth: number) => void;
+  onZoomChange: (nextZoom: number) => void;
+  onResetView: () => void;
   onSelectYear: (index: number) => void;
   onHoverYear: (index: number | null) => void;
 }
@@ -675,155 +687,88 @@ export default function SanctumScene({
   chapters,
   media,
   mode,
-  paused,
   resetSignal,
   activeYearIndex,
   hoveredYearIndex,
   corridorDepth,
-  manualYaw,
   zoomLevel,
+  onScrubCorridor,
+  onZoomChange,
+  onResetView,
   onSelectYear,
   onHoverYear,
   onContextLost,
   onRenderError,
   onMetricsSample,
 }: SanctumSceneProps) {
+  const reducedMotion = useSyncExternalStore(
+    useCallback((onChange: () => void) => {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }, []),
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
+
   const containerRef = useRef<HTMLDivElement>(null);
-  const pointerRef = useRef({ x: 0, y: 0 });
   const orbitDeltaRef = useRef({ yaw: 0, pitch: 0 });
-  const dragStateRef = useRef<{
-    active: boolean;
-    pointerType: string;
-    lastX: number;
-    lastY: number;
-  }>({
-    active: false,
-    pointerType: "mouse",
-    lastX: 0,
-    lastY: 0,
-  });
   const invalidateRef = useRef<(() => void) | null>(null);
-  const [inViewport, setInViewport] = useState(true);
-  const [tabVisible, setTabVisible] = useState(true);
   const [initialized, setInitialized] = useState(false);
 
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]) setInViewport(entries[0].isIntersecting);
-      },
-      { threshold: 0.02 },
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, []);
+  const gestures = useCanvasGestures({
+    containerRef,
+    zoomRange: [0.72, 1.38],
+    zoomStep: 0.12,
+    onHorizontalSwipe: (dx, pointerType) => {
+      const scale = pointerType === "keyboard" ? 0.0034 : 0.0028;
+      onScrubCorridor(-dx * scale);
+    },
+    onPitchChange: (dpitch) => {
+      orbitDeltaRef.current.pitch = THREE.MathUtils.clamp(
+        orbitDeltaRef.current.pitch + dpitch,
+        -0.28,
+        0.28,
+      );
+    },
+    onZoomChange,
+    onReset: onResetView,
+    onInteract: () => invalidateRef.current?.(),
+  });
 
   useEffect(() => {
-    const onVis = () => setTabVisible(document.visibilityState === "visible");
-    onVis();
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
+    gestures.syncZoom(zoomLevel);
+  }, [gestures, zoomLevel]);
 
-  const updatePointer = useCallback((clientX: number, clientY: number) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return;
-    pointerRef.current.x = THREE.MathUtils.clamp(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -1,
-      1,
-    );
-    pointerRef.current.y = THREE.MathUtils.clamp(
-      -(((clientY - rect.top) / rect.height) * 2 - 1),
-      -1,
-      1,
-    );
-  }, []);
+  useEffect(() => {
+    document.body.style.cursor = hoveredYearIndex !== null ? "pointer" : "auto";
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, [hoveredYearIndex]);
 
   const maxDpr = mode === "compact" ? 1.5 : 2;
-  const active = inViewport && tabVisible;
-  const frameloopMode = !initialized ? "always" : active ? (paused ? "demand" : "always") : "never";
 
   return (
     <div
       ref={containerRef}
-      className={
-        hoveredYearIndex !== null
-          ? "h-full w-full cursor-pointer touch-pan-y touch-pinch-zoom select-none"
-          : "h-full w-full touch-pan-y touch-pinch-zoom select-none"
-      }
-      onPointerDown={(e) => {
-        dragStateRef.current = {
-          active: true,
-          pointerType: e.pointerType,
-          lastX: e.clientX,
-          lastY: e.clientY,
-        };
-        const canvas = e.currentTarget.querySelector("canvas");
-        if (e.pointerType !== "touch" && canvas && !canvas.hasPointerCapture(e.pointerId)) {
-          canvas.setPointerCapture(e.pointerId);
-        }
-      }}
-      onPointerMove={(e) => {
-        updatePointer(e.clientX, e.clientY);
-        if (dragStateRef.current.active) {
-          const dx = e.clientX - dragStateRef.current.lastX;
-          const dy = e.clientY - dragStateRef.current.lastY;
-          if (Math.hypot(dx, dy) < 5) return;
-          dragStateRef.current.lastX = e.clientX;
-          dragStateRef.current.lastY = e.clientY;
-          if (dragStateRef.current.pointerType === "touch" && Math.abs(dy) >= Math.abs(dx)) {
-            return;
-          }
-          orbitDeltaRef.current.yaw = THREE.MathUtils.clamp(
-            orbitDeltaRef.current.yaw - dx * 0.0055,
-            -1.2,
-            1.2,
-          );
-          if (dragStateRef.current.pointerType !== "touch") {
-            orbitDeltaRef.current.pitch = THREE.MathUtils.clamp(
-              orbitDeltaRef.current.pitch - dy * 0.004,
-              -0.32,
-              0.32,
-            );
-          }
-          invalidateRef.current?.();
-        }
-      }}
-      onPointerUp={(e) => {
-        const canvas = e.currentTarget.querySelector("canvas");
-        if (canvas?.hasPointerCapture(e.pointerId)) {
-          canvas.releasePointerCapture(e.pointerId);
-        }
-        dragStateRef.current.active = false;
-      }}
-      onPointerLeave={() => {
-        if (dragStateRef.current.active) return;
-        dragStateRef.current.active = false;
-        pointerRef.current.x = 0;
-        pointerRef.current.y = 0;
-      }}
-      onPointerCancel={(e) => {
-        const canvas = e.currentTarget.querySelector("canvas");
-        if (canvas?.hasPointerCapture(e.pointerId)) {
-          canvas.releasePointerCapture(e.pointerId);
-        }
-        dragStateRef.current.active = false;
-      }}
+      tabIndex={0}
+      role="region"
+      aria-label="Interactive Spatial Sanctum exhibition corridor. Swipe or drag horizontally to move through time, tap an exhibit to inspect, pinch or use plus and minus keys to zoom, or double-click to return to overview."
+      className="stage-interactive-shell"
+      {...gestures.handlers}
     >
       <Canvas
         dpr={[1, maxDpr]}
-        frameloop={frameloopMode}
+        frameloop={initialized ? "demand" : "always"}
         onCreated={({ gl }) => {
           gl.debug.onShaderError = () => onRenderError();
         }}
         camera={{
-          fov: mode === "compact" ? 50 : 44,
+          fov: mode === "compact" ? 46 : 42,
           near: 0.1,
           far: 90,
-          position: [0, 0.2, 16.2],
+          position: [0, 0.34, 14.2],
         }}
         gl={{
           antialias: true,
@@ -836,14 +781,12 @@ export default function SanctumScene({
           chapters={chapters}
           media={media}
           mode={mode}
-          paused={paused}
+          reducedMotion={reducedMotion}
           resetSignal={resetSignal}
           activeYearIndex={activeYearIndex}
           hoveredYearIndex={hoveredYearIndex}
           corridorDepth={corridorDepth}
-          manualYaw={manualYaw}
           zoomLevel={zoomLevel}
-          pointerRef={pointerRef}
           orbitDeltaRef={orbitDeltaRef}
           invalidateRef={invalidateRef}
           onSelectYear={onSelectYear}

@@ -3,15 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import type { EventMedia } from "@/lib/archive-preview";
 import { ArchiveEventSelection } from "@/components/ui/ArchiveEventSelection";
-import { CameraControlBar } from "@/components/ui/CameraControlBar";
-import { ExperienceSelector } from "@/components/ui/ExperienceSelector";
 import { ImmersiveStageHost, useExperienceLifecycle } from "@/components/ui/ImmersiveStageHost";
 import { useArchiveCatalog } from "@/components/ui/useArchiveCatalog";
 import { SanctumStandardVisual } from "@/features/events/components/SanctumFallbackStage";
 import type { ChronicleYearChapter } from "@/features/events/event-taxonomy";
 import type { SanctumSceneProps } from "@/features/events/sanctum/SanctumScene";
+import type { EventMedia } from "@/lib/archive-preview";
 
 const EMPTY_MEDIA: EventMedia = {};
 
@@ -32,12 +30,15 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
   const [activeYearIndex, setActiveYearIndex] = useState<number | null>(null);
   const [hoveredYearIndex, setHoveredYearIndex] = useState<number | null>(null);
   const [corridorDepth, setCorridorDepth] = useState(0);
-  const [manualYaw, setManualYaw] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
 
-  const activeChapter = chapters[activeYearIndex ?? 0] ?? chapters[0];
-  const maxZoom = 1.27;
-  const inspectedChapter = activeChapter;
+  const inspectedChapter = chapters[activeYearIndex ?? 0] ?? chapters[0];
+  const hudChapter =
+    activeYearIndex !== null
+      ? (chapters[activeYearIndex] ?? null)
+      : hoveredYearIndex !== null
+        ? (chapters[hoveredYearIndex] ?? null)
+        : null;
 
   const selectBay = useCallback((index: number | null) => {
     setActiveYearIndex(index);
@@ -46,9 +47,14 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
     if (index === null) setCorridorDepth(0);
   }, []);
 
+  const handleScrubCorridor = useCallback((deltaDepth: number) => {
+    setActiveYearIndex(null);
+    setHoveredYearIndex(null);
+    setCorridorDepth((prev) => Math.max(0, Math.min(1, Number((prev + deltaDepth).toFixed(3)))));
+  }, []);
+
   const handleResetView = useCallback(() => {
     setCorridorDepth(0);
-    setManualYaw(0);
     setZoomLevel(1);
     setActiveYearIndex(null);
     setHoveredYearIndex(null);
@@ -57,8 +63,7 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
 
   const sceneProps = useMemo<Omit<SanctumSceneProps, "onContextLost" | "onRenderError">>(
     () => ({
-      mode: lifecycle.renderMode === "standard" ? "full" : lifecycle.renderMode,
-      paused: lifecycle.paused,
+      mode: lifecycle.renderMode === "fallback" ? "full" : lifecycle.renderMode,
       resetSignal: lifecycle.resetSignal,
       onMetricsSample: lifecycle.handleMetricsSample,
       chapters,
@@ -66,8 +71,10 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
       activeYearIndex,
       hoveredYearIndex,
       corridorDepth,
-      manualYaw,
       zoomLevel,
+      onScrubCorridor: handleScrubCorridor,
+      onZoomChange: setZoomLevel,
+      onResetView: handleResetView,
       onSelectYear: selectBay,
       onHoverYear: (index: number | null) => {
         setHoveredYearIndex(index);
@@ -77,12 +84,12 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
       activeYearIndex,
       chapters,
       corridorDepth,
+      handleResetView,
+      handleScrubCorridor,
       hoveredYearIndex,
       lifecycle.handleMetricsSample,
-      lifecycle.paused,
       lifecycle.renderMode,
       lifecycle.resetSignal,
-      manualYaw,
       media,
       selectBay,
       zoomLevel,
@@ -91,18 +98,14 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
 
   return (
     <div
-      data-experience-pref={lifecycle.preference}
-      data-experience-mode={lifecycle.live ? lifecycle.renderMode : "standard"}
-      data-experience-paused={lifecycle.paused}
+      data-render-mode={lifecycle.live ? lifecycle.renderMode : "fallback"}
       data-corridor-depth={corridorDepth.toFixed(2)}
-      data-camera-yaw={manualYaw.toFixed(2)}
       data-camera-zoom={zoomLevel.toFixed(2)}
       data-active-bay={activeYearIndex !== null ? String(activeYearIndex) : "overview"}
       data-renderer-status={lifecycle.status}
       data-renderer-backend={lifecycle.live ? (lifecycle.metrics?.backend ?? "webgl2") : "none"}
       data-renderer-draws={lifecycle.live ? String(lifecycle.metrics?.drawCalls ?? 0) : "0"}
     >
-      {/* Zone 1: Clean Chronicle Header & Waypoints — unobstructed viewport below */}
       <header className="chronicle-masthead border-b border-line bg-black py-7 sm:py-9">
         <div className="hb-wrap">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -115,7 +118,7 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
                 {totalEventCount} documented sessions mapped across seven academic terms. Choose a
-                year waypoint below or open the Spatial Sanctum 3D corridor.
+                year waypoint below or swipe through the exhibition corridor.
               </p>
             </div>
 
@@ -125,103 +128,41 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
           </div>
 
           <div className="mt-6 border-t border-line pt-5">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-              <ExperienceSelector
-                groupName="sanctum-experience-mode"
-                ariaLabel="Chronicle Sanctum visual mode"
-                preference={lifecycle.preference}
-                resolvedMode={lifecycle.renderMode}
-                paused={lifecycle.paused}
-                notice={lifecycle.notice}
-                showRetry={lifecycle.failure !== null}
-                onChangePreference={lifecycle.selectPreference}
-                onTogglePaused={lifecycle.togglePaused}
-                onResetView={handleResetView}
-                onRetry={lifecycle.retry}
-              />
-
-              <div
-                className="heritage-index chronicle-waypoints"
-                role="group"
-                aria-label="Sanctum year waypoints"
-              >
-                {chapters.map((chapter, idx) => (
-                  <button
-                    key={chapter.academicYear}
-                    type="button"
-                    className="yr-btn"
-                    aria-pressed={activeYearIndex === idx}
-                    onClick={() => selectBay(idx)}
-                    onMouseEnter={() => setHoveredYearIndex(idx)}
-                    onMouseLeave={() => setHoveredYearIndex(null)}
-                  >
-                    <span>{chapter.shortLabel}</span>
-                    <span>{chapter.eventCount}</span>
-                  </button>
-                ))}
-              </div>
+            <div
+              className="heritage-index chronicle-waypoints"
+              role="group"
+              aria-label="Sanctum year waypoints"
+            >
+              {chapters.map((chapter, idx) => (
+                <button
+                  key={chapter.academicYear}
+                  type="button"
+                  className="yr-btn"
+                  aria-pressed={activeYearIndex === idx}
+                  onClick={() => selectBay(idx)}
+                  onMouseEnter={() => setHoveredYearIndex(idx)}
+                  onMouseLeave={() => setHoveredYearIndex(null)}
+                >
+                  <span>{chapter.shortLabel}</span>
+                  <span>{chapter.eventCount}</span>
+                </button>
+              ))}
             </div>
 
-            {lifecycle.live ? (
-              <div className="mt-3">
-                <CameraControlBar
-                  ariaLabel="Chronicle 3D camera controls"
-                  onRotateLeft={() =>
-                    setManualYaw((y) => Math.max(-1.2, Number((y - 0.25).toFixed(2))))
-                  }
-                  onRotateRight={() =>
-                    setManualYaw((y) => Math.min(1.2, Number((y + 0.25).toFixed(2))))
-                  }
-                  onZoomIn={() =>
-                    setZoomLevel((z) => Math.min(maxZoom, Number((z + 0.15).toFixed(2))))
-                  }
-                  onZoomOut={() =>
-                    setZoomLevel((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))
-                  }
-                  canZoomIn={zoomLevel < maxZoom}
-                  canZoomOut={zoomLevel > 0.71}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveYearIndex(null);
-                      setCorridorDepth(0);
-                    }}
-                    className="t-btn"
-                    aria-pressed={activeYearIndex === null && corridorDepth === 0}
-                  >
-                    Corridor overview
+            {lifecycle.notice ? (
+              <div className="stage-fallback-note" role="status">
+                <span>{lifecycle.notice}</span>
+                {lifecycle.failure !== null ? (
+                  <button type="button" className="amber-link text-xs" onClick={lifecycle.retry}>
+                    Retry 3D
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveYearIndex(null);
-                      setCorridorDepth((d) => Math.max(0, Number((d - 0.2).toFixed(2))));
-                    }}
-                    disabled={activeYearIndex === null && corridorDepth <= 0}
-                    className="t-btn disabled:opacity-45"
-                  >
-                    Step back
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveYearIndex(null);
-                      setCorridorDepth((d) => Math.min(1, Number((d + 0.2).toFixed(2))));
-                    }}
-                    disabled={activeYearIndex === null && corridorDepth >= 1}
-                    className="t-btn disabled:opacity-45"
-                  >
-                    Step forward
-                  </button>
-                </CameraControlBar>
+                ) : null}
               </div>
             ) : null}
           </div>
         </div>
       </header>
 
-      {/* Zone 2: Unobstructed Exhibition Viewport */}
       <section
         aria-label="Spatial Sanctum corridor viewport"
         className={
@@ -248,10 +189,33 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
             onFailure={lifecycle.reportFailure}
             className="hero-renderer"
           />
+
+          {lifecycle.live ? (
+            <div className="sanctum-hud-caption" aria-hidden="true">
+              <div className="sanctum-hud-meta">
+                {hudChapter ? (
+                  <>
+                    <span className="sanctum-hud-eyebrow">
+                      {hudChapter.bayCode} · {hudChapter.academicYear} · {hudChapter.eventCount}{" "}
+                      {hudChapter.eventCount === 1 ? "session" : "sessions"}
+                    </span>
+                    <span className="sanctum-hud-title">{hudChapter.featuredEvent.title}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="sanctum-hud-eyebrow">
+                      2019–2026 · {totalEventCount} sessions · {chapters.length} terms
+                    </span>
+                    <span className="sanctum-hud-title">Spatial Sanctum corridor overview</span>
+                  </>
+                )}
+              </div>
+              <span className="sanctum-hud-hint">Swipe to walk · Tap an exhibit</span>
+            </div>
+          ) : null}
         </div>
       </section>
 
-      {/* Zone 3: Selected Term Dossier & Full 7-Year Chronological Index */}
       <div className="bg-obsidian py-7 sm:py-9">
         <div className="hb-wrap space-y-14">
           {inspectedChapter ? (
@@ -292,21 +256,25 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
                 aria-label="Exhibit navigation"
               >
                 <button
-                  className="t-btn"
+                  className="h-btn h-btn-s h-btn-compact disabled:opacity-45"
                   type="button"
                   disabled={(activeYearIndex ?? 0) === 0}
                   onClick={() => selectBay((activeYearIndex ?? 0) - 1)}
                 >
                   Previous exhibit
                 </button>
-                <button className="t-btn" type="button" onClick={() => selectBay(null)}>
+                <button
+                  className="h-btn h-btn-s h-btn-compact"
+                  type="button"
+                  onClick={() => selectBay(null)}
+                >
                   Overview
                 </button>
                 <button
-                  className="t-btn"
+                  className="h-btn h-btn-s h-btn-compact disabled:opacity-45"
                   type="button"
-                  disabled={(activeYearIndex ?? -1) >= chapters.length - 1}
-                  onClick={() => selectBay((activeYearIndex ?? -1) + 1)}
+                  disabled={(activeYearIndex ?? 0) >= chapters.length - 1}
+                  onClick={() => selectBay((activeYearIndex ?? 0) + 1)}
                 >
                   Next exhibit
                 </button>
@@ -383,7 +351,7 @@ export function SanctumExperience({ chapters, totalEventCount }: SanctumExperien
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {lifecycle.live ? `Interactive Sanctum is open.` : "Showing the exhibition overview."}
+        {lifecycle.live ? "Interactive Sanctum is ready." : "Showing the exhibition overview."}
       </p>
     </div>
   );

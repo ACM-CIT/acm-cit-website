@@ -30,12 +30,12 @@ export default function ContactPage() {
             </div>
             <div className="contact-page-intro">
               <p className="text-base leading-relaxed text-ink-muted">
-                For chapter and event enquiries, choose a faculty sponsor or prepare a draft for
+                For chapter and event inquiries, choose a faculty sponsor or prepare a draft for
                 your email app.
               </p>
               {channels[0] ? (
                 <a href={channels[0].href} className="amber-link mt-5 inline-block">
-                  Email a faculty sponsor →
+                  Email {channels[0].label} →
                 </a>
               ) : null}
             </div>

@@ -99,7 +99,7 @@ function createMonolithBladeShape(width: number, height: number): THREE.Shape {
 
 export function buildSanctumWorldGeometries(
   chapters: readonly ChronicleYearChapter[],
-  mode: Exclude<ResolvedRenderMode, "standard">,
+  mode: Exclude<ResolvedRenderMode, "fallback">,
 ): SanctumWorldGeometries {
   const compact = mode === "compact";
   const bayHalfW = compact ? 3.8 : 5.4;
@@ -179,8 +179,8 @@ export function buildSanctumWorldGeometries(
     const pz = zPositions[index] ?? -14 - index * 2;
     const rotY = isLeft ? 0.34 : -0.34;
 
-    const distZ = compact ? 4.9 : 2.95;
-    const focusCamX = isLeft ? 0.22 : -0.22;
+    const distZ = compact ? 4.7 : 4.05;
+    const focusCamX = px * 0.28;
     const focusCamZ = pz + distZ;
 
     return {
@@ -189,8 +189,8 @@ export function buildSanctumWorldGeometries(
       position: [px, -1.8, pz],
       rotationY: rotY,
       side: isLeft ? "left" : "right",
-      focusCameraPos: [focusCamX, compact ? 0.35 : 0.14, focusCamZ],
-      focusLookAt: [px * 0.45, compact ? -0.35 : -0.28, pz - 1.35],
+      focusCameraPos: [focusCamX, compact ? 0.16 : 0.1, focusCamZ],
+      focusLookAt: [px * 0.88, compact ? -0.44 : -0.4, pz],
     };
   });
 

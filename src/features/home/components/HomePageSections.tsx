@@ -4,6 +4,7 @@ import { ChapterMissionBand } from "@/features/home/components/ChapterMissionBan
 import { ChapterOverviewAndNotices } from "@/features/home/components/ChapterOverviewAndNotices";
 import { FeaturedArchiveShowcase } from "@/features/home/components/FeaturedArchiveShowcase";
 import { LeadershipAndParticipation } from "@/features/home/components/LeadershipAndParticipation";
+import { MembershipSection } from "@/features/home/components/MembershipSection";
 import { MonumentHero } from "@/features/home/components/MonumentHero";
 import type { ReviewImage } from "@/lib/archive-preview";
 import type {
@@ -12,11 +13,12 @@ import type {
   HomeEventSummary,
   HomeFacultySponsor,
   HomeYearSummary,
+  InstitutionalPillar,
   MonumentStratumSummary,
 } from "@/features/home/types";
 
 export interface HomePageSectionsProps {
-  chapterParagraphs: readonly string[];
+  institutionalPillars: readonly InstitutionalPillar[];
   announcements: readonly ChapterAnnouncementItem[];
   tracks: readonly ActivityTrackSummary[];
   leadEvent: HomeEventSummary | null;
@@ -29,11 +31,11 @@ export interface HomePageSectionsProps {
   officeBearersTerm: string | null;
   totalEvents: number;
   yearRangeLabel: string;
-  activityMediaSlot?: ReactNode;
+  campusMediaSlot?: ReactNode;
 }
 
 export function HomePageSections({
-  chapterParagraphs,
+  institutionalPillars,
   announcements,
   tracks,
   leadEvent,
@@ -46,7 +48,7 @@ export function HomePageSections({
   officeBearersTerm,
   totalEvents,
   yearRangeLabel,
-  activityMediaSlot,
+  campusMediaSlot,
 }: HomePageSectionsProps) {
   return (
     <>
@@ -57,12 +59,14 @@ export function HomePageSections({
       />
 
       <ChapterOverviewAndNotices
-        chapterParagraphs={chapterParagraphs}
+        institutionalPillars={institutionalPillars}
         announcements={announcements}
-        activityMediaSlot={activityMediaSlot}
+        totalEvents={totalEvents}
+        yearCount={yearSummaries.length}
+        campusMediaSlot={campusMediaSlot}
       />
 
-      <ChapterMissionBand tracks={tracks} />
+      <MembershipSection />
 
       <FeaturedArchiveShowcase
         leadEvent={leadEvent}
@@ -71,6 +75,8 @@ export function HomePageSections({
         secondaryEvents={secondaryEvents}
         totalEvents={totalEvents}
       />
+
+      <ChapterMissionBand tracks={tracks} />
 
       <AcademicYearExplorer yearSummaries={yearSummaries} />
 

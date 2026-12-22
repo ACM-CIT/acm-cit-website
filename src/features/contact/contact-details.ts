@@ -36,7 +36,7 @@ export const CAMPUS_LOCATION: CampusLocationInfo = {
   locality:
     "Civil Aerodrome Post, Vidya Nagar / Avinashi Road, Coimbatore, Tamil Nadu 641014, India",
   coordinatePurpose:
-    "This supplied coordinate marks the campus centre, not a verified gate or vehicle-entrance waypoint.",
+    "Pin marks the central campus near Civil Aerodrome; follow your map app for entrance directions.",
   plusCode: "7J3V22HG+2V",
   latitude: 11.02752,
   longitude: 77.02724,

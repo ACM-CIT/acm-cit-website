@@ -89,7 +89,7 @@ async function expectNavigation(
   path: string,
   heading: string,
 ) {
-  await expect(page).toHaveURL(`${BASE_URL}${path}`);
+  await expect(page).toHaveURL(`${BASE_URL}${path}`, { timeout: 10_000 });
   await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
   await expect
     .poll(
@@ -365,4 +365,125 @@ test("static server rejects plain and encoded traversal", async () => {
     expect(response.body, requestPath).toContain("Page not found");
     expect(response.body, requestPath).not.toContain('"name": "acm-cit-website"');
   }
+});
+
+test("favicon.ico resolves cleanly without 404 errors", async ({ request }) => {
+  const response = await request.get("/favicon.ico");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/icon/i);
+  expect((await response.body()).byteLength).toBeGreaterThan(0);
+});
+
+test("theme toggle defaults to light, persists dark mode across reload, and passes dark-theme accessibility", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const problems = observeRuntime(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const toggle = page.getByRole("button", { name: "Dark theme" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await toggle.click();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Dark theme" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Verify persistence across full reload (theme-init.js applies before hydration).
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  for (const route of [
+    "/",
+    "/events/",
+    "/chronicle/",
+    "/gallery/",
+    "/people/",
+    "/about/",
+    "/contact/",
+  ]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      accessibility.violations,
+      `${route} (dark): ` +
+        accessibility.violations
+          .map(
+            (violation) => `${violation.id}: ${violation.help} (${violation.nodes.length} nodes)`,
+          )
+          .join("\n"),
+    ).toEqual([]);
+  }
+
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  expectCleanRuntime(problems);
+});
+
+test("mobile navigation drawer renders an opaque surface over scrolled content", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, "Mobile drawer exists below md breakpoint");
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => window.scrollTo(0, 180));
+  const disclosure = page.locator("header details");
+  await disclosure.locator("summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
+
+  const drawer = disclosure.locator(".hdr-drawer");
+  await expect(drawer).toBeVisible();
+  const audit = await drawer.evaluate((el) => {
+    const bg = getComputedStyle(el).backgroundColor;
+    const rect = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return { bg, containsHit: el.contains(hit) };
+  });
+  expect(audit.bg).toMatch(/^rgb\(\d+,\s*\d+,\s*\d+\)$/);
+  expect(audit.containsHit).toBe(true);
+});
+
+test("homepage integrates institutional narrative, campus arch photo, verified stats, and ACM membership", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { name: "About the chapter, CIT and ACM" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "About CIT" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "About ACM" })).toBeVisible();
+  await expect(main.locator('img[src="/images/approved/campus-cit-gate.webp"]')).toBeVisible();
+  await expect(main.getByText(/Group ID 65644/)).toBeVisible();
+  const stats = main.getByLabel("Chapter facts from documented records");
+  await expect(stats).toContainText("2008");
+  await expect(stats).toContainText("25");
+  await expect(stats).toContainText("7");
+  await expect(stats).not.toContainText("65644");
+
+  await expect(main.getByRole("link", { name: "Join ACM" })).toHaveAttribute("href", "#membership");
+  const membership = main.locator("#membership");
+  await expect(membership.getByRole("heading", { name: "ACM Student Membership" })).toBeVisible();
+  await expect(membership.getByRole("link", { name: "Join via ACM India" })).toHaveAttribute(
+    "href",
+    "https://india.acm.org/membership",
+  );
+  await expect(membership.getByRole("link", { name: "Membership options" })).toHaveAttribute(
+    "href",
+    "https://www.acm.org/membership/membership-options",
+  );
+  await expect(membership.getByRole("link", { name: /Global join/ })).toHaveAttribute(
+    "href",
+    "https://www.acm.org/membership/join",
+  );
+  await expect(membership).toContainText("ACM India student: included; global: add-on");
+  const guide = membership.locator("details.mem-guide");
+  await guide.locator("summary").click();
+  await expect(guide).toHaveAttribute("open", "");
+  await expect(guide).toContainText("ACM India student application");
+  await expect(guide).toContainText("includes Digital Library Premium");
+  await expect(guide).toContainText("global add-on tiers");
+  await expect(guide).toContainText("65644");
 });

@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  const hallPhoto = getPhotos("institution/chapter-hall").find(
-    (image) => image.mediaKind === "photograph",
-  );
+  const hallPhoto =
+    getPhotos("event/algorithms-seminar-2025").find((image) => image.mediaKind === "photograph") ??
+    getPhotos("institution/chapter-hall").find((image) => image.mediaKind === "photograph");
   const campus = getPhotos("institution/campus")[0];
   const sections = getAboutSections();
 

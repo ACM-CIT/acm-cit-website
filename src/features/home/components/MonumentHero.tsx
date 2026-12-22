@@ -28,9 +28,9 @@ export function MonumentHero({
         <Link prefetch={false} href="/events/" className="h-btn h-btn-p">
           Browse {totalEvents} events
         </Link>
-        <Link prefetch={false} href="/gallery/" className="h-btn h-btn-s">
-          View event photographs
-        </Link>
+        <a href="#membership" className="h-btn h-btn-s">
+          Join ACM
+        </a>
       </div>
     </MonumentExperience>
   );

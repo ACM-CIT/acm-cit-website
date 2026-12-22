@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAnnouncements } from "@/features/about/get-announcements";
-import { ReviewPhoto } from "@/components/ui/ReviewPhoto";
+import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { getEventMedia, getPhotos } from "@/lib/review-media";
 import { getAboutSections } from "@/features/about/get-about-content";
 import { getAllEvents, getEventAcademicYears } from "@/features/events/get-events";
@@ -15,17 +15,15 @@ export default function HomePage() {
   const spotlightSlug = events.some((event) => event.slug === "prayatna-2025")
     ? "prayatna-2025"
     : undefined;
-  const home = prepareHomeContent(
-    events,
-    getEventAcademicYears(),
-    getAboutSections()[0]?.body ?? "",
-    spotlightSlug,
-  );
+  const aboutSections = getAboutSections();
+  const home = prepareHomeContent(events, getEventAcademicYears(), aboutSections, spotlightSlug);
   const people = getPeople();
   const spotlightImage = home.activitySpotlight
     ? getEventMedia([home.activitySpotlight.slug])[home.activitySpotlight.slug]?.[0]
     : undefined;
-  const activityPhoto = getPhotos("institution/activity")[0];
+  const campusPhoto = getPhotos("institution/campus").find(
+    (image) => image.mediaKind === "photograph",
+  );
 
   return (
     <HomePageSections
@@ -34,9 +32,17 @@ export default function HomePage() {
       facultySponsors={people.facultySponsors}
       officeBearersTerm={people.officeBearers.term}
       spotlightImage={spotlightImage}
-      activityMediaSlot={
-        activityPhoto ? (
-          <ReviewPhoto image={activityPhoto} className="home-activity-photo" />
+      campusMediaSlot={
+        campusPhoto ? (
+          <figure className="review-photo inst-campus-photo">
+            <OptimizedImage
+              src={campusPhoto.src}
+              width={campusPhoto.width}
+              height={campusPhoto.height}
+              alt={campusPhoto.alt}
+            />
+            <figcaption>CIT main entrance arch · ACM CIT Student Chapter</figcaption>
+          </figure>
         ) : undefined
       }
     />

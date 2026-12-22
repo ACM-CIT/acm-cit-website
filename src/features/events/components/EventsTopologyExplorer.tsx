@@ -4,12 +4,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useMemo, useState } from "react";
+import { ArchiveEventSelection } from "@/components/ui/ArchiveEventSelection";
+import { ImmersiveStageHost, useExperienceLifecycle } from "@/components/ui/ImmersiveStageHost";
 import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { useArchiveCatalog } from "@/components/ui/useArchiveCatalog";
-import { ArchiveEventSelection } from "@/components/ui/ArchiveEventSelection";
-import { CameraControlBar } from "@/components/ui/CameraControlBar";
-import { ExperienceSelector } from "@/components/ui/ExperienceSelector";
-import { ImmersiveStageHost, useExperienceLifecycle } from "@/components/ui/ImmersiveStageHost";
 import type { EventTrackId, TopologyTrackSummary } from "@/features/events/event-taxonomy";
 import type { TopologySceneProps } from "@/features/events/topology/TopologyScene";
 
@@ -36,10 +34,8 @@ export function EventsTopologyExplorer({
   const [selectedTrackIndex, setSelectedTrackIndex] = useState<number | null>(null);
   const [hoveredTrackIndex, setHoveredTrackIndex] = useState<number | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [manualYaw, setManualYaw] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
 
-  const maxZoom = selectedTrackIndex === null ? 1.15 : 1.36;
   const activeTrack = selectedTrackIndex !== null ? (tracks[selectedTrackIndex] ?? null) : null;
   const { catalog, unavailable } = useArchiveCatalog(selectedTrackIndex !== null);
   const selectedEvent = selectedSlug ? catalog?.events[selectedSlug] : undefined;
@@ -54,22 +50,21 @@ export function EventsTopologyExplorer({
 
   const handleResetView = useCallback(() => {
     selectTrack(null);
-    setManualYaw(0);
     setZoomLevel(1);
     stage.triggerReset();
   }, [selectTrack, stage]);
 
   const sceneProps = useMemo<Omit<TopologySceneProps, "onContextLost" | "onRenderError">>(
     () => ({
-      mode: stage.renderMode === "standard" ? "full" : stage.renderMode,
-      paused: stage.paused,
+      mode: stage.renderMode === "fallback" ? "full" : stage.renderMode,
       resetSignal: stage.resetSignal,
       onMetricsSample: stage.handleMetricsSample,
       tracks,
       activeTrackIndex: selectedTrackIndex,
       hoveredTrackIndex,
-      manualYaw,
       zoomLevel,
+      onZoomChange: setZoomLevel,
+      onResetView: handleResetView,
       activeSlug: selectedSlug,
       onSelectTrack: selectTrack,
       onSelectEvent: selectTrack,
@@ -78,13 +73,12 @@ export function EventsTopologyExplorer({
       },
     }),
     [
+      handleResetView,
       hoveredTrackIndex,
-      manualYaw,
       selectedTrackIndex,
       selectedSlug,
       selectTrack,
       stage.handleMetricsSample,
-      stage.paused,
       stage.renderMode,
       stage.resetSignal,
       tracks,
@@ -94,10 +88,7 @@ export function EventsTopologyExplorer({
 
   return (
     <div
-      data-experience-pref={stage.preference}
-      data-experience-mode={stage.live ? stage.renderMode : "standard"}
-      data-experience-paused={stage.paused}
-      data-camera-yaw={manualYaw.toFixed(2)}
+      data-render-mode={stage.live ? stage.renderMode : "fallback"}
       data-camera-zoom={zoomLevel.toFixed(2)}
       data-renderer-status={stage.status}
       data-renderer-backend={stage.live ? (stage.metrics?.backend ?? "webgl2") : "none"}
@@ -114,43 +105,8 @@ export function EventsTopologyExplorer({
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-muted">
               {totalEvents} documented sessions across hackathons, coding contests, technical labs,
-              and speaker talks. Filter any cluster or open the 3D topology map.
+              and speaker talks. Filter any programme below or explore the interactive map.
             </p>
-
-            <div className="topo-mode">
-              <ExperienceSelector
-                groupName="topology-experience-mode"
-                ariaLabel="Events Topology visual mode"
-                preference={stage.preference}
-                resolvedMode={stage.renderMode}
-                paused={stage.paused}
-                notice={stage.notice}
-                showRetry={stage.failure !== null}
-                onChangePreference={stage.selectPreference}
-                onTogglePaused={stage.togglePaused}
-                onResetView={handleResetView}
-                onRetry={stage.retry}
-              />
-              {stage.live ? (
-                <CameraControlBar
-                  ariaLabel="Topology 3D camera controls"
-                  onRotateLeft={() =>
-                    setManualYaw((y) => Math.max(-1.5, Number((y - 0.25).toFixed(2))))
-                  }
-                  onRotateRight={() =>
-                    setManualYaw((y) => Math.min(1.5, Number((y + 0.25).toFixed(2))))
-                  }
-                  onZoomIn={() =>
-                    setZoomLevel((z) => Math.min(maxZoom, Number((z + 0.15).toFixed(2))))
-                  }
-                  onZoomOut={() =>
-                    setZoomLevel((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))
-                  }
-                  canZoomIn={zoomLevel < maxZoom}
-                  canZoomOut={zoomLevel > 0.71}
-                />
-              ) : null}
-            </div>
           </div>
 
           <div className="topo-inspector">
@@ -194,29 +150,49 @@ export function EventsTopologyExplorer({
                   data-topology-selection={activeTrack.id}
                 >
                   <p className="topo-track-description">{activeTrack.summary}</p>
-                  <ul
-                    className="topology-event-picker"
-                    aria-label="Events in the selected programme"
-                  >
-                    {activeTrack.eventSlugs
-                      .flatMap((slug) => {
-                        const event = catalog?.events[slug];
-                        return event ? [event] : [];
-                      })
-                      .map(([slug, title]) => (
-                        <li key={slug}>
-                          <button
-                            className="t-btn"
-                            type="button"
-                            data-event-slug={slug}
-                            aria-pressed={selectedSlug === slug}
-                            onClick={() => selectTrack(activeTrack.index, slug)}
-                          >
-                            {title}
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
+                  {selectedEvent && catalog ? (
+                    <div
+                      className="mt-3 border-l-2 border-amber-core pl-3"
+                      aria-label="Selected event"
+                      data-selected-event={selectedEvent[0]}
+                    >
+                      <ArchiveEventSelection events={[selectedEvent]} media={catalog.media} />
+                    </div>
+                  ) : null}
+                  {(() => {
+                    const resolved = activeTrack.eventSlugs.flatMap((slug) => {
+                      const event = catalog?.events[slug];
+                      return event ? [event] : [];
+                    });
+                    const titleCounts = new Map<string, number>();
+                    for (const [, title] of resolved) {
+                      titleCounts.set(title, (titleCounts.get(title) ?? 0) + 1);
+                    }
+                    return (
+                      <ul
+                        className="topology-event-picker"
+                        aria-label="Events in the selected programme"
+                      >
+                        {resolved.map(([slug, title, dateLabel]) => {
+                          const year = dateLabel.match(/\d{4}/)?.[0];
+                          const needsYear = (titleCounts.get(title) ?? 0) > 1 && year;
+                          return (
+                            <li key={slug}>
+                              <button
+                                className="t-btn"
+                                type="button"
+                                data-event-slug={slug}
+                                aria-pressed={selectedSlug === slug}
+                                onClick={() => selectTrack(activeTrack.index, slug)}
+                              >
+                                {needsYear ? `${title} (${year})` : title}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    );
+                  })()}
                   {!catalog ? (
                     <p className="text-sm text-ink-muted">
                       {unavailable
@@ -224,17 +200,23 @@ export function EventsTopologyExplorer({
                         : "Loading event records..."}
                     </p>
                   ) : null}
-                  {selectedEvent && catalog ? (
-                    <div aria-label="Selected event" data-selected-event={selectedEvent[0]}>
-                      <ArchiveEventSelection events={[selectedEvent]} media={catalog.media} />
-                    </div>
-                  ) : null}
                 </div>
               ) : (
                 <p className="mt-3 text-sm text-ink-muted">
                   Select a programme to browse its events and photographs.
                 </p>
               )}
+
+              {stage.notice ? (
+                <div className="stage-fallback-note" role="status">
+                  <span>{stage.notice}</span>
+                  {stage.failure !== null ? (
+                    <button type="button" className="amber-link text-xs" onClick={stage.retry}>
+                      Retry 3D
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -332,11 +314,26 @@ export function EventsTopologyExplorer({
               <h2 className="font-display text-2xl font-medium tracking-tight text-ink">
                 Event archive
               </h2>
-              <p className="mt-1 text-sm text-ink-muted">Browse sessions from newest to oldest.</p>
+              <p className="mt-1 text-sm text-ink-muted">
+                {activeTrack
+                  ? `Filtered to ${visibleCount} of ${totalEvents} events in ${activeTrack.label}.`
+                  : "Browse all documented sessions from newest to oldest."}
+              </p>
             </div>
-            <Link prefetch={false} href="/chronicle/" className="amber-link shrink-0">
-              View 7-year chronicle →
-            </Link>
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              {activeTrack ? (
+                <button
+                  type="button"
+                  className="amber-link text-sm"
+                  onClick={() => selectTrack(null)}
+                >
+                  Show all {totalEvents}
+                </button>
+              ) : null}
+              <Link prefetch={false} href="/chronicle/" className="amber-link shrink-0">
+                View 7-year chronicle →
+              </Link>
+            </div>
           </div>
 
           {yearNavSlot}
@@ -346,7 +343,7 @@ export function EventsTopologyExplorer({
       </section>
 
       <p className="sr-only" aria-live="polite">
-        {stage.live ? `Interactive Topology is open.` : "Showing the programme overview."}
+        {stage.live ? "Interactive Topology is ready." : "Showing the programme overview."}
       </p>
     </div>
   );
