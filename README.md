@@ -2,16 +2,17 @@
 
 The official website of the **Association for Computing Machinery Student Chapter at Coimbatore Institute of Technology**. Explore the chapter’s programmes, event archive, faculty directory, and campus information.
 
-**[Visit the live website](https://cit.acm.org/)** · **[Official v1.0.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0)** · [ACM CIT on GitHub](https://github.com/ACM-CIT)
+**[Visit the live website](https://cit.acm.org/)** · **[Official v1.1.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0)** · [ACM CIT on GitHub](https://github.com/ACM-CIT)
 
 [![CI on main](https://github.com/ACM-CIT/acm-cit-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ACM-CIT/acm-cit-website/actions/workflows/ci.yml)
-[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-245481)](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0)
+[![Release v1.1.0](https://img.shields.io/badge/release-v1.1.0-245481)](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0)
 [![MIT software license](https://img.shields.io/badge/software%20license-MIT-2a7251)](LICENSE)
 
 ## Explore the chapter
 
+- Light-first warm alabaster theme with persistent Black & Amber dark mode (`public/theme-init.js`), self-hosted **Space Grotesk** and **Inter** variable fonts, institutional narrative (`About CIT`, `About ACM`, `About ACM CIT Chapter`), approved campus entrance arch photography, and official ACM India / global student membership guidance.
 - Browse talks, workshops, hackathons, and contests by programme or academic year. Open event details and approved photo albums from the same archive.
-- **Monument** on Home explores academic years, **Topology** on Events maps programmes, and **Sanctum** on Chronicle presents historical exhibits. Each opens in Standard mode with archive links and keyboard-accessible controls. The optional 3D renderer loads on activation.
+- **Monument** on Home explores academic years, **Topology** on Events maps programmes, and **Sanctum** on Chronicle presents historical exhibits as direct interactive WebGL2 experiences with mouse/trackpad/touch gestures, keyboard-accessible controls, reduced-motion support, and automatic resilient fallbacks.
 - Find current and former faculty sponsors, campus directions, and a contact composer that prepares an email draft for the visitor to send.
 
 ## Architecture

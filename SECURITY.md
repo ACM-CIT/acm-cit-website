@@ -24,7 +24,7 @@ Do not open a public issue for security problems. Contact the chapter's faculty 
 
 ## Development dependency triage
 
-[Dependabot alert #1](https://github.com/ACM-CIT/acm-cit-website/security/dependabot/1) previously affected `minimatch` 11.0.9 ([GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), CVE-2026-141514, Low) through the development-only ESLint toolchain. The `v1.1.0` candidate lockfile (`r11`) resolves `minimatch` to a patched `11.0.20` (and `@isaacs/nonrecursive-glob-match` to `1.1.9`) so `npm audit --audit-level=low` reports zero vulnerabilities. Dependabot alert #1 will close upon PR merge to `main`.
+[Dependabot alert #1](https://github.com/ACM-CIT/acm-cit-website/security/dependabot/1) previously affected `minimatch` 11.0.9 ([GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), CVE-2026-141514, Low) through the development-only ESLint toolchain. PR #5 (included in the immutable `v1.1.0` release) resolved `minimatch` to `11.0.20` and `@isaacs/nonrecursive-glob-match` to `1.1.9`, and `npm audit --audit-level=low` reported zero vulnerabilities. Dependabot alert #1 is **`fixed`** (`2026-12-22T08:15:14Z`), and superseded Dependabot PR #3 (`minimatch 11.0.10`) is closed.
 
 ## Release package boundary
 
