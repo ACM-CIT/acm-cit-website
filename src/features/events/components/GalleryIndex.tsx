@@ -75,7 +75,7 @@ export function GalleryIndex({
             <a className="gallery-cover" href={galleryHref(["album", event.slug])}>
               <div className="gallery-cover-picture" data-format={cover.mediaKind}>
                 <OptimizedImage
-                  src={cover.src}
+                  src={cover.coverSrc ?? cover.src}
                   alt={cover.alt}
                   width={cover.width}
                   height={cover.height}
@@ -83,11 +83,10 @@ export function GalleryIndex({
                     cover.smallSrc
                       ? [
                           `${cover.smallSrc} ${cover.smallWidth}w`,
-                          cover.coverSrc ? `${cover.coverSrc} ${cover.coverWidth}w` : null,
-                          `${cover.src} ${cover.width}w`,
-                        ]
-                          .filter(Boolean)
-                          .join(", ")
+                          cover.coverSrc
+                            ? `${cover.coverSrc} ${cover.coverWidth}w`
+                            : `${cover.src} ${cover.width}w`,
+                        ].join(", ")
                       : undefined
                   }
                   sizes="(max-width: 600px) 94vw, (max-width: 1023px) 48vw, 600px"
