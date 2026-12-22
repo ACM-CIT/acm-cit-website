@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-The ACM CIT website went live on **6 December 2026** at [cit.acm.org](https://cit.acm.org/). The [immutable v1.0.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) identifies the deployed application. [Release readiness](RELEASE-READINESS.md) records the source, artifact hashes and acceptance scope.
+The ACM CIT website serves the immutable [v1.1.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0) at [cit.acm.org](https://cit.acm.org/) (deployed **22 December 2026**; initial launch on **6 December 2026** used [v1.0.0](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0)). [Release readiness](RELEASE-READINESS.md) records the source, artifact hashes and acceptance scope.
 
 ## Target environment
 

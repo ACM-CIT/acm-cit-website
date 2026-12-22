@@ -1,6 +1,6 @@
-# Handover guide (`v1.0.0`)
+# Handover guide (`v1.1.0`)
 
-The [immutable v1.0.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0) is live at [cit.acm.org](https://cit.acm.org/). [Release readiness](../RELEASE-READINESS.md) records the deployed source and acceptance scope.
+The [immutable v1.1.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0) is live at [cit.acm.org](https://cit.acm.org/) (deployed 22 December 2026; historical initial launch used `v1.0.0`). [Release readiness](../RELEASE-READINESS.md) records the deployed source and acceptance scope.
 
 ## Local setup
 

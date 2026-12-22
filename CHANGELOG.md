@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Prepared on branch `maintenance/faculty-update-20261221` targeting `v1.1.0` (not yet merged, tagged, or deployed; [cit.acm.org](https://cit.acm.org/) continues serving immutable `v1.0.0` until cutover).
+No unreleased application changes. Deferred maintenance tracked separately: removing unused devDependency `@fontsource-variable/plus-jakarta-sans@5.3.0`, optional gallery lightbox backdrop opacity/focus refinements, live compression optimization, upstream React Three Fiber `THREE.Clock` deprecation remediation, physical-device/Safari/WebKit checks, and hosting lifecycle/permissions monitoring.
+
+## [1.1.0] - 2026-12-22
+
+Deployed to [cit.acm.org](https://cit.acm.org/) on December 22, 2026 and published as the immutable [v1.1.0 release](https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0) (commit `de4f1acb1d2939fe0c619890fe948d52137b6ed4`, tree `0b7766e63752b616cf45877e804d702fe4a65173`, `acm-cit-website.zip` SHA-256 `48387a6d1b40dbe1f8893dbd938bf442c7368d2c7e03c32f1ab17709b642417b`). [Release readiness](RELEASE-READINESS.md) records verified checks and deferred items.
 
 ### Added
 
@@ -49,4 +53,6 @@ The initial static export went live at [cit.acm.org](https://cit.acm.org/) and w
 
 - Unverified legacy landline, broken PHP `contactform.php` stub, private-repository footer link, undated `"26th Sep"` Half-Yearly Meet invitation association (`ev-halfyearly-2019-poster`, withheld while preserving source evidence), unapproved student portrait/PDF exposure, and legacy prototype/unused dependencies (`@react-three/drei`).
 
+[Unreleased]: https://github.com/ACM-CIT/acm-cit-website/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.1.0
 [1.0.0]: https://github.com/ACM-CIT/acm-cit-website/releases/tag/v1.0.0
